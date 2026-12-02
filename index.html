@@ -13,326 +13,83 @@
 
     <style>
         * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #0b0a18, #1a1736, #141225);
-            font-family: 'Cairo', sans-serif;
-            color: #d0d2d6;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-        }
-        .glass-container {
-            background: rgba(24, 24, 38, 0.82);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            border-radius: 20px;
-            padding: 28px;
-            width: 100%;
-            max-width: 980px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
-            position: relative;
-            overflow: hidden;
-            margin-top: 15px;
-        }
-        .login-container {
-            max-width: 430px;
-            margin-top: 60px;
-            text-align: center;
-            border-top: 4px solid #7367f0;
-        }
+        body { margin: 0; padding: 20px; min-height: 100vh; background: linear-gradient(135deg, #0b0a18, #1a1736, #141225); font-family: 'Cairo', sans-serif; color: #d0d2d6; display: flex; justify-content: center; align-items: flex-start; }
+        .glass-container { background: rgba(24, 24, 38, 0.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; padding: 28px; width: 100%; max-width: 980px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65); position: relative; overflow: hidden; margin-top: 15px; }
+        .login-container { max-width: 430px; margin-top: 60px; text-align: center; border-top: 4px solid #7367f0; }
         .fade-in { animation: fadeIn 0.35s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .loader-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.82);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-        }
-        .loader-spinner {
-            border: 5px solid rgba(255, 255, 255, 0.1);
-            border-top: 5px solid #7367f0;
-            border-radius: 50%;
-            width: 52px; height: 52px;
-            animation: spin 0.9s linear infinite;
-            margin-bottom: 15px;
-        }
+        .loader-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.82); z-index: 9999; justify-content: center; align-items: center; flex-direction: column; }
+        .loader-spinner { border: 5px solid rgba(255, 255, 255, 0.1); border-top: 5px solid #7367f0; border-radius: 50%; width: 52px; height: 52px; animation: spin 0.9s linear infinite; margin-bottom: 15px; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* الشريط العلوي */
-        .top-navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(115, 103, 240, 0.25);
-            padding: 12px 18px;
-            border-radius: 14px;
-            margin-bottom: 20px;
-        }
+        .top-navbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(115, 103, 240, 0.25); padding: 12px 18px; border-radius: 14px; margin-bottom: 20px; }
         .user-info-pill { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .role-badge {
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 800;
-        }
+        .role-badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; }
         .role-admin { background: rgba(115, 103, 240, 0.25); color: #a79eff; border: 1px solid #7367f0; }
         .role-assistant { background: rgba(0, 188, 212, 0.2); color: #00bcd4; border: 1px solid #00bcd4; }
         .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        .welcome-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid rgba(115, 103, 240, 0.3);
-            padding-bottom: 16px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
+        .welcome-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(115, 103, 240, 0.3); padding-bottom: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
         .welcome-header h1 { color: #fff; margin: 0; font-size: 24px; }
         .welcome-header h1 span { color: #7367f0; }
 
-        .student-search-section {
-            background: rgba(0, 0, 0, 0.38);
-            padding: 18px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(40, 199, 111, 0.35);
-        }
+        .student-search-section { background: rgba(0, 0, 0, 0.38); padding: 18px; border-radius: 15px; margin-bottom: 20px; border: 1px solid rgba(40, 199, 111, 0.35); }
         .search-inputs-container { display: flex; gap: 10px; margin-bottom: 10px; }
-        @media (max-width: 600px) {
-            body { padding: 10px; }
-            .glass-container { padding: 16px; }
-            .search-inputs-container { flex-direction: column; }
-        }
+        @media (max-width: 600px) { body { padding: 10px; } .glass-container { padding: 16px; } .search-inputs-container { flex-direction: column; } }
 
-        .backup-bar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            background: rgba(0, 0, 0, 0.22);
-            padding: 10px;
-            border-radius: 10px;
-            flex-wrap: wrap;
-        }
-        .backup-btn {
-            flex: 1;
-            min-width: 180px;
-            background: rgba(255, 159, 67, 0.18);
-            color: #ff9f43;
-            border: 1px solid rgba(255, 159, 67, 0.45);
-            padding: 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            text-align: center;
-            font-weight: bold;
-            font-family: 'Cairo';
-            transition: 0.25s;
-        }
+        .backup-bar { display: flex; gap: 10px; margin-bottom: 20px; background: rgba(0, 0, 0, 0.22); padding: 10px; border-radius: 10px; flex-wrap: wrap; }
+        .backup-btn { flex: 1; min-width: 180px; background: rgba(255, 159, 67, 0.18); color: #ff9f43; border: 1px solid rgba(255, 159, 67, 0.45); padding: 10px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; font-family: 'Cairo'; transition: 0.25s; }
         .backup-btn:hover { background: #ff9f43; color: #fff; }
 
         .add-teacher-bar { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
         .add-teacher-bar input { flex: 1; min-width: 220px; }
 
         .teachers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 15px; }
-        .teacher-card {
-            background: rgba(0, 0, 0, 0.32);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: 0.25s;
-            position: relative;
-        }
-        .teacher-card:hover {
-            transform: translateY(-4px);
-            background: rgba(0, 0, 0, 0.52);
-            border-color: #7367f0;
-            box-shadow: 0 10px 20px rgba(115, 103, 240, 0.22);
-        }
+        .teacher-card { background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 20px; text-align: center; cursor: pointer; transition: 0.25s; position: relative; }
+        .teacher-card:hover { transform: translateY(-4px); background: rgba(0, 0, 0, 0.52); border-color: #7367f0; box-shadow: 0 10px 20px rgba(115, 103, 240, 0.22); }
         .teacher-icon { font-size: 38px; margin-bottom: 8px; }
         .teacher-name { color: #fff; font-weight: bold; font-size: 17px; margin-bottom: 10px; }
-        .delete-btn {
-            position: absolute;
-            top: 10px; right: 10px;
-            background: rgba(234, 84, 85, 0.2);
-            color: #ea5455;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            padding: 5px 8px;
-            font-size: 12px;
-        }
+        .delete-btn { position: absolute; top: 10px; right: 10px; background: rgba(234, 84, 85, 0.2); color: #ea5455; border: none; border-radius: 6px; cursor: pointer; padding: 5px 8px; font-size: 12px; }
         .delete-btn:hover { background: #ea5455; color: #fff; }
+        .sync-dot { position: absolute; top: 12px; left: 12px; font-size: 11px; padding: 2px 7px; border-radius: 12px; background: rgba(40, 199, 111, 0.18); color: #28c76f; border: 1px solid rgba(40, 199, 111, 0.4); font-weight: bold; }
 
-        .teacher-view-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid rgba(233, 30, 99, 0.35);
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
+        .teacher-view-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(233, 30, 99, 0.35); padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
         .teacher-view-header h2 { color: #ff4d8d; margin: 0; font-size: 22px; }
-        .btn-back {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 8px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: 'Cairo';
-            font-weight: bold;
-            transition: 0.25s;
-        }
+        .btn-back { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; transition: 0.25s; }
         .btn-back:hover { background: rgba(255, 255, 255, 0.2); }
 
-        .section-box {
-            background: rgba(0, 0, 0, 0.38);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 14px;
-            padding: 18px;
-            margin-bottom: 16px;
-        }
-        .section-title {
-            color: #9e95ff;
-            font-size: 16px;
-            font-weight: 800;
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
+        .section-box { background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+        .sync-highlight-box { background: linear-gradient(135deg, rgba(40, 199, 111, 0.12), rgba(0, 188, 212, 0.1)); border: 1px solid rgba(40, 199, 111, 0.45); }
+        .section-title { color: #9e95ff; font-size: 16px; font-weight: 800; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 
-        input[type="text"], input[type="file"], input[type="password"], input[type="date"] {
-            width: 100%;
-            padding: 11px 13px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            background: rgba(0, 0, 0, 0.35);
-            color: #fff;
-            font-family: 'Cairo';
-            outline: none;
-            font-size: 14px;
-        }
-        input:focus { border-color: #7367f0; }
+        input[type="text"], input[type="file"], input[type="password"], input[type="date"], textarea { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.35); color: #fff; font-family: 'Cairo'; outline: none; font-size: 14px; }
+        input:focus, textarea:focus { border-color: #7367f0; }
+
+        .preset-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .preset-btn { background: rgba(255, 255, 255, 0.07); color: #d0d2d6; border: 1px solid rgba(255, 255, 255, 0.18); padding: 5px 12px; border-radius: 20px; cursor: pointer; font-family: 'Cairo'; font-size: 12px; font-weight: bold; transition: 0.2s; }
+        .preset-btn:hover { background: #28c76f; color: #fff; border-color: #28c76f; }
 
         .password-wrap { position: relative; }
-        .toggle-pass-btn {
-            position: absolute;
-            left: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: transparent;
-            border: none;
-            color: #aaa;
-            cursor: pointer;
-            font-size: 16px;
-        }
+        .toggle-pass-btn { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #aaa; cursor: pointer; font-size: 16px; }
 
-        .btn-action {
-            background: #7367f0;
-            color: #fff;
-            border: none;
-            padding: 11px 18px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 8px;
-            font-family: 'Cairo';
-            transition: 0.25s;
-        }
+        .btn-action { background: #7367f0; color: #fff; border: none; padding: 11px 18px; cursor: pointer; font-size: 14px; font-weight: bold; border-radius: 8px; font-family: 'Cairo'; transition: 0.25s; }
         .btn-action:hover { filter: brightness(1.12); transform: translateY(-1px); }
-        .btn-matrix {
-            background: #ff9f43;
-            width: 100%;
-            font-size: 16px;
-            padding: 14px;
-            margin-top: 10px;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            font-family: 'Cairo';
-        }
+        .btn-matrix { background: #ff9f43; width: 100%; font-size: 16px; padding: 14px; margin-top: 10px; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Cairo'; }
         .status-badge { padding: 4px 11px; border-radius: 50px; font-size: 12px; font-weight: bold; display: inline-block; }
         .status-ok { background: rgba(40, 199, 111, 0.2); color: #28c76f; border: 1px solid rgba(40, 199, 111, 0.4); }
         .status-none { background: rgba(255, 255, 255, 0.08); color: #aaa; border: 1px solid rgba(255, 255, 255, 0.18); }
         .status-off { background: rgba(234, 84, 85, 0.2); color: #ea5455; border: 1px solid rgba(234, 84, 85, 0.45); }
 
-        /* الفولدرات والحصص */
-        .folder-container {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(115, 103, 240, 0.3);
-            border-radius: 12px;
-            margin-bottom: 12px;
-            overflow: hidden;
-        }
-        .folder-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 16px;
-            background: rgba(115, 103, 240, 0.12);
-            cursor: pointer;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
+        .folder-container { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(115, 103, 240, 0.3); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+        .folder-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(115, 103, 240, 0.12); cursor: pointer; flex-wrap: wrap; gap: 10px; }
         .folder-header:hover { background: rgba(115, 103, 240, 0.22); }
         .folder-content { display: none; padding: 12px; background: rgba(0, 0, 0, 0.22); border-top: 1px solid rgba(255, 255, 255, 0.05); }
-        .session-sub-item, .session-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .btn-delete-session {
-            background: rgba(234, 84, 85, 0.2);
-            color: #ea5455;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            padding: 5px 10px;
-            font-weight: bold;
-            font-family: 'Cairo';
-        }
+        .session-sub-item, .session-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.05); padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(255, 255, 255, 0.08); flex-wrap: wrap; gap: 8px; }
+        .btn-delete-session { background: rgba(234, 84, 85, 0.2); color: #ea5455; border: none; border-radius: 5px; cursor: pointer; padding: 5px 10px; font-weight: bold; font-family: 'Cairo'; }
         .btn-delete-session:hover { background: #ea5455; color: #fff; }
 
-        /* الدفتر الشامل */
-        .matrix-container {
-            margin-top: 15px;
-            overflow-x: auto;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 10px;
-            border: 1px solid #7367f0;
-            display: none;
-            padding: 10px;
-        }
+        .matrix-container { margin-top: 15px; overflow-x: auto; background: rgba(0, 0, 0, 0.5); border-radius: 10px; border: 1px solid #7367f0; display: none; padding: 10px; }
         .matrix-table { width: 100%; border-collapse: collapse; text-align: center; color: #fff; font-size: 13px; min-width: 900px; }
         .matrix-table th, .matrix-table td { padding: 8px; border: 1px solid rgba(255, 255, 255, 0.1); }
         .matrix-table th { background: rgba(115, 103, 240, 0.3); font-weight: bold; position: sticky; top: 0; }
@@ -347,111 +104,28 @@
         .matrix-actions { display: none; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
 
         .stats-widget-container { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
-        .stat-card {
-            flex: 1;
-            min-width: 200px;
-            background: rgba(0, 0, 0, 0.32);
-            padding: 15px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
+        .stat-card { flex: 1; min-width: 200px; background: rgba(0, 0, 0, 0.32); padding: 15px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.06); text-align: center; display: flex; flex-direction: column; justify-content: center; }
         .stat-title { font-size: 13px; color: #a5a8b6; margin-bottom: 5px; }
         .stat-value { font-size: 24px; font-weight: bold; margin-bottom: 5px; }
         .stat-sub { font-size: 12px; padding: 3px 8px; border-radius: 12px; display: inline-block; margin-bottom: 5px; }
-        .btn-details, .btn-details-new {
-            padding: 6px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 12px;
-            margin-top: 10px;
-            transition: 0.25s;
-            font-family: 'Cairo';
-            font-weight: bold;
-            width: 100%;
-        }
+        .btn-details, .btn-details-new { padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-top: 10px; transition: 0.25s; font-family: 'Cairo'; font-weight: bold; width: 100%; }
         .btn-details { background: rgba(234, 84, 85, 0.2); color: #ea5455; border: 1px solid rgba(234, 84, 85, 0.5); }
         .btn-details:hover { background: #ea5455; color: #fff; }
         .btn-details-new { background: rgba(0, 188, 212, 0.2); color: #00bcd4; border: 1px solid rgba(0, 188, 212, 0.5); }
         .btn-details-new:hover { background: #00bcd4; color: #fff; }
 
-        .custom-select {
-            background: rgba(0, 0, 0, 0.55);
-            color: #fff;
-            border: 1px solid #7367f0;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-family: 'Cairo';
-            font-weight: bold;
-            outline: none;
-            cursor: pointer;
-        }
+        .custom-select { background: rgba(0, 0, 0, 0.55); color: #fff; border: 1px solid #7367f0; padding: 8px 14px; border-radius: 8px; font-family: 'Cairo'; font-weight: bold; outline: none; cursor: pointer; }
         .custom-select option { background: #1e1e2f; color: #fff; }
 
         .wa-btn { filter: drop-shadow(0 0 3px rgba(40, 199, 111, 0.4)); transition: 0.2s; }
         .wa-btn:hover { transform: scale(1.2); filter: drop-shadow(0 0 8px rgba(40, 199, 111, 0.8)); }
 
-        /* لوحة إدارة الأسيستانت */
-        .checkbox-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-            gap: 8px;
-            background: rgba(0, 0, 0, 0.3);
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            max-height: 200px;
-            overflow-y: auto;
-        }
-        .check-pill {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 8px 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 13px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
+        .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; background: rgba(0, 0, 0, 0.3); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); max-height: 200px; overflow-y: auto; }
+        .check-pill { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.05); padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; border: 1px solid rgba(255, 255, 255, 0.08); }
         .check-pill input { width: 17px; height: 17px; cursor: pointer; margin: 0; }
-        .assistant-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-        .perm-tag {
-            display: inline-block;
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 6px;
-            margin-left: 5px;
-            margin-top: 4px;
-            background: rgba(115, 103, 240, 0.2);
-            color: #c7c1ff;
-            border: 1px solid rgba(115, 103, 240, 0.4);
-        }
-        .teacher-tag {
-            display: inline-block;
-            font-size: 12px;
-            padding: 2px 9px;
-            border-radius: 6px;
-            margin-left: 5px;
-            margin-top: 4px;
-            background: rgba(0, 188, 212, 0.18);
-            color: #5ee6fa;
-            border: 1px solid rgba(0, 188, 212, 0.35);
-        }
+        .assistant-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .perm-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px; margin-left: 5px; margin-top: 4px; background: rgba(115, 103, 240, 0.2); color: #c7c1ff; border: 1px solid rgba(115, 103, 240, 0.4); }
+        .teacher-tag { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 6px; margin-left: 5px; margin-top: 4px; background: rgba(0, 188, 212, 0.18); color: #5ee6fa; border: 1px solid rgba(0, 188, 212, 0.35); }
 
         #print-area { display: none; }
         @media print {
@@ -499,19 +173,19 @@
 
     <!-- 2. الحاوية الرئيسية بعد الدخول -->
     <div class="glass-container fade-in" id="app-container" style="display: none;">
-        <!-- الشريط العلوي -->
         <div class="top-navbar">
             <div class="user-info-pill">
                 <span style="color:#fff; font-weight:bold; font-size:15px;" id="nav-user-name">...</span>
                 <span class="role-badge" id="nav-role-badge"></span>
             </div>
             <div class="nav-actions">
+                <button class="btn-action" id="btn-sync-settings" style="background:#28c76f; padding:7px 14px; font-size:13px; display:none;" onclick="openSyncSettings()">⚙️ إعدادات الربط</button>
                 <button class="btn-action" id="btn-manage-assistants" style="background:#00bcd4; padding:7px 14px; font-size:13px; display:none;" onclick="openAssistantsView()">👥 إدارة الأسيستانت</button>
                 <button class="btn-action" style="background: rgba(234,84,85,0.22); color:#ff7b7c; border:1px solid rgba(234,84,85,0.45); padding:7px 14px; font-size:13px;" onclick="handleLogout()">🚪 خروج</button>
             </div>
         </div>
 
-        <!-- أ) الشاشة الرئيسية (للأدمين أو الأسيستانت اللي ماسك أكتر من مدرس) -->
+        <!-- أ) الشاشة الرئيسية -->
         <div id="dashboard-view" class="fade-in" style="display: none;">
             <div class="welcome-header">
                 <div><h1>👋 أهلاً بك في <span>سنتر الأوائل</span></h1></div>
@@ -527,7 +201,6 @@
             </div>
             <div id="advanced-student-profile" style="display: none; background: rgba(0,0,0,0.45); padding: 20px; border-radius: 15px; margin-bottom: 22px; border: 1px solid #7367f0;"></div>
 
-            <!-- شريط النسخ الاحتياطي (للأدمين فقط) -->
             <div class="backup-bar" id="admin-backup-bar" style="display: none;">
                 <button class="backup-btn" onclick="exportBackup()">📥 أخذ نسخة احتياطية (Backup JSON)</button>
                 <label class="backup-btn" style="background: rgba(115, 103, 240, 0.2); color: #a79eff; border-color: rgba(115, 103, 240, 0.5);">
@@ -536,7 +209,6 @@
                 </label>
             </div>
 
-            <!-- إضافة مدرس (للأدمين فقط) -->
             <div class="add-teacher-bar" id="admin-add-teacher-bar" style="display: none;">
                 <input type="text" id="new-teacher-name" placeholder="اكتب اسم الأستاذ الجديد هنا..." onkeypress="if(event.key === 'Enter') addTeacher()">
                 <button class="btn-action" onclick="addTeacher()">➕ إضافة أستاذ</button>
@@ -545,7 +217,7 @@
             <div class="teachers-grid" id="teachers-grid"></div>
         </div>
 
-        <!-- ب) لوحة إدارة الأسيستانت (للأدمين فقط) -->
+        <!-- ب) لوحة إدارة الأسيستانت -->
         <div id="assistants-view" class="fade-in" style="display: none;">
             <div class="teacher-view-header" style="border-bottom-color: rgba(0, 188, 212, 0.4);">
                 <h2 style="color: #00bcd4;">👥 إدارة حسابات وصلاحيات الأسيستانت</h2>
@@ -557,11 +229,11 @@
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px;">
                     <div>
                         <label style="font-size:13px; color:#bbb; display:block; margin-bottom:5px;">اسم الأسيستانت:</label>
-                        <input type="text" id="asst-name" placeholder="مثال: أ/ محمود (أسيستانت سامي)">
+                        <input type="text" id="asst-name" placeholder="مثال: أ/ محمود (أسيستانت ربوشة)">
                     </div>
                     <div>
                         <label style="font-size:13px; color:#bbb; display:block; margin-bottom:5px;">اسم المستخدم (إنجليزي بدون مسافات):</label>
-                        <input type="text" id="asst-username" placeholder="مثال: mahmoud_sami" dir="ltr">
+                        <input type="text" id="asst-username" placeholder="مثال: mahmoud_rabousha" dir="ltr">
                     </div>
                     <div>
                         <label style="font-size:13px; color:#bbb; display:block; margin-bottom:5px;">كلمة المرور (6 حروف/أرقام فأكثر):</label>
@@ -580,8 +252,9 @@
                 <div style="margin-bottom: 16px;">
                     <label style="font-size:13px; color:#ff9f43; font-weight:bold; display:block; margin-bottom:8px;">🔑 صلاحيات الحساب:</label>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <label class="check-pill"><input type="checkbox" id="perm-sync" checked> <span>⚡ سحب الحضور تلقائياً من السيستم الرئيسي</span></label>
                         <label class="check-pill"><input type="checkbox" id="perm-export" checked> <span>📥 تصدير Excel وطباعة PDF</span></label>
-                        <label class="check-pill"><input type="checkbox" id="perm-upload"> <span>📤 رفع شيتات حضور وتعديل الوضع الأسبوعي</span></label>
+                        <label class="check-pill"><input type="checkbox" id="perm-upload"> <span>📤 رفع شيتات حضور يدوياً</span></label>
                         <label class="check-pill"><input type="checkbox" id="perm-delete"> <span>🗑️ حذف حصص</span></label>
                     </div>
                 </div>
@@ -605,7 +278,6 @@
                 </div>
             </div>
 
-            <!-- البحث السريع داخل المدرس (مفيد جداً للأسيستانت اللي معندوش صفحة رئيسية) -->
             <div class="student-search-section" id="teacher-scoped-search" style="display:none;">
                 <h3 style="margin-top:0; color: #28c76f; font-size: 16px;">🔍 استعلام سريع عن طالب في سجل المدرس</h3>
                 <div class="search-inputs-container">
@@ -616,9 +288,51 @@
                 <div id="scoped-student-profile" style="display:none; margin-top:15px; background:rgba(0,0,0,0.4); padding:15px; border-radius:12px; border:1px solid #7367f0;"></div>
             </div>
 
-            <!-- قسم رفع الشيتات (يظهر للأدمين أو للأسيستانت اللي عنده صلاحية رفع) -->
+            <!-- ⚡ قسم السحب التلقائي من السيستم الرئيسي -->
+            <div class="section-box sync-highlight-box fade-in" id="auto-sync-box" style="display: none;">
+                <div class="section-title" style="color: #28c76f;">
+                    <span>⚡ سحب الحضور والغياب تلقائياً من السيستم الرئيسي</span>
+                    <button class="btn-action" id="btn-toggle-sync-config" style="background:rgba(255,255,255,0.12); padding:5px 12px; font-size:12px; display:none;" onclick="toggleTeacherSyncConfig()">🔗 ضبط روابط المجاميع</button>
+                </div>
+
+                <div id="admin-sync-config-panel" style="display:none; background:rgba(0,0,0,0.35); padding:14px; border-radius:10px; margin-bottom:15px; border:1px dashed rgba(0,188,212,0.5);">
+                    <label style="display:block; font-size:13px; color:#5ee6fa; font-weight:bold; margin-bottom:6px;">
+                        📌 الزق رابط تصدير الإكسيل بتاع مجاميع الأستاذ من السيستم الرئيسي (لو بيدي أكتر من صف حط كل رابط في سطر لوحده):
+                    </label>
+                    <textarea id="teacher-sync-links-input" rows="3" dir="ltr" placeholder="https://smart-center-system.com/dashboard/elawaael/attendance/reports?date_from=...&groups%5B0%5D=4247..."></textarea>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                        <small style="color:#aaa;">💡 السيستم بيغيّر التواريخ أوتوماتيك عند كل سحب وبيسحب الحضور فقط.</small>
+                        <button class="btn-action" style="background:#00bcd4; padding:7px 16px; font-size:13px;" onclick="saveTeacherSyncLinks()">💾 حفظ روابط الأستاذ</button>
+                    </div>
+                </div>
+
+                <div id="sync-controls-area">
+                    <div class="preset-pills">
+                        <button type="button" class="preset-btn" onclick="setSyncPreset(0)">📅 اليوم فقط</button>
+                        <button type="button" class="preset-btn" onclick="setSyncPreset(7)">🗓️ آخر 7 أيام</button>
+                        <button type="button" class="preset-btn" onclick="setSyncPreset(14)">🗓️ آخر أسبوعين</button>
+                        <button type="button" class="preset-btn" onclick="setSyncPreset(30)">📆 آخر 30 يوم</button>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 170px;">
+                            <label style="color:#ddd; font-size:13px; margin-bottom:4px; display:block;">من تاريخ:</label>
+                            <input type="date" id="sync-date-from">
+                        </div>
+                        <div style="flex: 1; min-width: 170px;">
+                            <label style="color:#ddd; font-size:13px; margin-bottom:4px; display:block;">إلى تاريخ:</label>
+                            <input type="date" id="sync-date-to">
+                        </div>
+                    </div>
+                    <button class="btn-action" style="background: linear-gradient(135deg, #28c76f, #18a558); width: 100%; font-size: 16px; padding: 13px;" onclick="syncAttendanceFromMainSystem()">🚀 سحب الحضور وتحديث الغياب الآن</button>
+                </div>
+                <div id="sync-not-configured-msg" style="display:none; color:#ff9f43; font-size:13px; text-align:center; padding:8px;">
+                    ⚠️ لم يتم إضافة روابط مجاميع لهذا الأستاذ بعد. اضغط على <b>"🔗 ضبط روابط المجاميع"</b> فوق لإضافتها.
+                </div>
+            </div>
+
+            <!-- رفع شيتات يدوي -->
             <div class="section-box" id="upload-section-box">
-                <div class="section-title">📅 إضافة شيتات حضور (تراكمي)</div>
+                <div class="section-title">📅 إضافة شيتات حضور (تراكمي - يدوي)</div>
                 <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
                     <div style="flex: 2; min-width: 200px;">
                         <label style="color:#fff; font-size:14px; margin-bottom:5px; display:block;">شيت الحضور:</label>
@@ -654,11 +368,8 @@
                 <button class="btn-action" style="background: #28c76f; width: 100%; font-size: 16px; padding: 14px;" onclick="runCustomCompare()">🔍 مقارنة واستخراج الغياب</button>
 
                 <div class="results-box" id="custom-results-box" style="display: none; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 12px; margin-top: 15px; border: 1px solid #7367f0;">
-                    <div style="width: 220px; height: 220px; margin: 0 auto 15px auto;">
-                        <canvas id="customCompareChart"></canvas>
-                    </div>
+                    <div style="width: 220px; height: 220px; margin: 0 auto 15px auto;"><canvas id="customCompareChart"></canvas></div>
                     <h4 id="custom-results-text" style="margin: 0 0 15px 0; font-size: 17px; text-align: center; color: #fff;"></h4>
-
                     <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
                         <button class="btn-action" id="btn-export-custom-absent" style="background: #ea5455; flex: 1; display: none;" onclick="exportCustomAbsentees()">📥 تصدير الغياب (Excel)</button>
                         <button class="btn-action" id="btn-export-custom-new" style="background: #00bcd4; flex: 1; display: none;" onclick="exportCustomNew()">📥 تصدير الجدد (Excel)</button>
@@ -689,9 +400,7 @@
                     <span>📂 سجل الحصص والمجلدات</span>
                     <button class="btn-action" id="btn-delete-all" style="background: #ea5455; padding: 5px 12px; font-size: 12px; display: none;" onclick="deleteAllSessions()">🗑️ حذف الكل</button>
                 </div>
-
                 <div id="sessions-list" style="margin-bottom: 15px;"></div>
-
                 <hr style="border: 1px solid rgba(255,255,255,0.06); margin: 18px 0;">
                 <button class="btn-matrix" id="btn-show-matrix" onclick="renderMatrix()">📊 عرض دفتر الغياب الشامل</button>
                 <div class="matrix-actions" id="matrix-actions">
@@ -712,27 +421,9 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import {
-            getAuth,
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            signOut,
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import {
-            getFirestore,
-            collection,
-            doc,
-            getDoc,
-            getDocs,
-            setDoc,
-            updateDoc,
-            deleteDoc,
-            writeBatch,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // إعدادات Firebase الخاصة بمشروع سنتر الأوائل
         const firebaseConfig = {
             apiKey: "AIzaSyCPtHSXMFJBtnv4tvf1MZDHqdRkwLPdCHQ",
             authDomain: "alawael-absence.firebaseapp.com",
@@ -744,21 +435,20 @@
 
         const DOMAIN_SUFFIX = "@alawael.com";
         const SUPER_ADMIN_EMAIL = "admin@alawael.com";
+        const DEFAULT_SYNC_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbzlZlUENaHoOlQqigHlt6uamjhxADkyj4XmMrLUkMr4h8c0tPEwTN8STcVO_3YazicPcA/exec";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-
-        // تطبيق ثانوي لإنشاء حسابات الأسيستانت بدون تسجيل خروج الأدمين
         const secondaryApp = initializeApp(firebaseConfig, "SecondaryAssistantCreator");
         const secondaryAuth = getAuth(secondaryApp);
 
-        // حالة التطبيق
         let currentUser = null;
         let currentUserProfile = null;
-        let teachersMap = {};      // { teacherId: { id, name, weeklyMode, sessionsCount } }
-        let sessionsCache = {};    // { teacherId: { "YYYY-MM-DD": [students] } }
-        let assistantsList = [];   // قائمة الأسيستانت للأدمين
+        let syncBridgeUrl = DEFAULT_SYNC_BRIDGE_URL;
+        let teachersMap = {};
+        let sessionsCache = {};
+        let assistantsList = [];
         let currentTeacherId = "";
         let attendanceChart = null;
         let customCompareChartInstance = null;
@@ -770,85 +460,54 @@
         let customAbsentees = [];
         let customNewStudents = [];
 
-        // ===================== دوال مساعدة =====================
         function showLoader(msg = 'جاري المعالجة، لحظات...') {
             document.getElementById('loader-text').textContent = msg;
             document.getElementById('main-loader').style.display = 'flex';
         }
-        function hideLoader() {
-            document.getElementById('main-loader').style.display = 'none';
-        }
+        function hideLoader() { document.getElementById('main-loader').style.display = 'none'; }
 
         function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        // تطبيع النص العربي للبحث الذكي (أ/إ/آ -> ا ، ة -> ه ، ى -> ي)
         function normalizeArabic(str) {
             if (!str) return '';
-            return String(str)
-                .trim()
-                .toLowerCase()
-                .replace(/[\u064B-\u065F\u0670]/g, '')
-                .replace(/[أإآ]/g, 'ا')
-                .replace(/ة/g, 'ه')
-                .replace(/ى/g, 'ي')
-                .replace(/\s+/g, ' ');
+            return String(str).trim().toLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
         }
 
-        function isAdmin() {
-            return currentUserProfile && currentUserProfile.role === 'admin';
+        function formatDateISO(dateObj) {
+            return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
         }
 
-        function hasPermission(permName) {
-            if (isAdmin()) return true;
-            return Boolean(currentUserProfile && currentUserProfile.permissions && currentUserProfile.permissions[permName]);
-        }
+        function isAdmin() { return currentUserProfile && currentUserProfile.role === 'admin'; }
+        function hasPermission(permName) { return isAdmin() || Boolean(currentUserProfile && currentUserProfile.permissions && currentUserProfile.permissions[permName]); }
 
         function togglePasswordVisibility(inputId, btn) {
             const inp = document.getElementById(inputId);
             if (!inp) return;
-            if (inp.type === 'password') {
-                inp.type = 'text';
-                btn.textContent = '🙈';
-            } else {
-                inp.type = 'password';
-                btn.textContent = '👁️';
-            }
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
         }
 
         function normalizeSessionStudents(raw) {
-            let arr = [];
-            if (Array.isArray(raw)) arr = raw;
-            else if (raw && typeof raw === 'object') arr = Array.isArray(raw.students) ? raw.students : Object.values(raw);
-            return arr
-                .filter(st => st && typeof st === 'object' && st.name)
-                .map(st => ({
-                    code: (st.code !== undefined && st.code !== null && String(st.code).trim() !== '') ? String(st.code).trim() : 'ضيف',
-                    name: String(st.name).trim(),
-                    phone: st.phone ? String(st.phone).trim() : 'لا يوجد',
-                    parentPhone: st.parentPhone ? String(st.parentPhone).trim() : 'لا يوجد'
-                }));
+            let arr = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? (Array.isArray(raw.students) ? raw.students : Object.values(raw)) : []);
+            return arr.filter(st => st && typeof st === 'object' && st.name).map(st => ({
+                code: (st.code !== undefined && st.code !== null && String(st.code).trim() !== '') ? String(st.code).trim() : 'ضيف',
+                name: String(st.name).trim(),
+                phone: st.phone ? String(st.phone).trim() : 'لا يوجد',
+                parentPhone: st.parentPhone ? String(st.parentPhone).trim() : 'لا يوجد'
+            }));
         }
 
         // ===================== المصادقة والدخول =====================
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
-                currentUser = null;
-                currentUserProfile = null;
-                teachersMap = {};
-                sessionsCache = {};
+                currentUser = null; currentUserProfile = null; teachersMap = {}; sessionsCache = {};
                 document.getElementById('app-container').style.display = 'none';
                 document.getElementById('login-view').style.display = 'block';
                 hideLoader();
                 return;
             }
-
             showLoader('جاري تحميل بيانات الحساب...');
             try {
                 currentUser = user;
@@ -857,37 +516,17 @@
 
                 if (user.email === SUPER_ADMIN_EMAIL) {
                     if (!userSnap.exists()) {
-                        currentUserProfile = {
-                            uid: user.uid,
-                            name: 'الإدارة العامة',
-                            username: 'admin',
-                            email: user.email,
-                            role: 'admin',
-                            active: true,
-                            allowedTeachers: [],
-                            permissions: { canUpload: true, canDelete: true, canExport: true }
-                        };
+                        currentUserProfile = { uid: user.uid, name: 'الإدارة العامة', username: 'admin', email: user.email, role: 'admin', active: true, allowedTeachers: [], permissions: { canUpload: true, canDelete: true, canExport: true, canSync: true } };
                         await setDoc(userRef, { ...currentUserProfile, createdAt: serverTimestamp() });
                     } else {
                         currentUserProfile = { uid: user.uid, ...userSnap.data(), role: 'admin', active: true };
                     }
                 } else {
-                    if (!userSnap.exists()) {
-                        await signOut(auth);
-                        hideLoader();
-                        Swal.fire('حساب غير مسجل', 'هذا الحساب غير مفعّل في النظام، تواصل مع الإدارة.', 'error');
-                        return;
-                    }
+                    if (!userSnap.exists()) { await signOut(auth); hideLoader(); Swal.fire('حساب غير مسجل', 'هذا الحساب غير مفعّل في النظام، تواصل مع الإدارة.', 'error'); return; }
                     const data = userSnap.data();
-                    if (data.active !== true) {
-                        await signOut(auth);
-                        hideLoader();
-                        Swal.fire('الحساب موقوف ⛔', 'تم إيقاف هذا الحساب من قِبل الإدارة.', 'warning');
-                        return;
-                    }
+                    if (data.active !== true) { await signOut(auth); hideLoader(); Swal.fire('الحساب موقوف ⛔', 'تم إيقاف هذا الحساب من قِبل الإدارة.', 'warning'); return; }
                     currentUserProfile = { uid: user.uid, ...data };
                 }
-
                 await initializeAppForUser();
             } catch (err) {
                 console.error('Auth Load Error:', err);
@@ -897,15 +536,10 @@
         });
 
         async function handleLogin() {
-            let rawUser = document.getElementById('login-username').value.trim();
-            let pass = document.getElementById('login-password').value;
-
-            if (!rawUser || !pass) {
-                Swal.fire('تنبيه', 'من فضلك اكتب اسم المستخدم وكلمة المرور.', 'warning');
-                return;
-            }
-
-            let email = rawUser.includes('@') ? rawUser.toLowerCase() : (rawUser.toLowerCase() + DOMAIN_SUFFIX);
+            const rawUser = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value;
+            if (!rawUser || !pass) { Swal.fire('تنبيه', 'من فضلك اكتب اسم المستخدم وكلمة المرور.', 'warning'); return; }
+            const email = rawUser.includes('@') ? rawUser.toLowerCase() : (rawUser.toLowerCase() + DOMAIN_SUFFIX);
             showLoader('جاري التحقق من البيانات...');
             try {
                 await signInWithEmailAndPassword(auth, email, pass);
@@ -920,41 +554,63 @@
         }
 
         async function handleLogout() {
-            const res = await Swal.fire({
-                title: 'تسجيل الخروج؟',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'نعم، خروج',
-                cancelButtonText: 'إلغاء'
+            const res = await Swal.fire({ title: 'تسجيل الخروج؟', icon: 'question', showCancelButton: true, confirmButtonText: 'نعم، خروج', cancelButtonText: 'إلغاء' });
+            if (res.isConfirmed) { showLoader('جاري تسجيل الخروج...'); await signOut(auth); }
+        }
+
+        async function loadSyncSettings() {
+            try {
+                const snap = await getDoc(doc(db, 'settings', 'sync'));
+                const dbUrl = snap.exists() ? String(snap.data().bridgeUrl || '').trim() : '';
+                syncBridgeUrl = dbUrl || DEFAULT_SYNC_BRIDGE_URL;
+            } catch (e) { syncBridgeUrl = DEFAULT_SYNC_BRIDGE_URL; }
+        }
+
+        async function openSyncSettings() {
+            if (!isAdmin()) return;
+            const { value: url } = await Swal.fire({
+                title: '⚙️ إعدادات الربط بالسيستم الرئيسي',
+                background: '#1e1e2d', color: '#fff', width: '600px',
+                html: `<div style="text-align:right; font-size:13px; color:#ccc; line-height:1.8;">رابط الـ <b>Web App URL</b> الخاص بـ <b>Google Apps Script</b> (مربوط بالفعل، وتقدر تغيّره هنا لو احتجت):<input id="swal-bridge-url" class="swal2-input" dir="ltr" style="width:100%; margin:12px 0; background:#141422; color:#fff; font-size:13px;" value="${escapeHtml(syncBridgeUrl)}" placeholder="https://script.google.com/macros/s/..../exec"></div>`,
+                showCancelButton: true, confirmButtonText: '💾 حفظ الرابط', cancelButtonText: 'إلغاء',
+                preConfirm: () => {
+                    const val = document.getElementById('swal-bridge-url').value.trim();
+                    if (val && !val.startsWith('https://script.google.com/')) { Swal.showValidationMessage('الرابط لازم يبدأ بـ https://script.google.com/'); return false; }
+                    return val;
+                }
             });
-            if (res.isConfirmed) {
-                showLoader('جاري تسجيل الخروج...');
-                await signOut(auth);
+            if (url !== undefined) {
+                showLoader('جاري حفظ رابط الوسيط...');
+                try {
+                    const finalUrl = url || DEFAULT_SYNC_BRIDGE_URL;
+                    await setDoc(doc(db, 'settings', 'sync'), { bridgeUrl: finalUrl, updatedAt: serverTimestamp() }, { merge: true });
+                    syncBridgeUrl = finalUrl;
+                    hideLoader();
+                    Swal.fire('تم الحفظ! ✅', 'السيستم الآن جاهز للسحب التلقائي من السيستم الرئيسي.', 'success');
+                } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
             }
         }
 
         async function initializeAppForUser() {
             document.getElementById('login-view').style.display = 'none';
             document.getElementById('app-container').style.display = 'block';
-
             document.getElementById('nav-user-name').textContent = currentUserProfile.name || currentUserProfile.username;
             const roleBadge = document.getElementById('nav-role-badge');
             if (isAdmin()) {
-                roleBadge.textContent = '👑 أدمين';
-                roleBadge.className = 'role-badge role-admin';
+                roleBadge.textContent = '👑 أدمين'; roleBadge.className = 'role-badge role-admin';
+                document.getElementById('btn-sync-settings').style.display = 'inline-block';
                 document.getElementById('btn-manage-assistants').style.display = 'inline-block';
                 document.getElementById('admin-backup-bar').style.display = 'flex';
                 document.getElementById('admin-add-teacher-bar').style.display = 'flex';
             } else {
-                roleBadge.textContent = '👤 أسيستانت';
-                roleBadge.className = 'role-badge role-assistant';
+                roleBadge.textContent = '👤 أسيستانت'; roleBadge.className = 'role-badge role-assistant';
+                document.getElementById('btn-sync-settings').style.display = 'none';
                 document.getElementById('btn-manage-assistants').style.display = 'none';
                 document.getElementById('admin-backup-bar').style.display = 'none';
                 document.getElementById('admin-add-teacher-bar').style.display = 'none';
             }
 
-            await loadAllowedTeachers();
-
+            await Promise.all([loadSyncSettings(), loadAllowedTeachers()]);
             const teacherIds = Object.keys(teachersMap);
             if (!isAdmin() && teacherIds.length === 1) {
                 await openTeacherView(teacherIds[0]);
@@ -976,12 +632,7 @@
                 const snap = await getDocs(collection(db, 'teachers'));
                 snap.forEach(d => {
                     const data = d.data();
-                    teachersMap[d.id] = {
-                        id: d.id,
-                        name: data.name || d.id,
-                        weeklyMode: Boolean(data.weeklyMode),
-                        sessionsCount: Number(data.sessionsCount || 0)
-                    };
+                    teachersMap[d.id] = { id: d.id, name: data.name || d.id, weeklyMode: Boolean(data.weeklyMode), sessionsCount: Number(data.sessionsCount || 0), syncLinks: Array.isArray(data.syncLinks) ? data.syncLinks : [] };
                 });
             } else {
                 const allowed = Array.isArray(currentUserProfile.allowedTeachers) ? currentUserProfile.allowedTeachers : [];
@@ -990,30 +641,18 @@
                         const d = await getDoc(doc(db, 'teachers', tId));
                         if (d.exists()) {
                             const data = d.data();
-                            teachersMap[d.id] = {
-                                id: d.id,
-                                name: data.name || d.id,
-                                weeklyMode: Boolean(data.weeklyMode),
-                                sessionsCount: Number(data.sessionsCount || 0)
-                            };
+                            teachersMap[d.id] = { id: d.id, name: data.name || d.id, weeklyMode: Boolean(data.weeklyMode), sessionsCount: Number(data.sessionsCount || 0), syncLinks: Array.isArray(data.syncLinks) ? data.syncLinks : [] };
                         }
-                    } catch (e) {
-                        console.warn('Skipped inaccessible teacher:', tId);
-                    }
+                    } catch (e) { console.warn('Skipped inaccessible teacher:', tId); }
                 }));
             }
         }
 
         async function loadTeacherSessions(teacherId, forceReload = false) {
-            if (!forceReload && sessionsCache[teacherId]) {
-                return sessionsCache[teacherId];
-            }
+            if (!forceReload && sessionsCache[teacherId]) return sessionsCache[teacherId];
             const snap = await getDocs(collection(db, 'teachers', teacherId, 'sessions'));
             const map = {};
-            snap.forEach(d => {
-                const data = d.data();
-                map[d.id] = normalizeSessionStudents(data.students || []);
-            });
+            snap.forEach(d => { map[d.id] = normalizeSessionStudents(d.data().students || []); });
             sessionsCache[teacherId] = map;
             return map;
         }
@@ -1029,36 +668,22 @@
         function renderTeachersGrid() {
             const grid = document.getElementById('teachers-grid');
             grid.innerHTML = '';
-
             const sortedTeachers = Object.values(teachersMap).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-            if (sortedTeachers.length === 0) {
-                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:25px; color:#888;">لا يوجد مدرسين مسجلين حتى الآن.</div>`;
-                return;
-            }
+            if (sortedTeachers.length === 0) { grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:25px; color:#888;">لا يوجد مدرسين مسجلين حتى الآن.</div>`; return; }
 
             sortedTeachers.forEach(t => {
                 const card = document.createElement('div');
                 card.className = 'teacher-card fade-in';
                 card.onclick = () => openTeacherView(t.id);
-
                 if (isAdmin()) {
                     const delBtn = document.createElement('button');
-                    delBtn.className = 'delete-btn';
-                    delBtn.textContent = '🗑️';
-                    delBtn.title = 'حذف الأستاذ';
+                    delBtn.className = 'delete-btn'; delBtn.textContent = '🗑️'; delBtn.title = 'حذف الأستاذ';
                     delBtn.onclick = (e) => deleteTeacher(t.id, e);
                     card.appendChild(delBtn);
                 }
-
-                const countText = t.sessionsCount > 0
-                    ? `<div class="status-badge status-ok">${t.sessionsCount} ${t.weeklyMode ? 'يوم (وضع أسبوعي)' : 'حصص'}</div>`
-                    : `<div class="status-badge status-none">فاضي</div>`;
-
-                card.insertAdjacentHTML('beforeend', `
-                    <div class="teacher-icon">👨‍🏫</div>
-                    <div class="teacher-name">${escapeHtml(t.name)}</div>
-                    ${countText}
-                `);
+                if (t.syncLinks && t.syncLinks.length > 0) card.insertAdjacentHTML('beforeend', `<span class="sync-dot" title="مربوط بالسحب التلقائي">⚡ مربوط</span>`);
+                const countText = t.sessionsCount > 0 ? `<div class="status-badge status-ok">${t.sessionsCount} ${t.weeklyMode ? 'يوم (وضع أسبوعي)' : 'حصص'}</div>` : `<div class="status-badge status-none">فاضي</div>`;
+                card.insertAdjacentHTML('beforeend', `<div class="teacher-icon">👨‍🏫</div><div class="teacher-name">${escapeHtml(t.name)}</div>${countText}`);
                 grid.appendChild(card);
             });
         }
@@ -1068,85 +693,46 @@
             const input = document.getElementById('new-teacher-name');
             const name = input.value.trim();
             if (!name) return;
-
-            const exists = Object.values(teachersMap).some(t => normalizeArabic(t.name) === normalizeArabic(name));
-            if (exists) {
-                Swal.fire('موجود بالفعل', 'الأستاذ مسجل مسبقاً.', 'info');
-                return;
-            }
-
+            if (Object.values(teachersMap).some(t => normalizeArabic(t.name) === normalizeArabic(name))) { Swal.fire('موجود بالفعل', 'الأستاذ مسجل مسبقاً.', 'info'); return; }
             showLoader('جاري إضافة الأستاذ...');
             try {
                 const newRef = doc(collection(db, 'teachers'));
-                await setDoc(newRef, {
-                    name: name,
-                    weeklyMode: false,
-                    sessionsCount: 0,
-                    createdAt: serverTimestamp()
-                });
-                teachersMap[newRef.id] = { id: newRef.id, name, weeklyMode: false, sessionsCount: 0 };
+                await setDoc(newRef, { name, weeklyMode: false, sessionsCount: 0, syncLinks: [], createdAt: serverTimestamp() });
+                teachersMap[newRef.id] = { id: newRef.id, name, weeklyMode: false, sessionsCount: 0, syncLinks: [] };
                 sessionsCache[newRef.id] = {};
                 input.value = '';
-                renderTeachersGrid();
-                hideLoader();
+                renderTeachersGrid(); hideLoader();
                 Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 }).fire({ icon: 'success', title: 'تمت إضافة الأستاذ بنجاح' });
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
-            }
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
         async function deleteTeacher(tId, event) {
             if (event) event.stopPropagation();
             if (!isAdmin() || !teachersMap[tId]) return;
-
-            const tName = teachersMap[tId].name;
-            const res = await Swal.fire({
-                title: `حذف ${tName}؟`,
-                text: 'سيتم حذف المدرس وكل حصصه نهائياً من السحابة!',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#ea5455',
-                confirmButtonText: 'نعم، احذف نهائياً',
-                cancelButtonText: 'إلغاء'
-            });
-
+            const res = await Swal.fire({ title: `حذف ${teachersMap[tId].name}؟`, text: 'سيتم حذف المدرس وكل حصصه نهائياً من السحابة!', icon: 'warning', showCancelButton: true, confirmButtonColor: '#ea5455', confirmButtonText: 'نعم، احذف نهائياً', cancelButtonText: 'إلغاء' });
             if (!res.isConfirmed) return;
             showLoader('جاري حذف المدرس وحصصه...');
             try {
                 const sessSnap = await getDocs(collection(db, 'teachers', tId, 'sessions'));
-                let batch = writeBatch(db);
-                let opCount = 0;
+                let batch = writeBatch(db), opCount = 0;
                 for (const d of sessSnap.docs) {
-                    batch.delete(d.ref);
-                    opCount++;
-                    if (opCount >= 400) {
-                        await batch.commit();
-                        batch = writeBatch(db);
-                        opCount = 0;
-                    }
+                    batch.delete(d.ref); opCount++;
+                    if (opCount >= 400) { await batch.commit(); batch = writeBatch(db); opCount = 0; }
                 }
                 batch.delete(doc(db, 'teachers', tId));
                 await batch.commit();
-
-                delete teachersMap[tId];
-                delete sessionsCache[tId];
-                renderTeachersGrid();
-                hideLoader();
+                delete teachersMap[tId]; delete sessionsCache[tId];
+                renderTeachersGrid(); hideLoader();
                 Swal.fire('تم الحذف', '', 'success');
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
-            }
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
-        // ===================== إدارة الأسيستانت (للأدمين فقط) =====================
+        // ===================== إدارة الأسيستانت =====================
         async function openAssistantsView() {
             if (!isAdmin()) return;
             document.getElementById('dashboard-view').style.display = 'none';
             document.getElementById('teacher-view').style.display = 'none';
             document.getElementById('assistants-view').style.display = 'block';
-
             renderTeacherCheckboxes('asst-teachers-checkboxes', []);
             await loadAssistantsList();
         }
@@ -1154,16 +740,8 @@
         function renderTeacherCheckboxes(containerId, selectedIds = []) {
             const box = document.getElementById(containerId);
             const teachers = Object.values(teachersMap).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-            if (teachers.length === 0) {
-                box.innerHTML = `<div style="color:#ff9f43; font-size:13px;">أضف مدرسين أولاً من الشاشة الرئيسية.</div>`;
-                return;
-            }
-            box.innerHTML = teachers.map(t => `
-                <label class="check-pill">
-                    <input type="checkbox" value="${t.id}" ${selectedIds.includes(t.id) ? 'checked' : ''}>
-                    <span>${escapeHtml(t.name)}</span>
-                </label>
-            `).join('');
+            if (teachers.length === 0) { box.innerHTML = `<div style="color:#ff9f43; font-size:13px;">أضف مدرسين أولاً من الشاشة الرئيسية.</div>`; return; }
+            box.innerHTML = teachers.map(t => `<label class="check-pill"><input type="checkbox" value="${t.id}" ${selectedIds.includes(t.id) ? 'checked' : ''}><span>${escapeHtml(t.name)}</span></label>`).join('');
         }
 
         async function loadAssistantsList() {
@@ -1171,63 +749,25 @@
             try {
                 const snap = await getDocs(collection(db, 'users'));
                 assistantsList = [];
-                snap.forEach(d => {
-                    const data = d.data();
-                    if (data.role === 'assistant') {
-                        assistantsList.push({ uid: d.id, ...data });
-                    }
-                });
-                renderAssistantsList();
-                hideLoader();
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
-            }
+                snap.forEach(d => { const data = d.data(); if (data.role === 'assistant') assistantsList.push({ uid: d.id, ...data }); });
+                renderAssistantsList(); hideLoader();
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
         function renderAssistantsList() {
             const container = document.getElementById('assistants-list');
-            if (assistantsList.length === 0) {
-                container.innerHTML = `<div style="color:#999; text-align:center; padding:18px;">لم يتم إنشاء حسابات أسيستانت بعد.</div>`;
-                return;
-            }
-
+            if (assistantsList.length === 0) { container.innerHTML = `<div style="color:#999; text-align:center; padding:18px;">لم يتم إنشاء حسابات أسيستانت بعد.</div>`; return; }
             container.innerHTML = assistantsList.map(a => {
-                const tTags = (a.allowedTeachers || []).map(tid => {
-                    const tName = teachersMap[tid] ? teachersMap[tid].name : '(مدرس محذوف)';
-                    return `<span class="teacher-tag">👨‍🏫 ${escapeHtml(tName)}</span>`;
-                }).join('') || '<span style="color:#888; font-size:12px;">بدون مدرسين</span>';
-
+                const tTags = (a.allowedTeachers || []).map(tid => `<span class="teacher-tag">👨‍🏫 ${escapeHtml(teachersMap[tid] ? teachersMap[tid].name : '(مدرس محذوف)')}</span>`).join('') || '<span style="color:#888; font-size:12px;">بدون مدرسين</span>';
                 const perms = a.permissions || {};
                 const pTags = [
+                    perms.canSync ? '<span class="perm-tag" style="background:rgba(40,199,111,0.2);color:#28c76f;border-color:rgba(40,199,111,0.45);">⚡ سحب تلقائي</span>' : '',
                     perms.canExport ? '<span class="perm-tag">📥 تصدير وطباعة</span>' : '',
-                    perms.canUpload ? '<span class="perm-tag">📤 رفع شيتات</span>' : '',
+                    perms.canUpload ? '<span class="perm-tag">📤 رفع يدوي</span>' : '',
                     perms.canDelete ? '<span class="perm-tag">🗑️ حذف حصص</span>' : ''
                 ].join('') || '<span class="perm-tag">👀 متابعة فقط</span>';
-
-                const statusBadge = a.active
-                    ? '<span class="status-badge status-ok">نشط</span>'
-                    : '<span class="status-badge status-off">موقوف</span>';
-
-                return `
-                    <div class="assistant-card">
-                        <div style="flex:1; min-width:240px;">
-                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                                <strong style="color:#fff; font-size:16px;">${escapeHtml(a.name)}</strong>
-                                <span style="color:#a5a8b6; font-size:13px;" dir="ltr">(${escapeHtml(a.username)})</span>
-                                ${statusBadge}
-                            </div>
-                            <div style="margin-bottom:4px;">${tTags}</div>
-                            <div>${pTags}</div>
-                        </div>
-                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button class="btn-action" style="background:#7367f0; padding:6px 11px; font-size:12px;" onclick="openEditAssistant('${a.uid}')">✏️ تعديل</button>
-                            <button class="btn-action" style="background:${a.active ? '#ff9f43' : '#28c76f'}; padding:6px 11px; font-size:12px;" onclick="toggleAssistantActive('${a.uid}', ${!a.active})">${a.active ? '⏸️ إيقاف' : '▶️ تفعيل'}</button>
-                            <button class="btn-action" style="background:#25D366; padding:6px 11px; font-size:12px;" onclick="copyAssistantInvite('${escapeHtml(a.username)}', '${escapeHtml(a.name)}')">📋 نسخ للواتساب</button>
-                            <button class="btn-delete-session" onclick="deleteAssistant('${a.uid}', '${escapeHtml(a.name)}')">🗑️</button>
-                        </div>
-                    </div>
-                `;
+                const statusBadge = a.active ? '<span class="status-badge status-ok">نشط</span>' : '<span class="status-badge status-off">موقوف</span>';
+                return `<div class="assistant-card"><div style="flex:1; min-width:240px;"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;"><strong style="color:#fff; font-size:16px;">${escapeHtml(a.name)}</strong><span style="color:#a5a8b6; font-size:13px;" dir="ltr">(${escapeHtml(a.username)})</span>${statusBadge}</div><div style="margin-bottom:4px;">${tTags}</div><div>${pTags}</div></div><div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn-action" style="background:#7367f0; padding:6px 11px; font-size:12px;" onclick="openEditAssistant('${a.uid}')">✏️ تعديل</button><button class="btn-action" style="background:${a.active ? '#ff9f43' : '#28c76f'}; padding:6px 11px; font-size:12px;" onclick="toggleAssistantActive('${a.uid}', ${!a.active})">${a.active ? '⏸️ إيقاف' : '▶️ تفعيل'}</button><button class="btn-action" style="background:#25D366; padding:6px 11px; font-size:12px;" onclick="copyAssistantInvite('${escapeHtml(a.username)}', '${escapeHtml(a.name)}')">📋 نسخ للواتساب</button><button class="btn-delete-session" onclick="deleteAssistant('${a.uid}', '${escapeHtml(a.name)}')">🗑️</button></div></div>`;
             }).join('');
         }
 
@@ -1236,30 +776,13 @@
             const name = document.getElementById('asst-name').value.trim();
             const username = document.getElementById('asst-username').value.trim().toLowerCase();
             const password = document.getElementById('asst-password').value;
-
             const checkedTeachers = Array.from(document.querySelectorAll('#asst-teachers-checkboxes input:checked')).map(cb => cb.value);
-            const permissions = {
-                canExport: document.getElementById('perm-export').checked,
-                canUpload: document.getElementById('perm-upload').checked,
-                canDelete: document.getElementById('perm-delete').checked
-            };
+            const permissions = { canSync: document.getElementById('perm-sync').checked, canExport: document.getElementById('perm-export').checked, canUpload: document.getElementById('perm-upload').checked, canDelete: document.getElementById('perm-delete').checked };
 
-            if (!name || !username || !password) {
-                Swal.fire('بيانات ناقصة', 'اكتب الاسم واسم المستخدم وكلمة المرور.', 'warning');
-                return;
-            }
-            if (!/^[a-z0-9._-]+$/.test(username)) {
-                Swal.fire('اسم مستخدم غير صالح', 'استخدم حروف إنجليزية وأرقام فقط بدون مسافات (مثال: ahmed_1).', 'warning');
-                return;
-            }
-            if (password.length < 6) {
-                Swal.fire('كلمة المرور قصيرة', 'كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل.', 'warning');
-                return;
-            }
-            if (checkedTeachers.length === 0) {
-                Swal.fire('اختر مدرس', 'لازم تختار مدرس واحد على الأقل للأسيستانت.', 'warning');
-                return;
-            }
+            if (!name || !username || !password) { Swal.fire('بيانات ناقصة', 'اكتب الاسم واسم المستخدم وكلمة المرور.', 'warning'); return; }
+            if (!/^[a-z0-9._-]+$/.test(username)) { Swal.fire('اسم مستخدم غير صالح', 'استخدم حروف إنجليزية وأرقام فقط بدون مسافات.', 'warning'); return; }
+            if (password.length < 6) { Swal.fire('كلمة المرور قصيرة', 'كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل.', 'warning'); return; }
+            if (checkedTeachers.length === 0) { Swal.fire('اختر مدرس', 'لازم تختار مدرس واحد على الأقل للأسيستانت.', 'warning'); return; }
 
             const email = username + DOMAIN_SUFFIX;
             showLoader('جاري إنشاء الحساب...');
@@ -1267,18 +790,7 @@
                 const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
                 const newUid = cred.user.uid;
                 await signOut(secondaryAuth);
-
-                await setDoc(doc(db, 'users', newUid), {
-                    name,
-                    username,
-                    email,
-                    role: 'assistant',
-                    active: true,
-                    allowedTeachers: checkedTeachers,
-                    permissions,
-                    createdAt: serverTimestamp()
-                });
-
+                await setDoc(doc(db, 'users', newUid), { name, username, email, role: 'assistant', active: true, allowedTeachers: checkedTeachers, permissions, createdAt: serverTimestamp() });
                 document.getElementById('asst-name').value = '';
                 document.getElementById('asst-username').value = '';
                 document.getElementById('asst-password').value = '';
@@ -1287,38 +799,22 @@
 
                 const siteUrl = window.location.href.split('?')[0];
                 const inviteText = `أهلاً ${name} 👋\nدي بيانات دخولك على سيستم متابعة الحضور والغياب لسنتر الأوائل:\n🔗 الرابط: ${siteUrl}\n👤 اسم المستخدم: ${username}\n🔑 كلمة المرور: ${password}`;
-
                 Swal.fire({
                     title: 'تم إنشاء الحساب بنجاح! 🎉',
-                    html: `<div style="text-align:right; background:rgba(0,0,0,0.3); padding:12px; border-radius:10px; font-size:14px; line-height:1.9;">
-                        <b>اسم المستخدم:</b> <span dir="ltr">${escapeHtml(username)}</span><br>
-                        <b>كلمة المرور:</b> <span dir="ltr">${escapeHtml(password)}</span>
-                    </div>`,
-                    icon: 'success',
-                    showCancelButton: true,
-                    confirmButtonText: '📋 نسخ رسالة الدخول للواتساب',
-                    cancelButtonText: 'إغلاق',
-                    confirmButtonColor: '#25D366',
-                    background: '#1e1e2d',
-                    color: '#fff'
+                    html: `<div style="text-align:right; background:rgba(0,0,0,0.3); padding:12px; border-radius:10px; font-size:14px; line-height:1.9;"><b>اسم المستخدم:</b> <span dir="ltr">${escapeHtml(username)}</span><br><b>كلمة المرور:</b> <span dir="ltr">${escapeHtml(password)}</span></div>`,
+                    icon: 'success', showCancelButton: true, confirmButtonText: '📋 نسخ رسالة الدخول للواتساب', cancelButtonText: 'إغلاق', confirmButtonColor: '#25D366', background: '#1e1e2d', color: '#fff'
                 }).then(r => {
-                    if (r.isConfirmed) {
-                        navigator.clipboard.writeText(inviteText);
-                        Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 }).fire({ icon: 'success', title: 'تم نسخ الرسالة!' });
-                    }
+                    if (r.isConfirmed) { navigator.clipboard.writeText(inviteText); Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 }).fire({ icon: 'success', title: 'تم نسخ الرسالة!' }); }
                 });
             } catch (err) {
                 hideLoader();
-                let msg = err.message;
-                if (err.code === 'auth/email-already-in-use') msg = 'اسم المستخدم ده مستخدم قبل كده، اختار اسم تاني.';
-                Swal.fire('تعذر إنشاء الحساب', msg, 'error');
+                Swal.fire('تعذر إنشاء الحساب', err.code === 'auth/email-already-in-use' ? 'اسم المستخدم ده مستخدم قبل كده، اختار اسم تاني.' : err.message, 'error');
             }
         }
 
         function copyAssistantInvite(username, name) {
             const siteUrl = window.location.href.split('?')[0];
-            const msg = `أهلاً ${name} 👋\nرابط سيستم متابعة الحضور والغياب لسنتر الأوائل:\n🔗 ${siteUrl}\n👤 اسم المستخدم: ${username}`;
-            navigator.clipboard.writeText(msg);
+            navigator.clipboard.writeText(`أهلاً ${name} 👋\nرابط سيستم متابعة الحضور والغياب لسنتر الأوائل:\n🔗 ${siteUrl}\n👤 اسم المستخدم: ${username}`);
             Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 }).fire({ icon: 'success', title: 'تم نسخ الرابط واسم المستخدم' });
         }
 
@@ -1328,107 +824,173 @@
             try {
                 await updateDoc(doc(db, 'users', uid), { active: newStatus });
                 await loadAssistantsList();
-                Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 }).fire({
-                    icon: 'success',
-                    title: newStatus ? 'تم تفعيل الحساب' : 'تم إيقاف الحساب فوراً'
-                });
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
-            }
+                Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 }).fire({ icon: 'success', title: newStatus ? 'تم تفعيل الحساب' : 'تم إيقاف الحساب فوراً' });
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
         async function openEditAssistant(uid) {
             if (!isAdmin()) return;
             const asst = assistantsList.find(a => a.uid === uid);
             if (!asst) return;
-
             const teachers = Object.values(teachersMap).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
             const allowed = asst.allowedTeachers || [];
             const perms = asst.permissions || {};
-
-            const teachersHtml = teachers.map(t => `
-                <label style="display:flex; align-items:center; gap:8px; padding:6px; background:rgba(255,255,255,0.05); border-radius:6px; cursor:pointer;">
-                    <input type="checkbox" class="edit-t-cb" value="${t.id}" ${allowed.includes(t.id) ? 'checked' : ''} style="width:16px; height:16px;">
-                    <span>${escapeHtml(t.name)}</span>
-                </label>
-            `).join('');
+            const teachersHtml = teachers.map(t => `<label style="display:flex; align-items:center; gap:8px; padding:6px; background:rgba(255,255,255,0.05); border-radius:6px; cursor:pointer;"><input type="checkbox" class="edit-t-cb" value="${t.id}" ${allowed.includes(t.id) ? 'checked' : ''} style="width:16px; height:16px;"><span>${escapeHtml(t.name)}</span></label>`).join('');
 
             const { value: formValues } = await Swal.fire({
-                title: `تعديل حساب: ${asst.name}`,
-                background: '#1e1e2d',
-                color: '#fff',
-                width: '600px',
-                html: `
-                    <div style="text-align:right;">
-                        <label style="font-size:13px; color:#aaa;">الاسم:</label>
-                        <input id="swal-edit-name" class="swal2-input" style="width:100%; margin:6px 0 14px 0; background:#141422; color:#fff;" value="${escapeHtml(asst.name)}">
-                        <label style="font-size:13px; color:#00bcd4; font-weight:bold;">المدرسين المسموح بهم:</label>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:180px; overflow-y:auto; margin:8px 0 14px 0;">
-                            ${teachersHtml}
-                        </div>
-                        <label style="font-size:13px; color:#ff9f43; font-weight:bold;">الصلاحيات:</label>
-                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-export" ${perms.canExport ? 'checked' : ''}> 📥 تصدير Excel وطباعة PDF</label>
-                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-upload" ${perms.canUpload ? 'checked' : ''}> 📤 رفع شيتات حضور وتعديل الوضع الأسبوعي</label>
-                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-delete" ${perms.canDelete ? 'checked' : ''}> 🗑️ حذف حصص</label>
-                        </div>
-                        <p style="font-size:11px; color:#888; margin-top:12px;">💡 لتغيير كلمة المرور الخاصة بحساب قديم، يمكنك إعادة تعيينها من Firebase Console ⬅️ Authentication أو إنشاء اسم مستخدم جديد وإيقاف القديم.</p>
-                    </div>
-                `,
-                showCancelButton: true,
-                confirmButtonText: '💾 حفظ التعديلات',
-                cancelButtonText: 'إلغاء',
+                title: `تعديل حساب: ${asst.name}`, background: '#1e1e2d', color: '#fff', width: '600px',
+                html: `<div style="text-align:right;"><label style="font-size:13px; color:#aaa;">الاسم:</label><input id="swal-edit-name" class="swal2-input" style="width:100%; margin:6px 0 14px 0; background:#141422; color:#fff;" value="${escapeHtml(asst.name)}"><label style="font-size:13px; color:#00bcd4; font-weight:bold;">المدرسين المسموح بهم:</label><div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:180px; overflow-y:auto; margin:8px 0 14px 0;">${teachersHtml}</div><label style="font-size:13px; color:#ff9f43; font-weight:bold;">الصلاحيات:</label><div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-sync" ${perms.canSync ? 'checked' : ''}> ⚡ سحب الحضور تلقائياً من السيستم الرئيسي</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-export" ${perms.canExport ? 'checked' : ''}> 📥 تصدير Excel وطباعة PDF</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-upload" ${perms.canUpload ? 'checked' : ''}> 📤 رفع شيتات حضور يدوياً</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-delete" ${perms.canDelete ? 'checked' : ''}> 🗑️ حذف حصص</label></div></div>`,
+                showCancelButton: true, confirmButtonText: '💾 حفظ التعديلات', cancelButtonText: 'إلغاء',
                 preConfirm: () => {
                     const name = document.getElementById('swal-edit-name').value.trim();
                     const allowedTeachers = Array.from(document.querySelectorAll('.edit-t-cb:checked')).map(c => c.value);
                     if (!name) { Swal.showValidationMessage('اكتب الاسم'); return false; }
                     if (allowedTeachers.length === 0) { Swal.showValidationMessage('اختر مدرس واحد على الأقل'); return false; }
-                    return {
-                        name,
-                        allowedTeachers,
-                        permissions: {
-                            canExport: document.getElementById('swal-perm-export').checked,
-                            canUpload: document.getElementById('swal-perm-upload').checked,
-                            canDelete: document.getElementById('swal-perm-delete').checked
-                        }
-                    };
+                    return { name, allowedTeachers, permissions: { canSync: document.getElementById('swal-perm-sync').checked, canExport: document.getElementById('swal-perm-export').checked, canUpload: document.getElementById('swal-perm-upload').checked, canDelete: document.getElementById('swal-perm-delete').checked } };
                 }
             });
-
             if (formValues) {
                 showLoader('جاري حفظ التعديلات...');
-                try {
-                    await updateDoc(doc(db, 'users', uid), formValues);
-                    await loadAssistantsList();
-                    Swal.fire('تم التحديث!', '', 'success');
-                } catch (err) {
-                    hideLoader();
-                    Swal.fire('خطأ', err.message, 'error');
-                }
+                try { await updateDoc(doc(db, 'users', uid), formValues); await loadAssistantsList(); Swal.fire('تم التحديث!', '', 'success'); }
+                catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
             }
         }
 
         async function deleteAssistant(uid, name) {
             if (!isAdmin()) return;
-            const res = await Swal.fire({
-                title: `حذف صلاحيات ${name}؟`,
-                text: 'سيتم منع هذا الحساب من الدخول والوصول للبيانات فوراً.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#ea5455',
-                confirmButtonText: 'نعم، احذف',
-                cancelButtonText: 'إلغاء'
-            });
+            const res = await Swal.fire({ title: `حذف صلاحيات ${name}؟`, text: 'سيتم منع هذا الحساب من الدخول والوصول للبيانات فوراً.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#ea5455', confirmButtonText: 'نعم، احذف', cancelButtonText: 'إلغاء' });
             if (!res.isConfirmed) return;
             showLoader('جاري الحذف...');
+            try { await deleteDoc(doc(db, 'users', uid)); await loadAssistantsList(); Swal.fire('تم الحذف', '', 'success'); }
+            catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
+        }
+
+        // ===================== السحب التلقائي من السيستم الرئيسي =====================
+        function setSyncPreset(daysBack) {
+            const today = new Date(), from = new Date();
+            from.setDate(today.getDate() - daysBack);
+            document.getElementById('sync-date-from').value = formatDateISO(from);
+            document.getElementById('sync-date-to').value = formatDateISO(today);
+        }
+
+        function toggleTeacherSyncConfig() {
+            const panel = document.getElementById('admin-sync-config-panel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function updateSyncSectionUI() {
+            const t = teachersMap[currentTeacherId];
+            const box = document.getElementById('auto-sync-box');
+            const configBtn = document.getElementById('btn-toggle-sync-config');
+            const configPanel = document.getElementById('admin-sync-config-panel');
+            const controlsArea = document.getElementById('sync-controls-area');
+            const notConfiguredMsg = document.getElementById('sync-not-configured-msg');
+            const links = Array.isArray(t.syncLinks) ? t.syncLinks.filter(Boolean) : [];
+
+            if (!isAdmin() && (!hasPermission('canSync') || links.length === 0)) { box.style.display = 'none'; return; }
+            box.style.display = 'block';
+            configPanel.style.display = 'none';
+            if (isAdmin()) { configBtn.style.display = 'inline-block'; document.getElementById('teacher-sync-links-input').value = links.join('\n'); }
+            else { configBtn.style.display = 'none'; }
+
+            if (links.length > 0) {
+                controlsArea.style.display = 'block';
+                notConfiguredMsg.style.display = 'none';
+                if (!document.getElementById('sync-date-to').value) setSyncPreset(7);
+            } else {
+                controlsArea.style.display = 'none';
+                notConfiguredMsg.style.display = 'block';
+            }
+        }
+
+        async function saveTeacherSyncLinks() {
+            if (!isAdmin() || !currentTeacherId) return;
+            const lines = document.getElementById('teacher-sync-links-input').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            for (const l of lines) {
+                if (!l.startsWith('https://smart-center-system.com/dashboard/elawaael/attendance/reports')) {
+                    Swal.fire('رابط غير صالح', 'كل رابط لازم يبدأ بـ:<br><small dir="ltr">https://smart-center-system.com/dashboard/elawaael/attendance/reports...</small>', 'warning');
+                    return;
+                }
+            }
+            showLoader('جاري حفظ روابط الأستاذ...');
             try {
-                await deleteDoc(doc(db, 'users', uid));
-                await loadAssistantsList();
-                Swal.fire('تم الحذف', '', 'success');
-            } catch (err) {
+                await updateDoc(doc(db, 'teachers', currentTeacherId), { syncLinks: lines });
+                teachersMap[currentTeacherId].syncLinks = lines;
+                updateSyncSectionUI(); hideLoader();
+                Swal.fire('تم الحفظ! ⚡', `تم ربط ${lines.length} رابط بنجاح للأستاذ ${teachersMap[currentTeacherId].name}.`, 'success');
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
+        }
+
+        function base64ToUint8Array(base64) {
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return bytes;
+        }
+
+        async function syncAttendanceFromMainSystem() {
+            if (!hasPermission('canSync') || !currentTeacherId) return;
+            if (!syncBridgeUrl) await loadSyncSettings();
+            const dateFrom = document.getElementById('sync-date-from').value;
+            const dateTo = document.getElementById('sync-date-to').value;
+            if (!dateFrom || !dateTo) { Swal.fire('حدد التاريخ', 'اختر تاريخ البداية وتاريخ النهاية أولاً.', 'warning'); return; }
+            if (new Date(dateFrom) > new Date(dateTo)) { Swal.fire('تاريخ غير منطقي', 'تاريخ البداية لازم يكون قبل أو يساوي تاريخ النهاية.', 'warning'); return; }
+
+            showLoader('جاري الاتصال بالسيستم الرئيسي وسحب حضور المجاميع...');
+            try {
+                const idToken = await currentUser.getIdToken(true);
+                const resp = await fetch(syncBridgeUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ idToken, teacherId: currentTeacherId, dateFrom, dateTo })
+                });
+                const result = await resp.json();
+                if (!result || !result.ok) { hideLoader(); Swal.fire('تعذر السحب', (result && result.error) ? result.error : 'حدث خطأ غير متوقع من الوسيط السحابي.', 'error'); return; }
+                if (!result.files || result.files.length === 0) { hideLoader(); Swal.fire('تنبيه', 'لم يتم استلام أي شيتات من السيستم الرئيسي.', 'info'); return; }
+
+                showLoader('جاري قراءة الشيتات وتأريخ الحضور وحفظه...');
+                if (!sessionsCache[currentTeacherId]) sessionsCache[currentTeacherId] = {};
+                const tSessions = sessionsCache[currentTeacherId];
+                const modifiedDates = new Set();
+                let totalAddedStudents = 0;
+
+                for (const f of result.files) {
+                    const wb = XLSX.read(base64ToUint8Array(f.base64), { type: 'array' });
+                    const sheetData = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false });
+                    const bulkResult = extractBulkStudentsData(sheetData);
+                    const datesFound = Object.keys(bulkResult.data).filter(k => k !== 'unknown_date');
+
+                    if (datesFound.length > 0) {
+                        datesFound.forEach(d => {
+                            if (!tSessions[d]) tSessions[d] = [];
+                            bulkResult.data[d].forEach(st => { if (!tSessions[d].some(s => s.name === st.name)) { tSessions[d].push(st); totalAddedStudents++; } });
+                            modifiedDates.add(d);
+                        });
+                    } else if (bulkResult.data['unknown_date'] && bulkResult.data['unknown_date'].length > 0 && dateFrom === dateTo) {
+                        if (!tSessions[dateFrom]) tSessions[dateFrom] = [];
+                        bulkResult.data['unknown_date'].forEach(st => { if (!tSessions[dateFrom].some(s => s.name === st.name)) { tSessions[dateFrom].push(st); totalAddedStudents++; } });
+                        modifiedDates.add(dateFrom);
+                    }
+                }
+
+                if (modifiedDates.size === 0) { hideLoader(); Swal.fire('لا يوجد حضور في هذه الفترة', `مفيش طلاب مسجلين حضور في الفترة من ${dateFrom} إلى ${dateTo}.`, 'info'); return; }
+
+                const datesArr = Array.from(modifiedDates).sort();
+                for (const d of datesArr) {
+                    await setDoc(doc(db, 'teachers', currentTeacherId, 'sessions', d), { date: d, students: tSessions[d], updatedAt: serverTimestamp() });
+                }
+                const totalDays = Object.keys(tSessions).length;
+                teachersMap[currentTeacherId].sessionsCount = totalDays;
+                await updateDoc(doc(db, 'teachers', currentTeacherId), { sessionsCount: totalDays });
+
+                renderSessionsList();
+                if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
                 hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
+                Swal.fire({ title: 'تم السحب والتحديث بنجاح! ⚡', html: `تم تحديث <b>${datesArr.length}</b> أيام حضور (${datesArr.join(' ، ')})<br>وإضافة <b>${totalAddedStudents}</b> سجل حضور جديد، وتم تحديث الغياب تلقائياً.`, icon: 'success', background: '#1e1e2d', color: '#fff' });
+            } catch (err) {
+                console.error('Sync Error:', err);
+                hideLoader();
+                Swal.fire('فشل الاتصال بالوسيط', 'تأكد من إن رابط Google Apps Script منشور على وضع <b>Anyone</b> والاتصال بالإنترنت.<br><small>' + escapeHtml(err.message) + '</small>', 'error');
             }
         }
 
@@ -1437,15 +999,12 @@
             if (!teachersMap[teacherId]) return;
             currentTeacherId = teacherId;
             const t = teachersMap[teacherId];
-
             showLoader(`جاري تحميل سجل ${t.name}...`);
             try {
                 await loadTeacherSessions(teacherId, true);
-
                 document.getElementById('dashboard-view').style.display = 'none';
                 document.getElementById('assistants-view').style.display = 'none';
                 document.getElementById('teacher-view').style.display = 'block';
-
                 document.getElementById('current-teacher-name').textContent = t.name;
                 document.getElementById('matrix-container').style.display = 'none';
                 document.getElementById('matrix-actions').style.display = 'none';
@@ -1455,7 +1014,6 @@
                 document.getElementById('session-date').value = '';
                 document.getElementById('weekly-merge-toggle').checked = Boolean(t.weeklyMode);
 
-                // تطبيق الصلاحيات على الواجهة
                 const canBack = isAdmin() || Object.keys(teachersMap).length > 1;
                 document.getElementById('btn-back-dashboard').style.display = canBack ? 'inline-block' : 'none';
                 document.getElementById('teacher-scoped-search').style.display = canBack ? 'none' : 'block';
@@ -1463,12 +1021,10 @@
                 document.getElementById('btn-export-matrix').style.display = hasPermission('canExport') ? 'inline-block' : 'none';
                 document.getElementById('btn-print-matrix').style.display = hasPermission('canExport') ? 'inline-block' : 'none';
 
+                updateSyncSectionUI();
                 renderSessionsList();
                 hideLoader();
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', 'تعذر تحميل بيانات المدرس: ' + err.message, 'error');
-            }
+            } catch (err) { hideLoader(); Swal.fire('خطأ', 'تعذر تحميل بيانات المدرس: ' + err.message, 'error'); }
         }
 
         async function refreshCurrentTeacher() {
@@ -1477,32 +1033,25 @@
             try {
                 const tSnap = await getDoc(doc(db, 'teachers', currentTeacherId));
                 if (tSnap.exists()) {
-                    teachersMap[currentTeacherId].weeklyMode = Boolean(tSnap.data().weeklyMode);
-                    teachersMap[currentTeacherId].sessionsCount = Number(tSnap.data().sessionsCount || 0);
+                    const data = tSnap.data();
+                    teachersMap[currentTeacherId].weeklyMode = Boolean(data.weeklyMode);
+                    teachersMap[currentTeacherId].sessionsCount = Number(data.sessionsCount || 0);
+                    teachersMap[currentTeacherId].syncLinks = Array.isArray(data.syncLinks) ? data.syncLinks : [];
                     document.getElementById('weekly-merge-toggle').checked = teachersMap[currentTeacherId].weeklyMode;
                 }
                 await loadTeacherSessions(currentTeacherId, true);
-                renderSessionsList();
-                if (document.getElementById('matrix-container').style.display === 'block') {
-                    renderMatrix(window.currentSortType || 'alpha');
-                }
+                updateSyncSectionUI(); renderSessionsList();
+                if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
                 hideLoader();
                 Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1800 }).fire({ icon: 'success', title: 'تم التحديث' });
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
-            }
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
-        function getTeacherSessionsObj(teacherId) {
-            return sessionsCache[teacherId] || {};
-        }
+        function getTeacherSessionsObj(teacherId) { return sessionsCache[teacherId] || {}; }
 
         function getEffectiveSessions(teacherId) {
-            const t = teachersMap[teacherId];
-            const sessions = getTeacherSessionsObj(teacherId);
+            const t = teachersMap[teacherId], sessions = getTeacherSessionsObj(teacherId);
             if (!t || !sessions) return [];
-
             const dates = Object.keys(sessions).sort((a, b) => new Date(a) - new Date(b));
             if (dates.length === 0) return [];
 
@@ -1510,15 +1059,7 @@
                 return dates.map(d => {
                     const dStr = String(d || '');
                     const students = Array.isArray(sessions[d]) ? sessions[d] : normalizeSessionStudents(sessions[d]);
-                    return {
-                        key: dStr,
-                        startDate: dStr,
-                        endDate: dStr,
-                        dates: [dStr],
-                        label: `حصة ${dStr}`,
-                        shortLabel: dStr.length >= 5 ? dStr.substring(5) : dStr,
-                        students
-                    };
+                    return { key: dStr, startDate: dStr, endDate: dStr, dates: [dStr], label: `حصة ${dStr}`, shortLabel: dStr.length >= 5 ? dStr.substring(5) : dStr, students };
                 });
             }
 
@@ -1526,47 +1067,25 @@
             let currentWeek = null;
             dates.forEach(d => {
                 const dTime = new Date(d).getTime();
-                if (!currentWeek) {
-                    currentWeek = { startDate: d, endDate: d, dates: [d] };
-                    weeks.push(currentWeek);
-                } else {
-                    const startT = new Date(currentWeek.startDate).getTime();
-                    const diffDays = (dTime - startT) / (1000 * 3600 * 24);
-                    if (diffDays >= 0 && diffDays <= 6) {
-                        currentWeek.dates.push(d);
-                        currentWeek.endDate = d;
-                    } else {
-                        currentWeek = { startDate: d, endDate: d, dates: [d] };
-                        weeks.push(currentWeek);
-                    }
+                if (!currentWeek) { currentWeek = { startDate: d, endDate: d, dates: [d] }; weeks.push(currentWeek); }
+                else {
+                    const diffDays = (dTime - new Date(currentWeek.startDate).getTime()) / (1000 * 3600 * 24);
+                    if (diffDays >= 0 && diffDays <= 6) { currentWeek.dates.push(d); currentWeek.endDate = d; }
+                    else { currentWeek = { startDate: d, endDate: d, dates: [d] }; weeks.push(currentWeek); }
                 }
             });
 
             return weeks.map(w => {
-                const uniqueStudents = [];
-                const seenNames = new Set();
+                const uniqueStudents = [], seenNames = new Set();
                 w.dates.forEach(d => {
                     const dayList = Array.isArray(sessions[d]) ? sessions[d] : normalizeSessionStudents(sessions[d]);
-                    dayList.forEach(st => {
-                        if (st && st.name && !seenNames.has(st.name)) {
-                            seenNames.add(st.name);
-                            uniqueStudents.push(st);
-                        }
-                    });
+                    dayList.forEach(st => { if (st && st.name && !seenNames.has(st.name)) { seenNames.add(st.name); uniqueStudents.push(st); } });
                 });
-
-                const startStr = String(w.startDate || '');
-                const endStr = String(w.endDate || '');
-                const isMulti = w.dates.length > 1;
+                const startStr = String(w.startDate || ''), endStr = String(w.endDate || ''), isMulti = w.dates.length > 1;
                 return {
-                    key: startStr,
-                    startDate: startStr,
-                    endDate: endStr,
-                    dates: w.dates,
+                    key: startStr, startDate: startStr, endDate: endStr, dates: w.dates,
                     label: isMulti ? `أسبوع (${startStr} إلى ${endStr})` : `أسبوع (${startStr})`,
-                    shortLabel: isMulti
-                        ? `${startStr.length >= 5 ? startStr.substring(5) : startStr} ~ ${endStr.length >= 5 ? endStr.substring(5) : endStr}`
-                        : (startStr.length >= 5 ? startStr.substring(5) : startStr),
+                    shortLabel: isMulti ? `${startStr.length >= 5 ? startStr.substring(5) : startStr} ~ ${endStr.length >= 5 ? endStr.substring(5) : endStr}` : (startStr.length >= 5 ? startStr.substring(5) : startStr),
                     students: uniqueStudents
                 };
             });
@@ -1578,54 +1097,40 @@
             teachersMap[currentTeacherId].weeklyMode = newVal;
             document.getElementById('custom-results-box').style.display = 'none';
             renderSessionsList();
-            if (document.getElementById('matrix-container').style.display === 'block') {
-                renderMatrix(window.currentSortType || 'alpha');
-            }
-            try {
-                await updateDoc(doc(db, 'teachers', currentTeacherId), { weeklyMode: newVal });
-            } catch (err) {
-                console.error(err);
-                Swal.fire('تنبيه', 'لم يتم حفظ تغيير الوضع الأسبوعي في السحابة.', 'warning');
-            }
+            if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
+            try { await updateDoc(doc(db, 'teachers', currentTeacherId), { weeklyMode: newVal }); }
+            catch (err) { console.error(err); Swal.fire('تنبيه', 'لم يتم حفظ تغيير الوضع الأسبوعي في السحابة.', 'warning'); }
         }
 
         // ===================== قراءة ورفع شيتات الإكسيل =====================
         function extractDateFromFilename(filename) {
-            const match1 = filename.match(/\b(\d{4})[-_](\d{1,2})[-_](\d{1,2})\b/);
-            if (match1) return `${match1[1]}-${match1[2].padStart(2, '0')}-${match1[3].padStart(2, '0')}`;
-            const match2 = filename.match(/\b(\d{1,2})[-_](\d{1,2})[-_](\d{4})\b/);
-            if (match2) return `${match2[3]}-${match2[2].padStart(2, '0')}-${match2[1].padStart(2, '0')}`;
+            const m1 = filename.match(/\b(\d{4})[-_](\d{1,2})[-_](\d{1,2})\b/);
+            if (m1) return `${m1[1]}-${m1[2].padStart(2, '0')}-${m1[3].padStart(2, '0')}`;
+            const m2 = filename.match(/\b(\d{1,2})[-_](\d{1,2})[-_](\d{4})\b/);
+            if (m2) return `${m2[3]}-${m2[2].padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
             return null;
         }
 
         function autoFillDate(input) {
             const dateInput = document.getElementById('session-date');
-            if (input.files && input.files.length === 1) {
-                const ext = extractDateFromFilename(input.files[0].name);
-                if (ext) dateInput.value = ext;
-            } else {
-                dateInput.value = '';
-            }
+            if (input.files && input.files.length === 1) { const ext = extractDateFromFilename(input.files[0].name); if (ext) dateInput.value = ext; }
+            else dateInput.value = '';
         }
 
         function readExcelFile(file) {
             return new Promise((res, rej) => {
                 const reader = new FileReader();
                 reader.onload = e => {
-                    try {
-                        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                        res(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false }));
-                    } catch (err) { rej(err); }
+                    try { const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' }); res(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false })); }
+                    catch (err) { rej(err); }
                 };
-                reader.onerror = rej;
-                reader.readAsArrayBuffer(file);
+                reader.onerror = rej; reader.readAsArrayBuffer(file);
             });
         }
 
         function extractBulkStudentsData(sheetData) {
             if (!sheetData || sheetData.length === 0) return { isBulk: false, data: {} };
-            const sessionsByDate = {};
-            const cIdx = 1, nIdx = 2, pIdx = 7, ppIdx = 8, dateIdx = 10;
+            const sessionsByDate = {}, cIdx = 1, nIdx = 2, pIdx = 7, ppIdx = 8, dateIdx = 10;
             const dateRegex = /\b(20\d{2}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]20\d{2})\b/;
             let hasDateInAnyRow = false;
 
@@ -1634,16 +1139,8 @@
                 if (row && row.length > 0 && row[nIdx]) {
                     const name = String(row[nIdx]).trim();
                     const rawCode = row[cIdx] ? String(row[cIdx]).trim() : "";
-                    const codeVal = rawCode !== "" ? rawCode : "ضيف";
-
                     if (name && !name.includes("اسم") && isNaN(name)) {
-                        const studentObj = {
-                            code: codeVal,
-                            name: name,
-                            phone: row[pIdx] ? String(row[pIdx]).trim() : "لا يوجد",
-                            parentPhone: row[ppIdx] ? String(row[ppIdx]).trim() : "لا يوجد"
-                        };
-
+                        const studentObj = { code: rawCode !== "" ? rawCode : "ضيف", name, phone: row[pIdx] ? String(row[pIdx]).trim() : "لا يوجد", parentPhone: row[ppIdx] ? String(row[ppIdx]).trim() : "لا يوجد" };
                         let recordDate = "unknown_date";
                         if (row[dateIdx]) {
                             const cell = String(row[dateIdx]).trim();
@@ -1655,11 +1152,8 @@
                                 hasDateInAnyRow = true;
                             }
                         }
-
                         if (!sessionsByDate[recordDate]) sessionsByDate[recordDate] = [];
-                        if (!sessionsByDate[recordDate].some(s => s.name === studentObj.name)) {
-                            sessionsByDate[recordDate].push(studentObj);
-                        }
+                        if (!sessionsByDate[recordDate].some(s => s.name === studentObj.name)) sessionsByDate[recordDate].push(studentObj);
                     }
                 }
             }
@@ -1669,96 +1163,58 @@
         async function saveSessionSheet() {
             if (!hasPermission('canUpload')) return;
             const files = document.getElementById('file-session').files;
-            if (files.length === 0) {
-                Swal.fire('خطأ', 'ارفع شيت واحد على الأقل!', 'error');
-                return;
-            }
-
+            if (files.length === 0) { Swal.fire('خطأ', 'ارفع شيت واحد على الأقل!', 'error'); return; }
             if (!sessionsCache[currentTeacherId]) sessionsCache[currentTeacherId] = {};
             const tSessions = sessionsCache[currentTeacherId];
             const weeklyVal = document.getElementById('weekly-merge-toggle').checked;
             teachersMap[currentTeacherId].weeklyMode = weeklyVal;
 
             showLoader('جاري قراءة الشيتات ورفعها للسحابة...');
-            const modifiedDates = new Set();
-            const errorMsgs = [];
+            const modifiedDates = new Set(), errorMsgs = [];
 
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
                 try {
-                    const data = await readExcelFile(file);
-                    const bulkResult = extractBulkStudentsData(data);
+                    const bulkResult = extractBulkStudentsData(await readExcelFile(file));
                     const datesFound = Object.keys(bulkResult.data).filter(k => k !== "unknown_date");
-
                     if (datesFound.length > 0) {
                         datesFound.forEach(d => {
                             if (!tSessions[d]) tSessions[d] = [];
-                            bulkResult.data[d].forEach(st => {
-                                if (!tSessions[d].some(s => s.name === st.name)) tSessions[d].push(st);
-                            });
+                            bulkResult.data[d].forEach(st => { if (!tSessions[d].some(s => s.name === st.name)) tSessions[d].push(st); });
                             modifiedDates.add(d);
                         });
-
                         const manualDate = document.getElementById('session-date').value;
                         if (bulkResult.data["unknown_date"] && bulkResult.data["unknown_date"].length > 0 && manualDate) {
                             if (!tSessions[manualDate]) tSessions[manualDate] = [];
-                            bulkResult.data["unknown_date"].forEach(st => {
-                                if (!tSessions[manualDate].some(s => s.name === st.name)) tSessions[manualDate].push(st);
-                            });
+                            bulkResult.data["unknown_date"].forEach(st => { if (!tSessions[manualDate].some(s => s.name === st.name)) tSessions[manualDate].push(st); });
                             modifiedDates.add(manualDate);
                         }
                     } else {
-                        const sDate = files.length === 1
-                            ? document.getElementById('session-date').value
-                            : extractDateFromFilename(file.name);
-
-                        if (!sDate) {
-                            errorMsgs.push(files.length === 1
-                                ? 'الشيت مفيهوش عمود تواريخ! حدد تاريخ الحصة من المربع بجوار زر الرفع.'
-                                : `الملف "${file.name}" مفيهوش تاريخ.`);
-                            continue;
-                        }
+                        const sDate = files.length === 1 ? document.getElementById('session-date').value : extractDateFromFilename(file.name);
+                        if (!sDate) { errorMsgs.push(files.length === 1 ? 'الشيت مفيهوش عمود تواريخ! حدد تاريخ الحصة من المربع بجوار زر الرفع.' : `الملف "${file.name}" مفيهوش تاريخ.`); continue; }
                         const allSts = bulkResult.data["unknown_date"] || [];
                         if (allSts.length > 0) {
                             if (!tSessions[sDate]) tSessions[sDate] = [];
-                            allSts.forEach(st => {
-                                if (!tSessions[sDate].some(s => s.name === st.name)) tSessions[sDate].push(st);
-                            });
+                            allSts.forEach(st => { if (!tSessions[sDate].some(s => s.name === st.name)) tSessions[sDate].push(st); });
                             modifiedDates.add(sDate);
                         }
                     }
-                } catch (err) {
-                    errorMsgs.push(`خطأ في قراءة "${file.name}".`);
-                    console.error(err);
-                }
+                } catch (err) { errorMsgs.push(`خطأ في قراءة "${file.name}".`); console.error(err); }
             }
 
             if (modifiedDates.size > 0) {
                 try {
                     const datesArr = Array.from(modifiedDates);
-                    for (const d of datesArr) {
-                        await setDoc(doc(db, 'teachers', currentTeacherId, 'sessions', d), {
-                            date: d,
-                            students: tSessions[d],
-                            updatedAt: serverTimestamp()
-                        });
-                    }
+                    for (const d of datesArr) await setDoc(doc(db, 'teachers', currentTeacherId, 'sessions', d), { date: d, students: tSessions[d], updatedAt: serverTimestamp() });
                     const totalDays = Object.keys(tSessions).length;
                     teachersMap[currentTeacherId].sessionsCount = totalDays;
-                    await updateDoc(doc(db, 'teachers', currentTeacherId), {
-                        weeklyMode: weeklyVal,
-                        sessionsCount: totalDays
-                    });
-
+                    await updateDoc(doc(db, 'teachers', currentTeacherId), { weeklyMode: weeklyVal, sessionsCount: totalDays });
                     hideLoader();
                     Swal.fire({ title: 'عاش! 👏', text: `تم حفظ ${datesArr.length} حصة ومزامنتها على السحابة بنجاح.`, icon: 'success' });
                     document.getElementById('file-session').value = '';
                     document.getElementById('session-date').value = '';
                     renderSessionsList();
-                } catch (err) {
-                    hideLoader();
-                    Swal.fire('خطأ في الحفظ السحابي', err.message, 'error');
-                }
+                } catch (err) { hideLoader(); Swal.fire('خطأ في الحفظ السحابي', err.message, 'error'); }
             } else {
                 hideLoader();
                 Swal.fire('تنبيه', errorMsgs.length ? errorMsgs.join('<br>') : 'لم يتم العثور على بيانات طلاب صالحة.', 'warning');
@@ -1768,11 +1224,8 @@
         // ===================== سجل الحصص والإحصائيات =====================
         function renderSessionsList() {
             const list = document.getElementById('sessions-list');
-            const t = teachersMap[currentTeacherId];
-            const tSessions = getTeacherSessionsObj(currentTeacherId);
-            const btnDel = document.getElementById('btn-delete-all');
-            const canDel = hasPermission('canDelete');
-            const canExp = hasPermission('canExport');
+            const t = teachersMap[currentTeacherId], tSessions = getTeacherSessionsObj(currentTeacherId);
+            const btnDel = document.getElementById('btn-delete-all'), canDel = hasPermission('canDelete'), canExp = hasPermission('canExport');
 
             if (!tSessions || Object.keys(tSessions).length === 0) {
                 list.innerHTML = "<div style='color:#a5a8b6;'>لا يوجد حصص مسجلة..</div>";
@@ -1786,71 +1239,28 @@
 
             document.getElementById('btn-show-matrix').style.display = 'block';
             if (btnDel) btnDel.style.display = canDel ? 'inline-block' : 'none';
-
             const units = getEffectiveSessions(currentTeacherId);
             let html = "";
 
             if (t.weeklyMode) {
                 units.forEach((folder, fIndex) => {
-                    const folderTitle = folder.dates.length === 1
-                        ? `حصة يوم: ${folder.dates[0]}`
-                        : `أسبوع من (${folder.startDate}) إلى (${folder.endDate})`;
-
+                    const folderTitle = folder.dates.length === 1 ? `حصة يوم: ${folder.dates[0]}` : `أسبوع من (${folder.startDate}) إلى (${folder.endDate})`;
                     let subHtml = "";
                     folder.dates.forEach(d => {
-                        subHtml += `
-                            <div class="session-sub-item">
-                                <div>
-                                    <span style="color:#00bcd4; font-weight:bold;">📅 ${d}</span>
-                                    <span style="font-size:13px; margin-right:10px; color:#fff;">(${(tSessions[d] || []).length} طالب)</span>
-                                </div>
-                                <div style="display:flex; gap:8px; align-items:center;">
-                                    ${canExp ? `<button class="btn-action" style="background: #28c76f; padding: 4px 12px; font-size: 12px; border-radius: 5px;" onclick="exportSingleSession('${d}')">📥 تصدير اليوم</button>` : ''}
-                                    ${canDel ? `<button class="btn-delete-session" onclick="deleteSession('${d}')">🗑️</button>` : ''}
-                                </div>
-                            </div>
-                        `;
+                        subHtml += `<div class="session-sub-item"><div><span style="color:#00bcd4; font-weight:bold;">📅 ${d}</span><span style="font-size:13px; margin-right:10px; color:#fff;">(${(tSessions[d] || []).length} طالب)</span></div><div style="display:flex; gap:8px; align-items:center;">${canExp ? `<button class="btn-action" style="background: #28c76f; padding: 4px 12px; font-size: 12px; border-radius: 5px;" onclick="exportSingleSession('${d}')">📥 تصدير اليوم</button>` : ''}${canDel ? `<button class="btn-delete-session" onclick="deleteSession('${d}')">🗑️</button>` : ''}</div></div>`;
                     });
-
-                    html += `
-                        <div class="folder-container fade-in">
-                            <div class="folder-header" onclick="toggleFolder(${fIndex})">
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <span style="font-size: 18px;">📁</span>
-                                    <strong style="color: #fff;">📅 ${folderTitle}</strong>
-                                </div>
-                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                    <span style="font-size: 12px; background: rgba(115,103,240,0.3); color: #fff; padding: 4px 12px; border-radius: 20px;">${folder.dates.length} أيام (${folder.students.length} طالب إجمالي)</span>
-                                    ${canExp ? `<button class="btn-action" style="background: #7367f0; padding: 4px 10px; font-size: 12px; border-radius: 6px;" onclick="exportWeekSession('${folder.key}', event)">📥 تصدير الأسبوع</button>` : ''}
-                                    <span style="color: #00bcd4; font-weight: bold; font-size: 13px;" id="folder-arrow-${fIndex}">▼ افتح الفولدر</span>
-                                </div>
-                            </div>
-                            <div class="folder-content" id="folder-content-${fIndex}">${subHtml}</div>
-                        </div>
-                    `;
+                    html += `<div class="folder-container fade-in"><div class="folder-header" onclick="toggleFolder(${fIndex})"><div style="display: flex; align-items: center; gap: 10px;"><span style="font-size: 18px;">📁</span><strong style="color: #fff;">📅 ${folderTitle}</strong></div><div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><span style="font-size: 12px; background: rgba(115,103,240,0.3); color: #fff; padding: 4px 12px; border-radius: 20px;">${folder.dates.length} أيام (${folder.students.length} طالب إجمالي)</span>${canExp ? `<button class="btn-action" style="background: #7367f0; padding: 4px 10px; font-size: 12px; border-radius: 6px;" onclick="exportWeekSession('${folder.key}', event)">📥 تصدير الأسبوع</button>` : ''}<span style="color: #00bcd4; font-weight: bold; font-size: 13px;" id="folder-arrow-${fIndex}">▼ افتح الفولدر</span></div></div><div class="folder-content" id="folder-content-${fIndex}">${subHtml}</div></div>`;
                 });
             } else {
                 units.forEach(u => {
                     const d = u.key;
-                    html += `
-                        <div class="session-item fade-in">
-                            <div>
-                                <span style="color:#00bcd4; font-weight:bold;">📅 ${d}</span>
-                                <span style="font-size:14px; margin-right:10px;">(${u.students.length} طالب)</span>
-                            </div>
-                            <div style="display:flex; gap:8px; align-items:center;">
-                                ${canExp ? `<button class="btn-action" style="background: #28c76f; padding: 5px 14px; font-size: 13px; border-radius: 5px;" onclick="exportSingleSession('${d}')">📥 تصدير إكسيل</button>` : ''}
-                                ${canDel ? `<button class="btn-delete-session" onclick="deleteSession('${d}')">🗑️ حذف</button>` : ''}
-                            </div>
-                        </div>
-                    `;
+                    html += `<div class="session-item fade-in"><div><span style="color:#00bcd4; font-weight:bold;">📅 ${d}</span><span style="font-size:14px; margin-right:10px;">(${u.students.length} طالب)</span></div><div style="display:flex; gap:8px; align-items:center;">${canExp ? `<button class="btn-action" style="background: #28c76f; padding: 5px 14px; font-size: 13px; border-radius: 5px;" onclick="exportSingleSession('${d}')">📥 تصدير إكسيل</button>` : ''}${canDel ? `<button class="btn-delete-session" onclick="deleteSession('${d}')">🗑️ حذف</button>` : ''}</div></div>`;
                 });
             }
 
             list.innerHTML = html;
             const selectEl = document.getElementById('compare-session-select');
             if (selectEl) selectEl.innerHTML = '';
-
             updateStatsWidgets();
             updateCompareDropdowns();
             renderChart();
@@ -1859,13 +1269,9 @@
         function toggleFolder(fIndex) {
             const content = document.getElementById(`folder-content-${fIndex}`);
             const arrow = document.getElementById(`folder-arrow-${fIndex}`);
-            if (content.style.display === 'block') {
-                content.style.display = 'none';
-                arrow.textContent = '▼ افتح الفولدر';
-            } else {
-                content.style.display = 'block';
-                arrow.textContent = '▲ قفل الفولدر';
-            }
+            const isOpen = content.style.display === 'block';
+            content.style.display = isOpen ? 'none' : 'block';
+            arrow.textContent = isOpen ? '▼ افتح الفولدر' : '▲ قفل الفولدر';
         }
 
         function updateCompareDropdowns() {
@@ -1873,24 +1279,15 @@
             const baseSelect = document.getElementById('compare-base');
             const weeklySelect = document.getElementById('compare-weekly');
             const compareSection = document.getElementById('custom-compare-section');
-            baseSelect.innerHTML = '';
-            weeklySelect.innerHTML = '';
-
+            baseSelect.innerHTML = ''; weeklySelect.innerHTML = '';
             const units = getEffectiveSessions(currentTeacherId);
-            if (units.length < 2) {
-                compareSection.style.display = 'none';
-                return;
-            }
+            if (units.length < 2) { compareSection.style.display = 'none'; return; }
             compareSection.style.display = 'block';
 
             const prevUnits = units.slice(0, units.length - 1);
-            let maxPrevUnit = prevUnits[0];
-            let maxOverallUnit = units[0];
+            let maxPrevUnit = prevUnits[0], maxOverallUnit = units[0];
             const allPrevMap = new Map();
-
-            units.forEach(u => {
-                if (u.students.length >= maxOverallUnit.students.length) maxOverallUnit = u;
-            });
+            units.forEach(u => { if (u.students.length >= maxOverallUnit.students.length) maxOverallUnit = u; });
             prevUnits.forEach(u => {
                 if (u.students.length >= maxPrevUnit.students.length) maxPrevUnit = u;
                 u.students.forEach(s => { if (!allPrevMap.has(s.name)) allPrevMap.set(s.name, s); });
@@ -1903,17 +1300,9 @@
 
             units.forEach(u => {
                 const peakTag = (u.key === maxOverallUnit.key) ? ' ⭐ الأكبر' : '';
-                const opt1 = document.createElement('option');
-                opt1.value = u.key;
-                opt1.textContent = `${u.label} (${u.students.length} طالب)${peakTag}`;
-                baseSelect.appendChild(opt1);
-
-                const opt2 = document.createElement('option');
-                opt2.value = u.key;
-                opt2.textContent = `${u.label} (${u.students.length} طالب)${peakTag}`;
-                weeklySelect.appendChild(opt2);
+                const opt1 = document.createElement('option'); opt1.value = u.key; opt1.textContent = `${u.label} (${u.students.length} طالب)${peakTag}`; baseSelect.appendChild(opt1);
+                const opt2 = document.createElement('option'); opt2.value = u.key; opt2.textContent = `${u.label} (${u.students.length} طالب)${peakTag}`; weeklySelect.appendChild(opt2);
             });
-
             baseSelect.value = maxPrevUnit.key;
             weeklySelect.value = units[units.length - 1].key;
         }
@@ -1931,14 +1320,9 @@
 
             let baseData = [];
             if (baseKey === '__ALL_PREV__') {
-                if (weeklyIdx <= 0) {
-                    Swal.fire('تنبيه', 'لا توجد حصص سابقة قبل الحصة المختارة في خانة الحضور!', 'warning');
-                    return;
-                }
+                if (weeklyIdx <= 0) { Swal.fire('تنبيه', 'لا توجد حصص سابقة قبل الحصة المختارة في خانة الحضور!', 'warning'); return; }
                 const prevMap = new Map();
-                for (let i = 0; i < weeklyIdx; i++) {
-                    units[i].students.forEach(s => { if (!prevMap.has(s.name)) prevMap.set(s.name, s); });
-                }
+                for (let i = 0; i < weeklyIdx; i++) units[i].students.forEach(s => { if (!prevMap.has(s.name)) prevMap.set(s.name, s); });
                 baseData = Array.from(prevMap.values());
             } else {
                 const baseUnit = units.find(u => u.key === baseKey);
@@ -1949,15 +1333,12 @@
             const weeklyData = weeklyUnit.students;
             const baseNames = new Set(baseData.map(s => s.name));
             const weeklyNames = new Set(weeklyData.map(s => s.name));
-
             customAbsentees = baseData.filter(s => !weeklyNames.has(s.name));
             customNewStudents = weeklyData.filter(s => !baseNames.has(s.name));
             const presentCount = baseData.length - customAbsentees.length;
 
-            const rBox = document.getElementById('custom-results-box');
-            const rText = document.getElementById('custom-results-text');
+            const rBox = document.getElementById('custom-results-box'), rText = document.getElementById('custom-results-text');
             rBox.style.display = 'block';
-
             const msg = [];
             if (customAbsentees.length > 0) msg.push(`🔴 غياب: ${customAbsentees.length} طالب (كانوا في الأساسي ومجوش الجديد)`);
             if (customNewStudents.length > 0) msg.push(`🔵 جدد: ${customNewStudents.length} طالب (حضروا الجديد ومكانوش في الأساسي)`);
@@ -1972,10 +1353,7 @@
             if (customCompareChartInstance) customCompareChartInstance.destroy();
             customCompareChartInstance = new Chart(ctx, {
                 type: 'doughnut',
-                data: {
-                    labels: ['غياب', 'حضور مسجل', 'طلاب جدد'],
-                    datasets: [{ data: [customAbsentees.length, presentCount, customNewStudents.length], backgroundColor: ['#ea5455', '#28c76f', '#00bcd4'], borderWidth: 0 }]
-                },
+                data: { labels: ['غياب', 'حضور مسجل', 'طلاب جدد'], datasets: [{ data: [customAbsentees.length, presentCount, customNewStudents.length], backgroundColor: ['#ea5455', '#28c76f', '#00bcd4'], borderWidth: 0 }] },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#fff', font: { family: 'Cairo', size: 13 } } } } }
             });
             rBox.scrollIntoView({ behavior: 'smooth' });
@@ -1985,84 +1363,56 @@
             const t = teachersMap[currentTeacherId];
             const statsSection = document.getElementById('stats-section');
             const widgetsContainer = document.getElementById('stats-widgets');
-            window.currentLastAbsentees = [];
-            window.currentNewStudents = [];
-            window.currentRepeatedAbsentees = [];
+            window.currentLastAbsentees = []; window.currentNewStudents = []; window.currentRepeatedAbsentees = [];
 
             const units = getEffectiveSessions(currentTeacherId);
             if (units.length === 0) { statsSection.style.display = 'none'; return; }
 
-            const lastUnit = units[units.length - 1];
-            const latestData = lastUnit.students || [];
-            const prevUnits = units.slice(0, units.length - 1);
+            const lastUnit = units[units.length - 1], latestData = lastUnit.students || [], prevUnits = units.slice(0, units.length - 1);
             const selectEl = document.getElementById('compare-session-select');
             let selectedCompareKey = selectEl.value;
 
             let maxUnit = null;
             const allPrevMap = new Map();
             prevUnits.forEach(u => {
-                if (!maxUnit || u.students.length >= maxUnit.students.length) {
-                    maxUnit = u;
-                }
-                u.students.forEach(s => {
-                    if (!allPrevMap.has(s.name)) allPrevMap.set(s.name, s);
-                });
+                if (!maxUnit || u.students.length >= maxUnit.students.length) maxUnit = u;
+                u.students.forEach(s => { if (!allPrevMap.has(s.name)) allPrevMap.set(s.name, s); });
             });
             const allPrevStudents = Array.from(allPrevMap.values());
 
             const isValidSelection = selectedCompareKey === '__ALL_PREV__' || prevUnits.some(u => u.key === selectedCompareKey);
-            if (!selectedCompareKey || !isValidSelection) {
-                selectedCompareKey = maxUnit ? maxUnit.key : null;
-            }
+            if (!selectedCompareKey || !isValidSelection) selectedCompareKey = maxUnit ? maxUnit.key : null;
 
             if (prevUnits.length > 0) {
                 const prefix = t.weeklyMode ? 'المقارنة بأسبوع' : 'المقارنة بشيت';
                 const allLabel = t.weeklyMode ? 'كل الأسابيع السابقة' : 'كل الحصص السابقة';
-
                 let optionsHtml = `<option value="__ALL_PREV__" ${selectedCompareKey === '__ALL_PREV__' ? 'selected' : ''}>🔥 ${allLabel} (${allPrevStudents.length} طالب)</option>`;
                 prevUnits.forEach(u => {
                     const isSelected = (u.key === selectedCompareKey) ? 'selected' : '';
                     const peakTag = (maxUnit && u.key === maxUnit.key) ? ' ⭐ الأكبر' : '';
                     optionsHtml += `<option value="${u.key}" ${isSelected}>${prefix}: ${u.shortLabel} (${u.students.length} طالب)${peakTag}</option>`;
                 });
-                selectEl.innerHTML = optionsHtml;
-                selectEl.style.display = 'block';
-            } else {
-                selectEl.style.display = 'none';
-            }
+                selectEl.innerHTML = optionsHtml; selectEl.style.display = 'block';
+            } else { selectEl.style.display = 'none'; }
 
-            let compareData = [];
-            let compareLabelShort = '';
-            let hasCompare = false;
-
+            let compareData = [], compareLabelShort = '', hasCompare = false;
             if (selectedCompareKey === '__ALL_PREV__' && prevUnits.length > 0) {
-                hasCompare = true;
-                compareData = allPrevStudents;
+                hasCompare = true; compareData = allPrevStudents;
                 compareLabelShort = `${t.weeklyMode ? 'كل السابق' : 'كل الحصص السابقة'} (${allPrevStudents.length} طالب)`;
             } else if (selectedCompareKey) {
                 const compareUnit = prevUnits.find(u => u.key === selectedCompareKey);
-                if (compareUnit) {
-                    hasCompare = true;
-                    compareData = compareUnit.students;
-                    compareLabelShort = `${compareUnit.shortLabel} (${compareData.length} طالب)`;
-                }
+                if (compareUnit) { hasCompare = true; compareData = compareUnit.students; compareLabelShort = `${compareUnit.shortLabel} (${compareData.length} طالب)`; }
             }
 
             let absenteesCount = 0, newCount = 0;
-
             if (hasCompare) {
                 const latestNames = new Set(latestData.map(l => l.name));
                 const compareNames = new Set(compareData.map(c => c.name));
-
                 window.currentLastAbsentees = compareData.filter(c => !latestNames.has(c.name));
                 absenteesCount = window.currentLastAbsentees.length;
-
                 latestData.forEach(l => {
                     if (!compareNames.has(l.name)) {
-                        let attendedBefore = false;
-                        for (let i = 0; i < prevUnits.length; i++) {
-                            if (prevUnits[i].students.some(s => s.name === l.name)) { attendedBefore = true; break; }
-                        }
+                        const attendedBefore = prevUnits.some(pu => pu.students.some(s => s.name === l.name));
                         window.currentNewStudents.push({ ...l, status: attendedBefore ? 'عايد من غياب' : 'أول مرة' });
                     }
                 });
@@ -2071,60 +1421,44 @@
 
             let totalExpected = 0, totalAbsences = 0;
             const masterMap = new Map();
-            units.forEach(u => {
-                u.students.forEach(s => {
-                    if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
-                    masterMap.get(s.name).history[u.key] = 'حاضر';
-                });
-            });
+            units.forEach(u => u.students.forEach(s => {
+                if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
+                masterMap.get(s.name).history[u.key] = 'حاضر';
+            }));
 
             masterMap.forEach((st) => {
-                let startedAttending = false;
-                let consecutiveAbs = 0;
+                let startedAttending = false, consecutiveAbs = 0;
                 units.forEach(u => {
                     if (st.history[u.key] === 'حاضر') { startedAttending = true; consecutiveAbs = 0; }
                     if (startedAttending) {
                         totalExpected++;
-                        if (st.history[u.key] !== 'حاضر') {
-                            st.history[u.key] = 'غائب';
-                            totalAbsences++;
-                            consecutiveAbs++;
-                        }
+                        if (st.history[u.key] !== 'حاضر') { st.history[u.key] = 'غائب'; totalAbsences++; consecutiveAbs++; }
                     }
                 });
                 st.consecutiveAbs = consecutiveAbs;
                 if (consecutiveAbs >= 2) window.currentRepeatedAbsentees.push(st);
             });
 
-            const unitWord = t.weeklyMode ? 'أسبوع' : 'شيت';
-            const unitPlural = t.weeklyMode ? 'أسابيع' : 'حصص';
+            const unitWord = t.weeklyMode ? 'أسبوع' : 'شيت', unitPlural = t.weeklyMode ? 'أسابيع' : 'حصص';
+            let comparisonWidgets = hasCompare ? `
+                <div class="stat-card" style="border-right: 4px solid #ea5455;">
+                    <div class="stat-title">الغياب في (${lastUnit.shortLabel} - ${latestData.length} طالب) مقارنة بـ (${compareLabelShort})</div>
+                    <div class="stat-value" style="color: #ea5455;">${absenteesCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
+                    <div class="stat-sub" style="background: rgba(234, 84, 85, 0.1); color: #ea5455;">كانوا حاضرين ومجوش</div>
+                    <button class="btn-details" onclick="showAbsenteesDetails()">👀 عرض الغائبين</button>
+                </div>
+                <div class="stat-card" style="border-right: 4px solid #00bcd4;">
+                    <div class="stat-title">الجدد / العائدين مقارنة بـ (${compareLabelShort})</div>
+                    <div class="stat-value" style="color: #00bcd4;">${newCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
+                    <div class="stat-sub" style="background: rgba(0, 188, 212, 0.1); color: #00bcd4;">حضروا ومكانوش في المرجع المحدد</div>
+                    <button class="btn-details-new" onclick="showNewStudentsDetails()">👀 بيانات الجدد</button>
+                </div>` : `
+                <div class="stat-card" style="border-right: 4px solid #a5a8b6; opacity: 0.65;">
+                    <div class="stat-title">المقارنة المباشرة (${lastUnit.shortLabel})</div>
+                    <div class="stat-value" style="font-size:15px; margin-top:10px;">ارفع ${unitWord} كمان عشان تقدر تقارن بين الـ${unitPlural}</div>
+                </div>`;
 
-            let comparisonWidgets = '';
-            if (hasCompare) {
-                comparisonWidgets = `
-                    <div class="stat-card" style="border-right: 4px solid #ea5455;">
-                        <div class="stat-title">الغياب في (${lastUnit.shortLabel} - ${latestData.length} طالب) مقارنة بـ (${compareLabelShort})</div>
-                        <div class="stat-value" style="color: #ea5455;">${absenteesCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
-                        <div class="stat-sub" style="background: rgba(234, 84, 85, 0.1); color: #ea5455;">كانوا حاضرين ومجوش</div>
-                        <button class="btn-details" onclick="showAbsenteesDetails()">👀 عرض الغائبين</button>
-                    </div>
-                    <div class="stat-card" style="border-right: 4px solid #00bcd4;">
-                        <div class="stat-title">الجدد / العائدين مقارنة بـ (${compareLabelShort})</div>
-                        <div class="stat-value" style="color: #00bcd4;">${newCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
-                        <div class="stat-sub" style="background: rgba(0, 188, 212, 0.1); color: #00bcd4;">حضروا ومكانوش في المرجع المحدد</div>
-                        <button class="btn-details-new" onclick="showNewStudentsDetails()">👀 بيانات الجدد</button>
-                    </div>
-                `;
-            } else {
-                comparisonWidgets = `
-                    <div class="stat-card" style="border-right: 4px solid #a5a8b6; opacity: 0.65;">
-                        <div class="stat-title">المقارنة المباشرة (${lastUnit.shortLabel})</div>
-                        <div class="stat-value" style="font-size:15px; margin-top:10px;">ارفع ${unitWord} كمان عشان تقدر تقارن بين الـ${unitPlural}</div>
-                    </div>`;
-            }
-
-            widgetsContainer.innerHTML = `
-                ${comparisonWidgets}
+            widgetsContainer.innerHTML = `${comparisonWidgets}
                 <div class="stat-card" style="border-right: 4px solid #ff4757;">
                     <div class="stat-title" style="color: #ff4757; font-weight: bold;">🚨 المنقطعين (غياب متكرر)</div>
                     <div class="stat-value" style="color: #ff4757;">${window.currentRepeatedAbsentees.length} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
@@ -2135,28 +1469,17 @@
                     <div class="stat-title">إجمالي الغياب التراكمي (كل الـ${unitPlural})</div>
                     <div class="stat-value" style="color: #ff9f43;">${totalAbsences} <span style="font-size:14px; font-weight:normal;">حالة</span></div>
                     <div class="stat-sub" style="background: rgba(255, 159, 67, 0.1); color: #ff9f43;">من إجمالي ${totalExpected} حضور مفترض للمجموعة</div>
-                </div>
-            `;
+                </div>`;
             statsSection.style.display = 'block';
         }
 
-        function currentTeacherName() {
-            return teachersMap[currentTeacherId] ? teachersMap[currentTeacherId].name : '';
-        }
+        function currentTeacherName() { return teachersMap[currentTeacherId] ? teachersMap[currentTeacherId].name : ''; }
 
         function showRepeatedAbsenteesDetails() {
-            if (!window.currentRepeatedAbsentees || window.currentRepeatedAbsentees.length === 0) {
-                Swal.fire('عظيم جداً! 🎉', 'مفيش أي طالب غاب مرتين ورا بعض أو أكتر.', 'success');
-                return;
-            }
+            if (!window.currentRepeatedAbsentees || window.currentRepeatedAbsentees.length === 0) { Swal.fire('عظيم جداً! 🎉', 'مفيش أي طالب غاب مرتين ورا بعض أو أكتر.', 'success'); return; }
             window.currentRepeatedAbsentees.sort((a, b) => b.consecutiveAbs - a.consecutiveAbs);
-
-            let html = '';
-            if (hasPermission('canExport')) {
-                html += `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportRepeatedAbsenteesExcel()" style="background: #ff4757; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة المنقطعين (Excel)</button></div>`;
-            }
+            let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportRepeatedAbsenteesExcel()" style="background: #ff4757; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة المنقطعين (Excel)</button></div>` : '';
             html += '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(255, 71, 87, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">غياب متتالي</th><th style="padding:10px;">ولي الأمر (إنذار)</th></tr>';
-
             window.currentRepeatedAbsentees.forEach(s => {
                 let waHtml = '-';
                 if (s.parentPhone && s.parentPhone !== 'لا يوجد') {
@@ -2172,26 +1495,16 @@
         }
 
         function showAbsenteesDetails() {
-            if (!window.currentLastAbsentees || window.currentLastAbsentees.length === 0) {
-                Swal.fire('ممتاز! 👏', 'مفيش ولا طالب غاب من الشيت/الأسبوع المحدد!', 'success');
-                return;
-            }
-            let html = '';
-            if (hasPermission('canExport')) {
-                html += `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportAbsenteesExcel()" style="background: #28c76f; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة الغياب (Excel)</button></div>`;
-            }
+            if (!window.currentLastAbsentees || window.currentLastAbsentees.length === 0) { Swal.fire('ممتاز! 👏', 'مفيش ولا طالب غاب من الشيت/الأسبوع المحدد!', 'success'); return; }
+            let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportAbsenteesExcel()" style="background: #28c76f; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة الغياب (Excel)</button></div>` : '';
             html += '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(234, 84, 85, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">رقم الطالب</th><th style="padding:10px;">ولي الأمر</th></tr>';
-
             const makeWa = (phone, name, isParent) => {
                 if (!phone || phone === 'لا يوجد') return '-';
                 let clean = phone.toString().replace(/\s+/g, '');
                 if (clean.startsWith('0')) clean = '2' + clean;
-                const msg = isParent
-                    ? encodeURIComponent(`رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن حصة مستر (${currentTeacherName()}).\nبرجاء المتابعة.`)
-                    : encodeURIComponent(`رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()})؟\nشد حيلك وماتغيبش الحصة الجاية.`);
+                const msg = isParent ? encodeURIComponent(`رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن حصة مستر (${currentTeacherName()}).\nبرجاء المتابعة.`) : encodeURIComponent(`رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()})؟\nشد حيلك وماتغيبش الحصة الجاية.`);
                 return `<span dir="ltr">${escapeHtml(phone)}</span> <a href="https://wa.me/${clean}?text=${msg}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px; font-size:16px;">💬</a>`;
             };
-
             window.currentLastAbsentees.forEach(s => {
                 html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${makeWa(s.phone, s.name, false)}</td><td style="padding:8px;">${makeWa(s.parentPhone, s.name, true)}</td></tr>`;
             });
@@ -2200,16 +1513,11 @@
         }
 
         function showNewStudentsDetails() {
-            if (!window.currentNewStudents || window.currentNewStudents.length === 0) {
-                Swal.fire('معلومة', 'مفيش طلاب جدد مقارنة بالشيت/الأسبوع المحدد.', 'info');
-                return;
-            }
+            if (!window.currentNewStudents || window.currentNewStudents.length === 0) { Swal.fire('معلومة', 'مفيش طلاب جدد مقارنة بالشيت/الأسبوع المحدد.', 'info'); return; }
             let html = '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(0, 188, 212, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">ولي الأمر</th><th style="padding:10px;">الحالة</th></tr>';
             window.currentNewStudents.forEach(s => {
                 const pPhone = s.parentPhone && s.parentPhone !== 'لا يوجد' ? `<a href="tel:${escapeHtml(s.parentPhone)}" style="color:#28c76f; text-decoration:none;" dir="ltr">${escapeHtml(s.parentPhone)}</a>` : '-';
-                const badge = s.status === 'أول مرة'
-                    ? '<span style="background: rgba(40,199,111,0.2); color:#28c76f; padding:3px 8px; border-radius:5px; font-size:12px;">🆕 أول مرة</span>'
-                    : '<span style="background: rgba(255,159,67,0.2); color:#ff9f43; padding:3px 8px; border-radius:5px; font-size:12px;">🔄 عايد من غياب</span>';
+                const badge = s.status === 'أول مرة' ? '<span style="background: rgba(40,199,111,0.2); color:#28c76f; padding:3px 8px; border-radius:5px; font-size:12px;">🆕 أول مرة</span>' : '<span style="background: rgba(255,159,67,0.2); color:#ff9f43; padding:3px 8px; border-radius:5px; font-size:12px;">🔄 عايد من غياب</span>';
                 html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${pPhone}</td><td style="padding:8px;">${badge}</td></tr>`;
             });
             html += '</table></div>';
@@ -2220,69 +1528,43 @@
             if (!hasPermission('canDelete')) return;
             const res = await Swal.fire({ title: `حذف يوم ${d}؟`, icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم، حذف', cancelButtonText: 'إلغاء' });
             if (!res.isConfirmed) return;
-
             showLoader('جاري حذف الحصة...');
             try {
                 await deleteDoc(doc(db, 'teachers', currentTeacherId, 'sessions', d));
                 delete sessionsCache[currentTeacherId][d];
                 const newCount = Object.keys(sessionsCache[currentTeacherId]).length;
                 teachersMap[currentTeacherId].sessionsCount = newCount;
-                if (hasPermission('canUpload')) {
-                    await updateDoc(doc(db, 'teachers', currentTeacherId), { sessionsCount: newCount }).catch(() => {});
-                }
+                if (hasPermission('canUpload') || hasPermission('canSync')) await updateDoc(doc(db, 'teachers', currentTeacherId), { sessionsCount: newCount }).catch(() => {});
                 renderSessionsList();
                 document.getElementById('matrix-container').style.display = 'none';
                 document.getElementById('matrix-actions').style.display = 'none';
                 hideLoader();
                 Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 }).fire({ icon: 'success', title: 'تم مسح الحصة' });
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
-            }
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
         async function deleteAllSessions() {
             if (!hasPermission('canDelete')) return;
-            const tSessions = getTeacherSessionsObj(currentTeacherId);
-            const dates = Object.keys(tSessions);
+            const dates = Object.keys(getTeacherSessionsObj(currentTeacherId));
             if (dates.length === 0) return;
-
-            const res = await Swal.fire({
-                title: '⚠️ تحذير',
-                html: 'اكتب <b style="color:#ea5455">تأكيد</b> لمسح جميع الحصص نهائياً:',
-                icon: 'warning',
-                input: 'text',
-                showCancelButton: true,
-                confirmButtonText: 'حذف نهائي',
-                cancelButtonText: 'إلغاء'
-            });
+            const res = await Swal.fire({ title: '⚠️ تحذير', html: 'اكتب <b style="color:#ea5455">تأكيد</b> لمسح جميع الحصص نهائياً:', icon: 'warning', input: 'text', showCancelButton: true, confirmButtonText: 'حذف نهائي', cancelButtonText: 'إلغاء' });
             if (res.value !== 'تأكيد') return;
-
             showLoader('جاري مسح جميع الحصص...');
             try {
-                let batch = writeBatch(db);
-                let count = 0;
+                let batch = writeBatch(db), count = 0;
                 for (const d of dates) {
-                    batch.delete(doc(db, 'teachers', currentTeacherId, 'sessions', d));
-                    count++;
+                    batch.delete(doc(db, 'teachers', currentTeacherId, 'sessions', d)); count++;
                     if (count >= 400) { await batch.commit(); batch = writeBatch(db); count = 0; }
                 }
                 if (count > 0) await batch.commit();
-
-                sessionsCache[currentTeacherId] = {};
-                teachersMap[currentTeacherId].sessionsCount = 0;
-                if (hasPermission('canUpload')) {
-                    await updateDoc(doc(db, 'teachers', currentTeacherId), { sessionsCount: 0 }).catch(() => {});
-                }
+                sessionsCache[currentTeacherId] = {}; teachersMap[currentTeacherId].sessionsCount = 0;
+                if (hasPermission('canUpload') || hasPermission('canSync')) await updateDoc(doc(db, 'teachers', currentTeacherId), { sessionsCount: 0 }).catch(() => {});
                 renderSessionsList();
                 document.getElementById('matrix-container').style.display = 'none';
                 document.getElementById('matrix-actions').style.display = 'none';
                 hideLoader();
                 Swal.fire('تم الحذف', '', 'success');
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
-            }
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
         // ===================== الدفتر الشامل والبحث =====================
@@ -2292,10 +1574,8 @@
             if (!table) return;
             const tr = table.getElementsByTagName("tr");
             for (let i = 2; i < tr.length; i++) {
-                const tdC = tr[i].getElementsByTagName("td")[1];
-                const tdN = tr[i].getElementsByTagName("td")[2];
-                const vC = normalizeArabic(tdC ? tdC.textContent : "");
-                const vN = normalizeArabic(tdN ? tdN.textContent : "");
+                const vC = normalizeArabic(tr[i].getElementsByTagName("td")[1]?.textContent || "");
+                const vN = normalizeArabic(tr[i].getElementsByTagName("td")[2]?.textContent || "");
                 tr[i].style.display = (vC.includes(filter) || vN.includes(filter)) ? "" : "none";
             }
         }
@@ -2305,36 +1585,26 @@
             setTimeout(() => {
                 const units = getEffectiveSessions(currentTeacherId);
                 if (units.length === 0) { hideLoader(); return; }
-
                 const masterMap = new Map();
-                units.forEach(u => {
-                    u.students.forEach(s => {
-                        if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
-                        masterMap.get(s.name).history[u.key] = 'حاضر';
-                    });
-                });
+                units.forEach(u => u.students.forEach(s => {
+                    if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
+                    masterMap.get(s.name).history[u.key] = 'حاضر';
+                }));
 
-                const studentsArray = [];
-                const unitStats = {};
+                const studentsArray = [], unitStats = {};
                 units.forEach(u => unitStats[u.key] = { att: 0, abs: 0 });
-
                 masterMap.forEach((st) => {
                     let started = false, attCount = 0, absCount = 0;
                     units.forEach(u => {
                         if (st.history[u.key] === 'حاضر') { started = true; attCount++; unitStats[u.key].att++; }
                         else if (started) { st.history[u.key] = 'غائب'; absCount++; unitStats[u.key].abs++; }
-                        else { st.history[u.key] = '-'; }
+                        else st.history[u.key] = '-';
                     });
-                    st.attCount = attCount;
-                    st.absCount = absCount;
-                    const totalExpected = attCount + absCount;
-                    st.attPercentage = totalExpected > 0 ? (attCount / totalExpected) * 100 : 0;
-
+                    st.attCount = attCount; st.absCount = absCount;
+                    const tot = attCount + absCount;
+                    st.attPercentage = tot > 0 ? (attCount / tot) * 100 : 0;
                     let consecutiveAbs = 0;
-                    for (const u of [...units].reverse()) {
-                        if (st.history[u.key] === 'غائب') consecutiveAbs++;
-                        else if (st.history[u.key] === 'حاضر') break;
-                    }
+                    for (const u of [...units].reverse()) { if (st.history[u.key] === 'غائب') consecutiveAbs++; else if (st.history[u.key] === 'حاضر') break; }
                     st.consecutiveAbs = consecutiveAbs;
                     studentsArray.push(st);
                 });
@@ -2362,7 +1632,6 @@
                         pPhoneHtml += ` <a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px;">💬</a>`;
                     }
                     const percColor = st.attPercentage >= 75 ? '#28c76f' : (st.attPercentage < 50 ? '#ea5455' : '#ff9f43');
-
                     tbodyHtml += `<tr style="${rowBg}"><td>${idx + 1}</td><td>${escapeHtml(st.code)}</td><td style="text-align:right;">${escapeHtml(st.name)} ${alertIcon}</td><td><span dir="ltr">${escapeHtml(st.phone || 'لا يوجد')}</span></td><td>${pPhoneHtml}</td>`;
                     units.forEach(u => {
                         if (st.history[u.key] === 'حاضر') tbodyHtml += `<td class="att-yes">✅</td>`;
@@ -2384,45 +1653,26 @@
         async function runStudentSearchEngine(codeVal, otherVal, targetTeacherIds, outputElementId) {
             const profileDiv = document.getElementById(outputElementId);
             if (!codeVal && !otherVal) { profileDiv.style.display = 'none'; return; }
-
             showLoader('جاري البحث في السجلات...');
             try {
                 await Promise.all(targetTeacherIds.map(tid => loadTeacherSessions(tid, false)));
-                const normOther = normalizeArabic(otherVal);
-                const normCode = String(codeVal).trim();
-
+                const normOther = normalizeArabic(otherVal), normCode = String(codeVal).trim();
                 let foundProfile = null;
                 const enrollments = [];
 
                 for (const tid of targetTeacherIds) {
                     const units = getEffectiveSessions(tid);
                     if (units.length === 0) continue;
-
-                    let studentFound = false;
-                    let lastKnownData = null;
-
+                    let studentFound = false, lastKnownData = null;
                     units.forEach(u => {
-                        const st = u.students.find(s =>
-                            (normCode && s.code && String(s.code).trim() === normCode) ||
-                            (normOther && (
-                                normalizeArabic(s.name).includes(normOther) ||
-                                (s.phone && s.phone.includes(otherVal)) ||
-                                (s.parentPhone && s.parentPhone.includes(otherVal))
-                            ))
-                        );
-                        if (st) {
-                            studentFound = true;
-                            lastKnownData = st;
-                            if (!foundProfile) foundProfile = { ...st };
-                        }
+                        const st = u.students.find(s => (normCode && s.code && String(s.code).trim() === normCode) || (normOther && (normalizeArabic(s.name).includes(normOther) || (s.phone && s.phone.includes(otherVal)) || (s.parentPhone && s.parentPhone.includes(otherVal)))));
+                        if (st) { studentFound = true; lastKnownData = st; if (!foundProfile) foundProfile = { ...st }; }
                     });
-
                     if (studentFound) {
                         const history = [];
                         let totalAbs = 0, totalAtt = 0, startCounting = false;
                         units.forEach(u => {
-                            const attended = u.students.find(s => s.name === lastKnownData.name);
-                            if (attended) { startCounting = true; history.push({ label: u.shortLabel, status: 'حاضر' }); totalAtt++; }
+                            if (u.students.find(s => s.name === lastKnownData.name)) { startCounting = true; history.push({ label: u.shortLabel, status: 'حاضر' }); totalAtt++; }
                             else if (startCounting) { history.push({ label: u.shortLabel, status: 'غائب' }); totalAbs++; }
                         });
                         enrollments.push({ teacher: teachersMap[tid].name, history, totalAbs, totalAtt });
@@ -2431,102 +1681,36 @@
 
                 if (foundProfile) {
                     const enrollmentsHtml = enrollments.map(en => {
-                        const histHtml = en.history.length > 0
-                            ? `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">` + en.history.map(h => {
-                                const isAtt = h.status === 'حاضر';
-                                const bg = isAtt ? 'rgba(40,199,111,0.2)' : 'rgba(234,84,85,0.2)';
-                                const color = isAtt ? '#28c76f' : '#ea5455';
-                                return `<span style="background:${bg}; color:${color}; padding:4px 9px; border-radius:5px; font-size:12px; border:1px solid ${color};">${h.label}: ${isAtt ? '✅' : '❌'}</span>`;
-                            }).join('') + `</div>`
-                            : '';
-
-                        const totalSessions = en.totalAtt + en.totalAbs;
-                        const attPer = totalSessions > 0 ? (en.totalAtt / totalSessions) * 100 : 0;
-                        const absPer = totalSessions > 0 ? (en.totalAbs / totalSessions) * 100 : 0;
-                        return `<div style="background: rgba(255,255,255,0.05); padding: 14px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08);">
-                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                                <span style="font-size:16px; font-weight:bold; color:#00bcd4;">👨‍🏫 مستر ${escapeHtml(en.teacher)}</span>
-                                <span style="font-size:13px;">إجمالي: ${totalSessions}</span>
-                            </div>
-                            <div class="progress-bar-bg"><div class="progress-att" style="width:${attPer}%"></div><div class="progress-abs" style="width:${absPer}%"></div></div>
-                            <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:5px;"><span style="color:#28c76f;">حضور: ${en.totalAtt}</span><span style="color:#ea5455;">غياب: ${en.totalAbs}</span></div>
-                            ${histHtml}
-                        </div>`;
+                        const histHtml = en.history.length > 0 ? `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">` + en.history.map(h => {
+                            const isAtt = h.status === 'حاضر', color = isAtt ? '#28c76f' : '#ea5455';
+                            return `<span style="background:${isAtt ? 'rgba(40,199,111,0.2)' : 'rgba(234,84,85,0.2)'}; color:${color}; padding:4px 9px; border-radius:5px; font-size:12px; border:1px solid ${color};">${h.label}: ${isAtt ? '✅' : '❌'}</span>`;
+                        }).join('') + `</div>` : '';
+                        const tot = en.totalAtt + en.totalAbs;
+                        return `<div style="background: rgba(255,255,255,0.05); padding: 14px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08);"><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="font-size:16px; font-weight:bold; color:#00bcd4;">👨‍🏫 مستر ${escapeHtml(en.teacher)}</span><span style="font-size:13px;">إجمالي: ${tot}</span></div><div class="progress-bar-bg"><div class="progress-att" style="width:${tot ? (en.totalAtt / tot) * 100 : 0}%"></div><div class="progress-abs" style="width:${tot ? (en.totalAbs / tot) * 100 : 0}%"></div></div><div style="display:flex; justify-content:space-between; font-size:12px; margin-top:5px;"><span style="color:#28c76f;">حضور: ${en.totalAtt}</span><span style="color:#ea5455;">غياب: ${en.totalAbs}</span></div>${histHtml}</div>`;
                     }).join('');
-
-                    profileDiv.innerHTML = `<div class="fade-in">
-                        <div style="display:flex; justify-content:space-between; align-items:start;">
-                            <h3 style="color:#9e95ff; margin:0 0 10px 0; font-size:20px;">🎓 ${escapeHtml(foundProfile.name)}</h3>
-                            <button onclick="document.getElementById('${outputElementId}').style.display='none'" style="background:transparent; border:none; color:#ea5455; cursor:pointer; font-size:20px;">✖</button>
-                        </div>
-                        <div style="color:#a5a8b6; font-size:14px; line-height:1.8;">
-                            <span style="color:#fff;">الكود:</span> ${escapeHtml(foundProfile.code)} |
-                            <span style="color:#fff;">طالب:</span> <span dir="ltr">${escapeHtml(foundProfile.phone || 'لا يوجد')}</span> |
-                            <span style="color:#fff;">ولي أمر:</span> <span dir="ltr">${escapeHtml(foundProfile.parentPhone || 'لا يوجد')}</span>
-                        </div>
-                        <hr style="border:1px solid rgba(255,255,255,0.1); margin:12px 0;">
-                        ${enrollmentsHtml}
-                    </div>`;
-                    profileDiv.style.display = 'block';
+                    profileDiv.innerHTML = `<div class="fade-in"><div style="display:flex; justify-content:space-between; align-items:start;"><h3 style="color:#9e95ff; margin:0 0 10px 0; font-size:20px;">🎓 ${escapeHtml(foundProfile.name)}</h3><button onclick="document.getElementById('${outputElementId}').style.display='none'" style="background:transparent; border:none; color:#ea5455; cursor:pointer; font-size:20px;">✖</button></div><div style="color:#a5a8b6; font-size:14px; line-height:1.8;"><span style="color:#fff;">الكود:</span> ${escapeHtml(foundProfile.code)} | <span style="color:#fff;">طالب:</span> <span dir="ltr">${escapeHtml(foundProfile.phone || 'لا يوجد')}</span> | <span style="color:#fff;">ولي أمر:</span> <span dir="ltr">${escapeHtml(foundProfile.parentPhone || 'لا يوجد')}</span></div><hr style="border:1px solid rgba(255,255,255,0.1); margin:12px 0;">${enrollmentsHtml}</div>`;
                 } else {
                     profileDiv.innerHTML = `<div style="text-align:center; padding:10px; color:#ea5455; font-weight:bold;">❌ لم يتم العثور على الطالب في السجلات المتاحة.</div>`;
-                    profileDiv.style.display = 'block';
                 }
+                profileDiv.style.display = 'block';
                 hideLoader();
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
-            }
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
-        function advancedStudentSearch() {
-            const codeVal = document.getElementById('search-code').value.trim();
-            const otherVal = document.getElementById('search-other').value.trim();
-            runStudentSearchEngine(codeVal, otherVal, Object.keys(teachersMap), 'advanced-student-profile');
-        }
-
-        function scopedTeacherStudentSearch() {
-            const codeVal = document.getElementById('t-search-code').value.trim();
-            const otherVal = document.getElementById('t-search-other').value.trim();
-            runStudentSearchEngine(codeVal, otherVal, [currentTeacherId], 'scoped-student-profile');
-        }
+        function advancedStudentSearch() { runStudentSearchEngine(document.getElementById('search-code').value.trim(), document.getElementById('search-other').value.trim(), Object.keys(teachersMap), 'advanced-student-profile'); }
+        function scopedTeacherStudentSearch() { runStudentSearchEngine(document.getElementById('t-search-code').value.trim(), document.getElementById('t-search-other').value.trim(), [currentTeacherId], 'scoped-student-profile'); }
 
         function renderChart() {
             const chartSection = document.getElementById('chart-section');
             const units = getEffectiveSessions(currentTeacherId);
             if (units.length === 0) { chartSection.style.display = 'none'; return; }
-
             chartSection.style.display = 'block';
-            const labels = units.map(u => u.shortLabel);
-            const counts = units.map(u => u.students.length);
             const ctx = document.getElementById('attendanceChart').getContext('2d');
             if (attendanceChart) attendanceChart.destroy();
-
             attendanceChart = new Chart(ctx, {
                 type: 'line',
-                data: {
-                    labels,
-                    datasets: [{
-                        label: 'الطلبة الحاضرين',
-                        data: counts,
-                        borderColor: '#28c76f',
-                        backgroundColor: 'rgba(40, 199, 111, 0.2)',
-                        borderWidth: 3,
-                        pointBackgroundColor: '#fff',
-                        pointBorderColor: '#28c76f',
-                        fill: true,
-                        tension: 0.35
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#fff', font: { family: 'Cairo' } } } },
-                    scales: {
-                        x: { ticks: { color: '#ccc' }, grid: { color: 'rgba(255,255,255,0.06)' } },
-                        y: { beginAtZero: true, ticks: { color: '#ccc' }, grid: { color: 'rgba(255,255,255,0.06)' } }
-                    }
-                }
+                data: { labels: units.map(u => u.shortLabel), datasets: [{ label: 'الطلبة الحاضرين', data: units.map(u => u.students.length), borderColor: '#28c76f', backgroundColor: 'rgba(40, 199, 111, 0.2)', borderWidth: 3, pointBackgroundColor: '#fff', pointBorderColor: '#28c76f', fill: true, tension: 0.35 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#fff', font: { family: 'Cairo' } } } }, scales: { x: { ticks: { color: '#ccc' }, grid: { color: 'rgba(255,255,255,0.06)' } }, y: { beginAtZero: true, ticks: { color: '#ccc' }, grid: { color: 'rgba(255,255,255,0.06)' } } } }
             });
         }
 
@@ -2536,9 +1720,7 @@
                 const link = document.createElement("a");
                 link.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
                 link.download = fileName;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                document.body.appendChild(link); link.click(); document.body.removeChild(link);
                 hideLoader();
             });
         }
@@ -2549,56 +1731,37 @@
             showLoader('جاري تجهيز ملف الإكسيل...');
             setTimeout(() => {
                 const wb = new ExcelJS.Workbook();
-                const safeTitle = sheetTitle.replace(/[\\/*?:[\]]/g, '-').substring(0, 31);
-                const ws = wb.addWorksheet(safeTitle, { views: [{ rightToLeft: true }] });
-                ws.columns = [
-                    { header: 'م', key: 'serial', width: 8 },
-                    { header: 'الكود', key: 'code', width: 15 },
-                    { header: 'الاسم', key: 'name', width: 35 },
-                    { header: 'رقم الطالب', key: 'phone', width: 22 },
-                    { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }
-                ];
+                const ws = wb.addWorksheet(sheetTitle.replace(/[\\/*?:[\]]/g, '-').substring(0, 31), { views: [{ rightToLeft: true }] });
+                ws.columns = [{ header: 'م', key: 'serial', width: 8 }, { header: 'الكود', key: 'code', width: 15 }, { header: 'الاسم', key: 'name', width: 35 }, { header: 'رقم الطالب', key: 'phone', width: 22 }, { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }];
                 ws.getRow(1).font = { name: 'Cairo', bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
                 ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: headerColor } };
                 ws.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
-
                 studentsList.forEach((s, index) => {
                     const row = ws.addRow({ serial: index + 1, code: s.code, name: s.name, phone: s.phone || 'لا يوجد', parentPhone: s.parentPhone || 'لا يوجد' });
-                    row.font = { name: 'Cairo', size: 12 };
-                    row.alignment = { vertical: 'middle', horizontal: 'center' };
+                    row.font = { name: 'Cairo', size: 12 }; row.alignment = { vertical: 'middle', horizontal: 'center' };
                 });
                 ws.eachRow(r => r.eachCell(c => { c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }; }));
                 downloadExcelBuffer(wb, fileName);
             }, 80);
         }
 
-        function exportSingleSession(date) {
-            const tSessions = getTeacherSessionsObj(currentTeacherId);
-            exportStudentsListToExcel(tSessions[date], `حضور ${date}`, `حضور_مستر_${currentTeacherName()}_تاريخ_${date}.xlsx`);
-        }
-
+        function exportSingleSession(date) { exportStudentsListToExcel(getTeacherSessionsObj(currentTeacherId)[date], `حضور ${date}`, `حضور_مستر_${currentTeacherName()}_تاريخ_${date}.xlsx`); }
         function exportWeekSession(weekKey, event) {
             if (event) event.stopPropagation();
-            const units = getEffectiveSessions(currentTeacherId);
-            const weekUnit = units.find(u => u.key === weekKey);
+            const weekUnit = getEffectiveSessions(currentTeacherId).find(u => u.key === weekKey);
             if (!weekUnit) return;
             const rangeStr = weekUnit.dates.length > 1 ? `${weekUnit.startDate}_الى_${weekUnit.endDate}` : weekUnit.startDate;
             exportStudentsListToExcel(weekUnit.students, `أسبوع ${weekUnit.startDate}`, `حضور_مجمع_أسبوع_${currentTeacherName()}_${rangeStr}.xlsx`, 'FF7367F0');
         }
-
         function exportCustomAbsentees() {
             const baseVal = document.getElementById('compare-base').value === '__ALL_PREV__' ? 'كل_السابق' : document.getElementById('compare-base').value;
             exportStudentsListToExcel(customAbsentees, 'الغياب', `الغياب_بين_${baseVal}_و_${document.getElementById('compare-weekly').value}.xlsx`, 'FFEA5455');
         }
-
         function exportCustomNew() {
             const baseVal = document.getElementById('compare-base').value === '__ALL_PREV__' ? 'كل_السابق' : document.getElementById('compare-base').value;
             exportStudentsListToExcel(customNewStudents, 'الطلاب الجدد', `الجدد_بين_${baseVal}_و_${document.getElementById('compare-weekly').value}.xlsx`, 'FF00BCD4');
         }
-
-        function exportAbsenteesExcel() {
-            exportStudentsListToExcel(window.currentLastAbsentees, 'الطلاب الغائبين', `تقرير_الغياب_مستر_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`, 'FFEA5455');
-        }
+        function exportAbsenteesExcel() { exportStudentsListToExcel(window.currentLastAbsentees, 'الطلاب الغائبين', `تقرير_الغياب_مستر_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`, 'FFEA5455'); }
 
         function exportRepeatedAbsenteesExcel() {
             if (!hasPermission('canExport') || !window.currentRepeatedAbsentees.length) return;
@@ -2606,21 +1769,13 @@
             setTimeout(() => {
                 const wb = new ExcelJS.Workbook();
                 const ws = wb.addWorksheet('الطلاب المنقطعين', { views: [{ rightToLeft: true }] });
-                ws.columns = [
-                    { header: 'الكود', key: 'code', width: 15 },
-                    { header: 'الاسم', key: 'name', width: 35 },
-                    { header: 'الغياب المتتالي', key: 'consecutiveAbs', width: 18 },
-                    { header: 'رقم الطالب', key: 'phone', width: 22 },
-                    { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }
-                ];
+                ws.columns = [{ header: 'الكود', key: 'code', width: 15 }, { header: 'الاسم', key: 'name', width: 35 }, { header: 'الغياب المتتالي', key: 'consecutiveAbs', width: 18 }, { header: 'رقم الطالب', key: 'phone', width: 22 }, { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }];
                 ws.getRow(1).font = { name: 'Cairo', bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
                 ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF4757' } };
                 ws.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
-
                 window.currentRepeatedAbsentees.forEach(s => {
                     const row = ws.addRow({ code: s.code, name: s.name, consecutiveAbs: s.consecutiveAbs + ' حصص', phone: s.phone || 'لا يوجد', parentPhone: s.parentPhone || 'لا يوجد' });
-                    row.font = { name: 'Cairo', size: 12 };
-                    row.alignment = { vertical: 'middle', horizontal: 'center' };
+                    row.font = { name: 'Cairo', size: 12 }; row.alignment = { vertical: 'middle', horizontal: 'center' };
                     row.getCell('consecutiveAbs').font = { name: 'Cairo', size: 12, color: { argb: 'FFCC0000' }, bold: true };
                 });
                 ws.eachRow(r => r.eachCell(c => { c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }; }));
@@ -2632,8 +1787,7 @@
             if (!hasPermission('canExport')) return;
             showLoader('جاري تجهيز الدفتر الشامل متعدد الشيتات...');
             setTimeout(() => {
-                const units = getEffectiveSessions(currentTeacherId);
-                const tSessions = getTeacherSessionsObj(currentTeacherId);
+                const units = getEffectiveSessions(currentTeacherId), tSessions = getTeacherSessionsObj(currentTeacherId);
                 const rawDates = Object.keys(tSessions).sort((a, b) => new Date(a) - new Date(b));
                 if (units.length === 0) { hideLoader(); return; }
 
@@ -2643,10 +1797,8 @@
                     masterMap.get(s.name).history[u.key] = 'حاضر';
                 }));
 
-                const studentsArray = [];
-                const unitStats = {};
+                const studentsArray = [], unitStats = {};
                 units.forEach(u => unitStats[u.key] = { att: 0, abs: 0 });
-
                 masterMap.forEach((st) => {
                     let started = false, attCount = 0, absCount = 0;
                     units.forEach(u => {
@@ -2665,7 +1817,6 @@
 
                 const wb = new ExcelJS.Workbook();
                 const wsSummary = wb.addWorksheet('الدفتر الشامل', { views: [{ rightToLeft: true, state: 'frozen', xSplit: 5, ySplit: 2 }] });
-
                 const cols = [{ key: 'serial', width: 8 }, { key: 'code', width: 15 }, { key: 'name', width: 35 }, { key: 'phone', width: 22 }, { key: 'parentPhone', width: 22 }];
                 units.forEach(u => cols.push({ key: u.key, width: 20 }));
                 cols.push({ key: 'attCount', width: 15 }, { key: 'absCount', width: 15 }, { key: 'percentage', width: 15 });
@@ -2687,11 +1838,9 @@
 
                 wsSummary.mergeCells('A1:E1');
                 wsSummary.mergeCells(1, cols.length - 2, 1, cols.length);
-
                 wsSummary.eachRow((r, rNum) => {
                     r.eachCell((c) => {
-                        c.font = { name: 'Cairo', size: 12 };
-                        c.alignment = { vertical: 'middle', horizontal: 'center' };
+                        c.font = { name: 'Cairo', size: 12 }; c.alignment = { vertical: 'middle', horizontal: 'center' };
                         c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
                         if (rNum === 1) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE082' } }; c.font = { color: { argb: 'FF000000' }, bold: true, name: 'Cairo', size: 12 }; }
                         else if (rNum === 2) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF302B63' } }; c.font = { color: { argb: 'FFFFFFFF' }, bold: true, name: 'Cairo', size: 12 }; }
@@ -2701,41 +1850,29 @@
                 });
 
                 rawDates.forEach(d => {
-                    const sessionStudents = tSessions[d] || [];
-                    const safeName = `حضور ${d}`.replace(/[\\/*?:[\]]/g, '-').substring(0, 31);
-                    const wsDay = wb.addWorksheet(safeName, { views: [{ rightToLeft: true }] });
-                    wsDay.columns = [
-                        { header: 'م', key: 'serial', width: 8 },
-                        { header: 'الكود', key: 'code', width: 15 },
-                        { header: 'الاسم', key: 'name', width: 35 },
-                        { header: 'رقم الطالب', key: 'phone', width: 22 },
-                        { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }
-                    ];
+                    const wsDay = wb.addWorksheet(`حضور ${d}`.replace(/[\\/*?:[\]]/g, '-').substring(0, 31), { views: [{ rightToLeft: true }] });
+                    wsDay.columns = [{ header: 'م', key: 'serial', width: 8 }, { header: 'الكود', key: 'code', width: 15 }, { header: 'الاسم', key: 'name', width: 35 }, { header: 'رقم الطالب', key: 'phone', width: 22 }, { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }];
                     wsDay.getRow(1).font = { name: 'Cairo', bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
                     wsDay.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF28C76F' } };
                     wsDay.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
-                    sessionStudents.forEach((s, idx) => {
+                    (tSessions[d] || []).forEach((s, idx) => {
                         const row = wsDay.addRow({ serial: idx + 1, code: s.code, name: s.name, phone: s.phone || 'لا يوجد', parentPhone: s.parentPhone || 'لا يوجد' });
-                        row.font = { name: 'Cairo', size: 12 };
-                        row.alignment = { vertical: 'middle', horizontal: 'center' };
+                        row.font = { name: 'Cairo', size: 12 }; row.alignment = { vertical: 'middle', horizontal: 'center' };
                     });
                     wsDay.eachRow(r => r.eachCell(c => { c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }; }));
                 });
-
                 downloadExcelBuffer(wb, `الدفتر_الشامل_مستر_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`);
             }, 80);
         }
 
         function printMatrix() {
             if (!hasPermission('canExport')) return;
-            const matrixHtml = document.getElementById('matrix-container').innerHTML;
             const pArea = document.getElementById('print-area');
-            const today = new Date().toISOString().split('T')[0];
-            pArea.innerHTML = `<div class="print-header"><h1>سنتر الأوائل - الدفتر الشامل</h1><p>المدرس: ${escapeHtml(currentTeacherName())} | تاريخ الطباعة: ${today}</p></div>${matrixHtml}`;
+            pArea.innerHTML = `<div class="print-header"><h1>سنتر الأوائل - الدفتر الشامل</h1><p>المدرس: ${escapeHtml(currentTeacherName())} | تاريخ الطباعة: ${new Date().toISOString().split('T')[0]}</p></div>${document.getElementById('matrix-container').innerHTML}`;
             window.print();
         }
 
-        // ===================== النسخ الاحتياطي والاسترجاع السحابي (للأدمين) =====================
+        // ===================== النسخ الاحتياطي والاسترجاع =====================
         async function exportBackup() {
             if (!isAdmin()) return;
             showLoader('جاري تجميع كل البيانات من السحابة للنسخة الاحتياطية...');
@@ -2743,113 +1880,69 @@
                 const exportObj = { teachers: {} };
                 for (const tid of Object.keys(teachersMap)) {
                     const t = teachersMap[tid];
-                    const sessions = await loadTeacherSessions(tid, true);
-                    exportObj.teachers[t.name] = {
-                        weeklyMode: Boolean(t.weeklyMode),
-                        sessions: sessions
-                    };
+                    exportObj.teachers[t.name] = { weeklyMode: Boolean(t.weeklyMode), syncLinks: Array.isArray(t.syncLinks) ? t.syncLinks : [], sessions: await loadTeacherSessions(tid, true) };
                 }
-                const blob = new Blob([JSON.stringify(exportObj)], { type: 'application/json;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
+                const url = URL.createObjectURL(new Blob([JSON.stringify(exportObj)], { type: 'application/json;charset=utf-8' }));
                 const link = document.createElement('a');
-                link.href = url;
-                link.download = `Awael_Cloud_Backup_${new Date().toISOString().split('T')[0]}.json`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                link.href = url; link.download = `Awael_Cloud_Backup_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(link); link.click(); document.body.removeChild(link);
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
                 hideLoader();
                 Swal.fire('تم التصدير!', 'تم حفظ نسخة احتياطية كاملة على جهازك.', 'success');
-            } catch (err) {
-                hideLoader();
-                Swal.fire('خطأ', err.message, 'error');
-            }
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
         async function importBackup(event) {
             if (!isAdmin()) return;
             const file = event.target.files[0];
             if (!file) return;
-
-            const confirm = await Swal.fire({
-                title: 'رفع واسترجاع البيانات للسحابة؟',
-                text: 'سيتم رفع المدرسين والحصص من ملف الـ Backup إلى قاعدة البيانات السحابية.',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'نعم، ارفع البيانات',
-                cancelButtonText: 'إلغاء'
-            });
+            const confirm = await Swal.fire({ title: 'رفع واسترجاع البيانات للسحابة؟', text: 'سيتم رفع المدرسين والحصص من ملف الـ Backup إلى قاعدة البيانات السحابية.', icon: 'question', showCancelButton: true, confirmButtonText: 'نعم، ارفع البيانات', cancelButtonText: 'إلغاء' });
             document.getElementById('restore-file').value = '';
             if (!confirm.isConfirmed) return;
 
             const reader = new FileReader();
             reader.onload = async (e) => {
                 let imported;
-                try { imported = JSON.parse(e.target.result); }
-                catch { Swal.fire('خطأ', 'ملف النسخة الاحتياطية تالف.', 'error'); return; }
-
-                if (!imported || !imported.teachers || typeof imported.teachers !== 'object') {
-                    Swal.fire('خطأ', 'الملف لا يحتوي على بيانات مدرسين صالحة.', 'error');
-                    return;
-                }
-
+                try { imported = JSON.parse(e.target.result); } catch { Swal.fire('خطأ', 'ملف النسخة الاحتياطية تالف.', 'error'); return; }
+                if (!imported || !imported.teachers || typeof imported.teachers !== 'object') { Swal.fire('خطأ', 'الملف لا يحتوي على بيانات مدرسين صالحة.', 'error'); return; }
                 showLoader('جاري رفع البيانات للسحابة... لا تغلق الصفحة');
                 try {
-                    const tNames = Object.keys(imported.teachers);
                     let uploadedTeachers = 0, uploadedSessions = 0;
-
-                    for (const tName of tNames) {
+                    for (const tName of Object.keys(imported.teachers)) {
                         const rawT = imported.teachers[tName];
                         if (!rawT || typeof rawT !== 'object') continue;
-
+                        const importedLinks = Array.isArray(rawT.syncLinks) ? rawT.syncLinks : [];
                         let existing = Object.values(teachersMap).find(x => normalizeArabic(x.name) === normalizeArabic(tName));
                         let tid;
-                        if (existing) {
-                            tid = existing.id;
-                        } else {
+                        if (existing) tid = existing.id;
+                        else {
                             const newRef = doc(collection(db, 'teachers'));
                             tid = newRef.id;
-                            await setDoc(newRef, { name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, createdAt: serverTimestamp() });
-                            teachersMap[tid] = { id: tid, name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0 };
+                            await setDoc(newRef, { name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, createdAt: serverTimestamp() });
+                            teachersMap[tid] = { id: tid, name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks };
                         }
-
                         const rawSessions = rawT.sessions && typeof rawT.sessions === 'object' ? rawT.sessions : {};
-                        const dates = Object.keys(rawSessions);
-                        for (const d of dates) {
-                            const cleanStudents = normalizeSessionStudents(rawSessions[d]);
-                            await setDoc(doc(db, 'teachers', tid, 'sessions', d), {
-                                date: d,
-                                students: cleanStudents,
-                                updatedAt: serverTimestamp()
-                            });
+                        for (const d of Object.keys(rawSessions)) {
+                            await setDoc(doc(db, 'teachers', tid, 'sessions', d), { date: d, students: normalizeSessionStudents(rawSessions[d]), updatedAt: serverTimestamp() });
                             uploadedSessions++;
                         }
-
-                        const updatedSessions = await loadTeacherSessions(tid, true);
-                        const totalCount = Object.keys(updatedSessions).length;
-                        teachersMap[tid].sessionsCount = totalCount;
-                        teachersMap[tid].weeklyMode = Boolean(rawT.weeklyMode);
-                        await updateDoc(doc(db, 'teachers', tid), {
-                            weeklyMode: Boolean(rawT.weeklyMode),
-                            sessionsCount: totalCount
-                        });
+                        const totalCount = Object.keys(await loadTeacherSessions(tid, true)).length;
+                        teachersMap[tid].sessionsCount = totalCount; teachersMap[tid].weeklyMode = Boolean(rawT.weeklyMode);
+                        const updatePayload = { weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: totalCount };
+                        if (importedLinks.length > 0) { updatePayload.syncLinks = importedLinks; teachersMap[tid].syncLinks = importedLinks; }
+                        await updateDoc(doc(db, 'teachers', tid), updatePayload);
                         uploadedTeachers++;
                     }
-
-                    renderTeachersGrid();
-                    hideLoader();
+                    renderTeachersGrid(); hideLoader();
                     Swal.fire('تم النقل للسحابة! 🚀', `تم رفع ${uploadedTeachers} مدرس و ${uploadedSessions} حصة بنجاح.`, 'success');
-                } catch (err) {
-                    hideLoader();
-                    Swal.fire('خطأ أثناء الرفع', err.message, 'error');
-                }
+                } catch (err) { hideLoader(); Swal.fire('خطأ أثناء الرفع', err.message, 'error'); }
             };
             reader.readAsText(file);
         }
 
-        // ربط جميع الدوال بـ window لتعمل مع أزرار الواجهة
         Object.assign(window, {
             handleLogin, handleLogout, togglePasswordVisibility,
+            openSyncSettings, toggleTeacherSyncConfig, saveTeacherSyncLinks, setSyncPreset, syncAttendanceFromMainSystem,
             openDashboard, openAssistantsView, openTeacherView, refreshCurrentTeacher,
             addTeacher, deleteTeacher,
             createAssistant, toggleAssistantActive, openEditAssistant, deleteAssistant, copyAssistantInvite,
