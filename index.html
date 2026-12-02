@@ -957,7 +957,6 @@
 
             const teacherIds = Object.keys(teachersMap);
             if (!isAdmin() && teacherIds.length === 1) {
-                // الأسيستانت المربوط بمدرس واحد يدخل مباشرة على كنترول مدرسه
                 await openTeacherView(teacherIds[0]);
             } else if (!isAdmin() && teacherIds.length === 0) {
                 hideLoader();
@@ -1870,6 +1869,7 @@
         }
 
         function updateCompareDropdowns() {
+            const t = teachersMap[currentTeacherId];
             const baseSelect = document.getElementById('compare-base');
             const weeklySelect = document.getElementById('compare-weekly');
             const compareSection = document.getElementById('custom-compare-section');
@@ -1883,17 +1883,38 @@
             }
             compareSection.style.display = 'block';
 
+            const prevUnits = units.slice(0, units.length - 1);
+            let maxPrevUnit = prevUnits[0];
+            let maxOverallUnit = units[0];
+            const allPrevMap = new Map();
+
             units.forEach(u => {
+                if (u.students.length >= maxOverallUnit.students.length) maxOverallUnit = u;
+            });
+            prevUnits.forEach(u => {
+                if (u.students.length >= maxPrevUnit.students.length) maxPrevUnit = u;
+                u.students.forEach(s => { if (!allPrevMap.has(s.name)) allPrevMap.set(s.name, s); });
+            });
+
+            const allOpt = document.createElement('option');
+            allOpt.value = '__ALL_PREV__';
+            allOpt.textContent = `🔥 ${t.weeklyMode ? 'كل الأسابيع السابقة' : 'كل الحصص السابقة'} (${allPrevMap.size} طالب)`;
+            baseSelect.appendChild(allOpt);
+
+            units.forEach(u => {
+                const peakTag = (u.key === maxOverallUnit.key) ? ' ⭐ الأكبر' : '';
                 const opt1 = document.createElement('option');
-                opt1.value = u.key; opt1.textContent = `${u.label} (${u.students.length} طالب)`;
+                opt1.value = u.key;
+                opt1.textContent = `${u.label} (${u.students.length} طالب)${peakTag}`;
                 baseSelect.appendChild(opt1);
 
                 const opt2 = document.createElement('option');
-                opt2.value = u.key; opt2.textContent = `${u.label} (${u.students.length} طالب)`;
+                opt2.value = u.key;
+                opt2.textContent = `${u.label} (${u.students.length} طالب)${peakTag}`;
                 weeklySelect.appendChild(opt2);
             });
 
-            baseSelect.value = units[units.length - 2].key;
+            baseSelect.value = maxPrevUnit.key;
             weeklySelect.value = units[units.length - 1].key;
         }
 
@@ -1904,11 +1925,27 @@
             if (baseKey === weeklyKey) { Swal.fire('تنبيه', 'لا يمكن مقارنة نفس الأسبوع/الحصة بنفسها!', 'warning'); return; }
 
             const units = getEffectiveSessions(currentTeacherId);
-            const baseUnit = units.find(u => u.key === baseKey);
-            const weeklyUnit = units.find(u => u.key === weeklyKey);
-            if (!baseUnit || !weeklyUnit) return;
+            const weeklyIdx = units.findIndex(u => u.key === weeklyKey);
+            const weeklyUnit = units[weeklyIdx];
+            if (!weeklyUnit) return;
 
-            const baseData = baseUnit.students;
+            let baseData = [];
+            if (baseKey === '__ALL_PREV__') {
+                if (weeklyIdx <= 0) {
+                    Swal.fire('تنبيه', 'لا توجد حصص سابقة قبل الحصة المختارة في خانة الحضور!', 'warning');
+                    return;
+                }
+                const prevMap = new Map();
+                for (let i = 0; i < weeklyIdx; i++) {
+                    units[i].students.forEach(s => { if (!prevMap.has(s.name)) prevMap.set(s.name, s); });
+                }
+                baseData = Array.from(prevMap.values());
+            } else {
+                const baseUnit = units.find(u => u.key === baseKey);
+                if (!baseUnit) return;
+                baseData = baseUnit.students;
+            }
+
             const weeklyData = weeklyUnit.students;
             const baseNames = new Set(baseData.map(s => s.name));
             const weeklyNames = new Set(weeklyData.map(s => s.name));
@@ -1957,33 +1994,63 @@
 
             const lastUnit = units[units.length - 1];
             const latestData = lastUnit.students || [];
+            const prevUnits = units.slice(0, units.length - 1);
             const selectEl = document.getElementById('compare-session-select');
             let selectedCompareKey = selectEl.value;
 
-            if (!selectedCompareKey || !units.some(u => u.key === selectedCompareKey) || selectedCompareKey === lastUnit.key) {
-                selectedCompareKey = units.length > 1 ? units[units.length - 2].key : null;
+            let maxUnit = null;
+            const allPrevMap = new Map();
+            prevUnits.forEach(u => {
+                if (!maxUnit || u.students.length >= maxUnit.students.length) {
+                    maxUnit = u;
+                }
+                u.students.forEach(s => {
+                    if (!allPrevMap.has(s.name)) allPrevMap.set(s.name, s);
+                });
+            });
+            const allPrevStudents = Array.from(allPrevMap.values());
+
+            const isValidSelection = selectedCompareKey === '__ALL_PREV__' || prevUnits.some(u => u.key === selectedCompareKey);
+            if (!selectedCompareKey || !isValidSelection) {
+                selectedCompareKey = maxUnit ? maxUnit.key : null;
             }
 
-            if (units.length > 1) {
-                let optionsHtml = '';
-                for (let i = 0; i < units.length - 1; i++) {
-                    const u = units[i];
+            if (prevUnits.length > 0) {
+                const prefix = t.weeklyMode ? 'المقارنة بأسبوع' : 'المقارنة بشيت';
+                const allLabel = t.weeklyMode ? 'كل الأسابيع السابقة' : 'كل الحصص السابقة';
+
+                let optionsHtml = `<option value="__ALL_PREV__" ${selectedCompareKey === '__ALL_PREV__' ? 'selected' : ''}>🔥 ${allLabel} (${allPrevStudents.length} طالب)</option>`;
+                prevUnits.forEach(u => {
                     const isSelected = (u.key === selectedCompareKey) ? 'selected' : '';
-                    const prefix = t.weeklyMode ? 'المقارنة بأسبوع' : 'المقارنة بشيت';
-                    optionsHtml += `<option value="${u.key}" ${isSelected}>${prefix}: ${u.shortLabel}</option>`;
-                }
+                    const peakTag = (maxUnit && u.key === maxUnit.key) ? ' ⭐ الأكبر' : '';
+                    optionsHtml += `<option value="${u.key}" ${isSelected}>${prefix}: ${u.shortLabel} (${u.students.length} طالب)${peakTag}</option>`;
+                });
                 selectEl.innerHTML = optionsHtml;
                 selectEl.style.display = 'block';
             } else {
                 selectEl.style.display = 'none';
             }
 
-            const compareUnit = selectedCompareKey ? units.find(u => u.key === selectedCompareKey) : null;
-            const compareData = compareUnit ? compareUnit.students : [];
-            let absenteesCount = 0, newCount = 0;
-            const compareLabelShort = compareUnit ? compareUnit.shortLabel : '';
+            let compareData = [];
+            let compareLabelShort = '';
+            let hasCompare = false;
 
-            if (compareUnit) {
+            if (selectedCompareKey === '__ALL_PREV__' && prevUnits.length > 0) {
+                hasCompare = true;
+                compareData = allPrevStudents;
+                compareLabelShort = `${t.weeklyMode ? 'كل السابق' : 'كل الحصص السابقة'} (${allPrevStudents.length} طالب)`;
+            } else if (selectedCompareKey) {
+                const compareUnit = prevUnits.find(u => u.key === selectedCompareKey);
+                if (compareUnit) {
+                    hasCompare = true;
+                    compareData = compareUnit.students;
+                    compareLabelShort = `${compareUnit.shortLabel} (${compareData.length} طالب)`;
+                }
+            }
+
+            let absenteesCount = 0, newCount = 0;
+
+            if (hasCompare) {
                 const latestNames = new Set(latestData.map(l => l.name));
                 const compareNames = new Set(compareData.map(c => c.name));
 
@@ -1993,8 +2060,8 @@
                 latestData.forEach(l => {
                     if (!compareNames.has(l.name)) {
                         let attendedBefore = false;
-                        for (let i = 0; i < units.length - 1; i++) {
-                            if (units[i].students.some(s => s.name === l.name)) { attendedBefore = true; break; }
+                        for (let i = 0; i < prevUnits.length; i++) {
+                            if (prevUnits[i].students.some(s => s.name === l.name)) { attendedBefore = true; break; }
                         }
                         window.currentNewStudents.push({ ...l, status: attendedBefore ? 'عايد من غياب' : 'أول مرة' });
                     }
@@ -2033,10 +2100,10 @@
             const unitPlural = t.weeklyMode ? 'أسابيع' : 'حصص';
 
             let comparisonWidgets = '';
-            if (compareUnit) {
+            if (hasCompare) {
                 comparisonWidgets = `
                     <div class="stat-card" style="border-right: 4px solid #ea5455;">
-                        <div class="stat-title">الغياب في (${lastUnit.shortLabel}) مقارنة بـ (${compareLabelShort})</div>
+                        <div class="stat-title">الغياب في (${lastUnit.shortLabel} - ${latestData.length} طالب) مقارنة بـ (${compareLabelShort})</div>
                         <div class="stat-value" style="color: #ea5455;">${absenteesCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
                         <div class="stat-sub" style="background: rgba(234, 84, 85, 0.1); color: #ea5455;">كانوا حاضرين ومجوش</div>
                         <button class="btn-details" onclick="showAbsenteesDetails()">👀 عرض الغائبين</button>
@@ -2044,7 +2111,7 @@
                     <div class="stat-card" style="border-right: 4px solid #00bcd4;">
                         <div class="stat-title">الجدد / العائدين مقارنة بـ (${compareLabelShort})</div>
                         <div class="stat-value" style="color: #00bcd4;">${newCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
-                        <div class="stat-sub" style="background: rgba(0, 188, 212, 0.1); color: #00bcd4;">حضروا ومكانوش في الـ${unitWord} السابق</div>
+                        <div class="stat-sub" style="background: rgba(0, 188, 212, 0.1); color: #00bcd4;">حضروا ومكانوش في المرجع المحدد</div>
                         <button class="btn-details-new" onclick="showNewStudentsDetails()">👀 بيانات الجدد</button>
                     </div>
                 `;
@@ -2520,11 +2587,13 @@
         }
 
         function exportCustomAbsentees() {
-            exportStudentsListToExcel(customAbsentees, 'الغياب', `الغياب_بين_${document.getElementById('compare-base').value}_و_${document.getElementById('compare-weekly').value}.xlsx`, 'FFEA5455');
+            const baseVal = document.getElementById('compare-base').value === '__ALL_PREV__' ? 'كل_السابق' : document.getElementById('compare-base').value;
+            exportStudentsListToExcel(customAbsentees, 'الغياب', `الغياب_بين_${baseVal}_و_${document.getElementById('compare-weekly').value}.xlsx`, 'FFEA5455');
         }
 
         function exportCustomNew() {
-            exportStudentsListToExcel(customNewStudents, 'الطلاب الجدد', `الجدد_بين_${document.getElementById('compare-base').value}_و_${document.getElementById('compare-weekly').value}.xlsx`, 'FF00BCD4');
+            const baseVal = document.getElementById('compare-base').value === '__ALL_PREV__' ? 'كل_السابق' : document.getElementById('compare-base').value;
+            exportStudentsListToExcel(customNewStudents, 'الطلاب الجدد', `الجدد_بين_${baseVal}_و_${document.getElementById('compare-weekly').value}.xlsx`, 'FF00BCD4');
         }
 
         function exportAbsenteesExcel() {
