@@ -61,6 +61,11 @@
 
         .section-box { background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
         .sync-highlight-box { background: linear-gradient(135deg, rgba(40, 199, 111, 0.12), rgba(0, 188, 212, 0.1)); border: 1px solid rgba(40, 199, 111, 0.45); }
+        .internal-link-box { background: linear-gradient(135deg, rgba(255, 159, 67, 0.1), rgba(115, 103, 240, 0.1)); border: 1px solid rgba(255, 159, 67, 0.45); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+        .linked-pill-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 159, 67, 0.18); color: #ff9f43; border: 1px solid rgba(255, 159, 67, 0.5); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; font-family: 'Cairo'; transition: 0.2s; }
+        .linked-pill-btn:hover { background: #ff9f43; color: #fff; }
+        .makeup-badge { background: rgba(255, 159, 67, 0.22); color: #ff9f43; border: 1px solid rgba(255, 159, 67, 0.45); padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-right: 6px; }
+
         .section-title { color: #9e95ff; font-size: 16px; font-weight: 800; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 
         input[type="text"], input[type="file"], input[type="password"], input[type="date"], textarea { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.35); color: #fff; font-family: 'Cairo'; outline: none; font-size: 14px; }
@@ -94,6 +99,7 @@
         .matrix-table th, .matrix-table td { padding: 8px; border: 1px solid rgba(255, 255, 255, 0.1); }
         .matrix-table th { background: rgba(115, 103, 240, 0.3); font-weight: bold; position: sticky; top: 0; }
         .matrix-table .att-yes { color: #28c76f; font-weight: bold; background: rgba(40, 199, 111, 0.1); }
+        .matrix-table .att-makeup { color: #ff9f43; font-weight: bold; background: rgba(255, 159, 67, 0.15); }
         .matrix-table .att-no { color: #ea5455; font-weight: bold; background: rgba(234, 84, 85, 0.1); }
         .matrix-table .att-none { color: #666; }
         .matrix-table tr:hover { filter: brightness(1.18); }
@@ -108,11 +114,15 @@
         .stat-title { font-size: 13px; color: #a5a8b6; margin-bottom: 5px; }
         .stat-value { font-size: 24px; font-weight: bold; margin-bottom: 5px; }
         .stat-sub { font-size: 12px; padding: 3px 8px; border-radius: 12px; display: inline-block; margin-bottom: 5px; }
-        .btn-details, .btn-details-new { padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-top: 10px; transition: 0.25s; font-family: 'Cairo'; font-weight: bold; width: 100%; }
+        .btn-details, .btn-details-new, .btn-details-makeup, .btn-details-purple { padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-top: 10px; transition: 0.25s; font-family: 'Cairo'; font-weight: bold; width: 100%; }
         .btn-details { background: rgba(234, 84, 85, 0.2); color: #ea5455; border: 1px solid rgba(234, 84, 85, 0.5); }
         .btn-details:hover { background: #ea5455; color: #fff; }
         .btn-details-new { background: rgba(0, 188, 212, 0.2); color: #00bcd4; border: 1px solid rgba(0, 188, 212, 0.5); }
         .btn-details-new:hover { background: #00bcd4; color: #fff; }
+        .btn-details-makeup { background: rgba(255, 159, 67, 0.2); color: #ff9f43; border: 1px solid rgba(255, 159, 67, 0.5); }
+        .btn-details-makeup:hover { background: #ff9f43; color: #fff; }
+        .btn-details-purple { background: rgba(158, 149, 255, 0.2); color: #b5aeff; border: 1px solid rgba(158, 149, 255, 0.5); }
+        .btn-details-purple:hover { background: #7367f0; color: #fff; }
 
         .custom-select { background: rgba(0, 0, 0, 0.55); color: #fff; border: 1px solid #7367f0; padding: 8px 14px; border-radius: 8px; font-family: 'Cairo'; font-weight: bold; outline: none; cursor: pointer; }
         .custom-select option { background: #1e1e2f; color: #fff; }
@@ -138,6 +148,7 @@
             .matrix-table th, .matrix-table td { border: 1px solid #333; padding: 5px; text-align: center; }
             .matrix-table th { background-color: #f2f2f2 !important; -webkit-print-color-adjust: exact; }
             .att-yes { background-color: #e8f5e9 !important; color: #2e7d32 !important; -webkit-print-color-adjust: exact; }
+            .att-makeup { background-color: #fff3cd !important; color: #e65100 !important; -webkit-print-color-adjust: exact; }
             .att-no { background-color: #ffebee !important; color: #c62828 !important; -webkit-print-color-adjust: exact; }
         }
     </style>
@@ -210,7 +221,7 @@
             </div>
 
             <div class="add-teacher-bar" id="admin-add-teacher-bar" style="display: none;">
-                <input type="text" id="new-teacher-name" placeholder="اكتب اسم الأستاذ الجديد هنا..." onkeypress="if(event.key === 'Enter') addTeacher()">
+                <input type="text" id="new-teacher-name" placeholder="اكتب اسم الأستاذ / المجموعة الجديدة هنا..." onkeypress="if(event.key === 'Enter') addTeacher()">
                 <button class="btn-action" onclick="addTeacher()">➕ إضافة أستاذ</button>
             </div>
 
@@ -327,6 +338,18 @@
                 </div>
                 <div id="sync-not-configured-msg" style="display:none; color:#ff9f43; font-size:13px; text-align:center; padding:8px;">
                     ⚠️ لم يتم إضافة روابط مجاميع لهذا الأستاذ بعد. اضغط على <b>"🔗 ضبط روابط المجاميع"</b> فوق لإضافتها.
+                </div>
+            </div>
+
+            <!-- 🔗 الربط الداخلي بين المجموعات (التعويض) -->
+            <div class="internal-link-box fade-in" id="internal-link-section" style="display: none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                    <span style="color:#ff9f43; font-weight:bold; font-size:14px;">🔗 الربط الداخلي (مجموعات التعويض):</span>
+                    <div id="internal-link-badges" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                </div>
+                <div id="internal-link-editor" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <label style="font-size:13px; color:#ddd;">هذه المجموعة تعويض لـ:</label>
+                    <select id="internal-makeup-parent-select" class="custom-select" style="flex:1; min-width:220px; border-color:#ff9f43;" onchange="saveInternalMakeupLink()"></select>
                 </div>
             </div>
 
@@ -456,6 +479,10 @@
         window.currentLastAbsentees = [];
         window.currentNewStudents = [];
         window.currentRepeatedAbsentees = [];
+        window.currentCompensatedStudents = [];
+        window.currentRemainingMainAbsentees = [];
+        window.currentMakeupContextTitle = "";
+        window.currentLastUnitHasMakeup = false;
         window.currentSortType = 'alpha';
         let customAbsentees = [];
         let customNewStudents = [];
@@ -477,6 +504,39 @@
 
         function formatDateISO(dateObj) {
             return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+        }
+
+        function diffDaysISO(dateA, dateB) {
+            const pA = String(dateA || '').split('-').map(Number);
+            const pB = String(dateB || '').split('-').map(Number);
+            if (pA.length !== 3 || pB.length !== 3) return 9999;
+            const tA = Date.UTC(pA[0], pA[1] - 1, pA[2]);
+            const tB = Date.UTC(pB[0], pB[1] - 1, pB[2]);
+            return Math.round((tB - tA) / (1000 * 3600 * 24));
+        }
+
+        function buildStudentKeySet(students) {
+            const set = new Set();
+            (students || []).forEach(s => {
+                if (!s) return;
+                const n = normalizeArabic(s.name);
+                if (n) set.add('N:' + n);
+                const c = String(s.code || '').trim();
+                if (c && c !== 'ضيف') set.add('C:' + c);
+            });
+            return set;
+        }
+
+        function hasStudentInSet(st, keySet) {
+            if (!st || !keySet) return false;
+            const c = String(st.code || '').trim();
+            if (c && c !== 'ضيف' && keySet.has('C:' + c)) return true;
+            const n = normalizeArabic(st.name);
+            return Boolean(n && keySet.has('N:' + n));
+        }
+
+        function getLinkedMakeupTeachers(mainTeacherId) {
+            return Object.values(teachersMap).filter(t => t.makeupForTeacherId === mainTeacherId && t.id !== mainTeacherId);
         }
 
         function isAdmin() { return currentUserProfile && currentUserProfile.role === 'admin'; }
@@ -628,33 +688,50 @@
 
         async function loadAllowedTeachers() {
             teachersMap = {};
+            const parseTeacher = (id, data) => ({
+                id,
+                name: data.name || id,
+                weeklyMode: Boolean(data.weeklyMode),
+                sessionsCount: Number(data.sessionsCount || 0),
+                syncLinks: Array.isArray(data.syncLinks) ? data.syncLinks : [],
+                makeupForTeacherId: data.makeupForTeacherId ? String(data.makeupForTeacherId) : ''
+            });
             if (isAdmin()) {
                 const snap = await getDocs(collection(db, 'teachers'));
-                snap.forEach(d => {
-                    const data = d.data();
-                    teachersMap[d.id] = { id: d.id, name: data.name || d.id, weeklyMode: Boolean(data.weeklyMode), sessionsCount: Number(data.sessionsCount || 0), syncLinks: Array.isArray(data.syncLinks) ? data.syncLinks : [] };
-                });
+                snap.forEach(d => { teachersMap[d.id] = parseTeacher(d.id, d.data()); });
             } else {
                 const allowed = Array.isArray(currentUserProfile.allowedTeachers) ? currentUserProfile.allowedTeachers : [];
                 await Promise.all(allowed.map(async (tId) => {
                     try {
                         const d = await getDoc(doc(db, 'teachers', tId));
-                        if (d.exists()) {
-                            const data = d.data();
-                            teachersMap[d.id] = { id: d.id, name: data.name || d.id, weeklyMode: Boolean(data.weeklyMode), sessionsCount: Number(data.sessionsCount || 0), syncLinks: Array.isArray(data.syncLinks) ? data.syncLinks : [] };
-                        }
+                        if (d.exists()) teachersMap[d.id] = parseTeacher(d.id, d.data());
                     } catch (e) { console.warn('Skipped inaccessible teacher:', tId); }
                 }));
             }
         }
 
         async function loadTeacherSessions(teacherId, forceReload = false) {
+            if (!teacherId || !teachersMap[teacherId]) return {};
             if (!forceReload && sessionsCache[teacherId]) return sessionsCache[teacherId];
-            const snap = await getDocs(collection(db, 'teachers', teacherId, 'sessions'));
-            const map = {};
-            snap.forEach(d => { map[d.id] = normalizeSessionStudents(d.data().students || []); });
-            sessionsCache[teacherId] = map;
-            return map;
+            try {
+                const snap = await getDocs(collection(db, 'teachers', teacherId, 'sessions'));
+                const map = {};
+                snap.forEach(d => { map[d.id] = normalizeSessionStudents(d.data().students || []); });
+                sessionsCache[teacherId] = map;
+                return map;
+            } catch (e) {
+                console.warn('Could not load sessions for:', teacherId, e);
+                return sessionsCache[teacherId] || {};
+            }
+        }
+
+        async function loadLinkedSessionsForTeacher(teacherId, forceReload = false) {
+            const t = teachersMap[teacherId];
+            if (!t) return;
+            const idsToLoad = new Set();
+            if (t.makeupForTeacherId && teachersMap[t.makeupForTeacherId]) idsToLoad.add(t.makeupForTeacherId);
+            getLinkedMakeupTeachers(teacherId).forEach(mk => idsToLoad.add(mk.id));
+            await Promise.all(Array.from(idsToLoad).map(id => loadTeacherSessions(id, forceReload)));
         }
 
         // ===================== الشاشة الرئيسية والمدرسين =====================
@@ -683,7 +760,18 @@
                 }
                 if (t.syncLinks && t.syncLinks.length > 0) card.insertAdjacentHTML('beforeend', `<span class="sync-dot" title="مربوط بالسحب التلقائي">⚡ مربوط</span>`);
                 const countText = t.sessionsCount > 0 ? `<div class="status-badge status-ok">${t.sessionsCount} ${t.weeklyMode ? 'يوم (وضع أسبوعي)' : 'حصص'}</div>` : `<div class="status-badge status-none">فاضي</div>`;
-                card.insertAdjacentHTML('beforeend', `<div class="teacher-icon">👨‍🏫</div><div class="teacher-name">${escapeHtml(t.name)}</div>${countText}`);
+
+                let linkHint = '';
+                if (t.makeupForTeacherId && teachersMap[t.makeupForTeacherId]) {
+                    linkHint = `<div style="margin-top:8px; font-size:11px; color:#ff9f43; background:rgba(255,159,67,0.12); padding:3px 8px; border-radius:10px; border:1px solid rgba(255,159,67,0.35);">🔄 تعويض لـ: ${escapeHtml(teachersMap[t.makeupForTeacherId].name)}</div>`;
+                } else {
+                    const linkedMakeups = getLinkedMakeupTeachers(t.id);
+                    if (linkedMakeups.length > 0) {
+                        linkHint = `<div style="margin-top:8px; font-size:11px; color:#5ee6fa; background:rgba(0,188,212,0.12); padding:3px 8px; border-radius:10px; border:1px solid rgba(0,188,212,0.35);">🔗 مربوط بتعويض: ${linkedMakeups.map(m => escapeHtml(m.name)).join('، ')}</div>`;
+                    }
+                }
+
+                card.insertAdjacentHTML('beforeend', `<div class="teacher-icon">${t.makeupForTeacherId ? '🔄' : '👨‍🏫'}</div><div class="teacher-name">${escapeHtml(t.name)}</div>${countText}${linkHint}`);
                 grid.appendChild(card);
             });
         }
@@ -697,8 +785,8 @@
             showLoader('جاري إضافة الأستاذ...');
             try {
                 const newRef = doc(collection(db, 'teachers'));
-                await setDoc(newRef, { name, weeklyMode: false, sessionsCount: 0, syncLinks: [], createdAt: serverTimestamp() });
-                teachersMap[newRef.id] = { id: newRef.id, name, weeklyMode: false, sessionsCount: 0, syncLinks: [] };
+                await setDoc(newRef, { name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '', createdAt: serverTimestamp() });
+                teachersMap[newRef.id] = { id: newRef.id, name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '' };
                 sessionsCache[newRef.id] = {};
                 input.value = '';
                 renderTeachersGrid(); hideLoader();
@@ -865,7 +953,7 @@
             catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
-        // ===================== السحب التلقائي من السيستم الرئيسي =====================
+        // ===================== السحب التلقائي والربط الداخلي =====================
         function setSyncPreset(daysBack) {
             const today = new Date(), from = new Date();
             from.setDate(today.getDate() - daysBack);
@@ -901,6 +989,76 @@
                 controlsArea.style.display = 'none';
                 notConfiguredMsg.style.display = 'block';
             }
+        }
+
+        function renderInternalLinkUI() {
+            const box = document.getElementById('internal-link-section');
+            const badgesDiv = document.getElementById('internal-link-badges');
+            const editorDiv = document.getElementById('internal-link-editor');
+            const selectEl = document.getElementById('internal-makeup-parent-select');
+            const t = teachersMap[currentTeacherId];
+            if (!t) { box.style.display = 'none'; return; }
+
+            const canEdit = isAdmin();
+            const linkedMakeups = getLinkedMakeupTeachers(currentTeacherId);
+            const parentTeacher = t.makeupForTeacherId ? teachersMap[t.makeupForTeacherId] : null;
+
+            if (!canEdit && !parentTeacher && linkedMakeups.length === 0) {
+                box.style.display = 'none';
+                return;
+            }
+            box.style.display = 'block';
+
+            let badgesHtml = '';
+            if (parentTeacher) {
+                badgesHtml += `<button type="button" class="linked-pill-btn" onclick="openTeacherView('${parentTeacher.id}')">👨‍🏫 فتح الأساسي: ${escapeHtml(parentTeacher.name)}</button>`;
+            }
+            linkedMakeups.forEach(mk => {
+                badgesHtml += `<button type="button" class="linked-pill-btn" style="background:rgba(0,188,212,0.18); color:#5ee6fa; border-color:rgba(0,188,212,0.45);" onclick="openTeacherView('${mk.id}')">🔄 فتح التعويض: ${escapeHtml(mk.name)}</button>`;
+            });
+            badgesDiv.innerHTML = badgesHtml;
+
+            if (canEdit) {
+                editorDiv.style.display = 'flex';
+                const others = Object.values(teachersMap)
+                    .filter(x => x.id !== currentTeacherId && !x.makeupForTeacherId)
+                    .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+                let opts = `<option value="">— مجموعة أساسية (ليست تعويضاً لمجموعة أخرى) —</option>`;
+                others.forEach(o => {
+                    const sel = (t.makeupForTeacherId === o.id) ? 'selected' : '';
+                    opts += `<option value="${o.id}" ${sel}>🔄 تعويض لـ: ${escapeHtml(o.name)}</option>`;
+                });
+                selectEl.innerHTML = opts;
+            } else {
+                editorDiv.style.display = 'none';
+            }
+        }
+
+        async function saveInternalMakeupLink() {
+            if (!isAdmin() || !currentTeacherId) return;
+            const newParentId = document.getElementById('internal-makeup-parent-select').value || '';
+            if (newParentId === currentTeacherId) return;
+
+            if (newParentId && getLinkedMakeupTeachers(currentTeacherId).length > 0) {
+                Swal.fire('تنبيه', 'المجموعة دي مربوطة بالفعل كمجموعة أساسية لمجموعات تعويض تانية. افصلهم الأول لو عايز تخليها تعويض.', 'warning');
+                renderInternalLinkUI();
+                return;
+            }
+
+            showLoader('جاري حفظ الربط الداخلي...');
+            try {
+                await updateDoc(doc(db, 'teachers', currentTeacherId), { makeupForTeacherId: newParentId });
+                teachersMap[currentTeacherId].makeupForTeacherId = newParentId;
+                await loadLinkedSessionsForTeacher(currentTeacherId, true);
+                renderInternalLinkUI();
+                renderSessionsList();
+                if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
+                hideLoader();
+                Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 }).fire({
+                    icon: 'success',
+                    title: newParentId ? `تم الربط كتعويض لـ ${teachersMap[newParentId].name}` : 'تم إلغاء الربط الداخلي'
+                });
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
         async function saveTeacherSyncLinks() {
@@ -983,10 +1141,11 @@
                 teachersMap[currentTeacherId].sessionsCount = totalDays;
                 await updateDoc(doc(db, 'teachers', currentTeacherId), { sessionsCount: totalDays });
 
+                await loadLinkedSessionsForTeacher(currentTeacherId, true);
                 renderSessionsList();
                 if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
                 hideLoader();
-                Swal.fire({ title: 'تم السحب والتحديث بنجاح! ⚡', html: `تم تحديث <b>${datesArr.length}</b> أيام حضور (${datesArr.join(' ، ')})<br>وإضافة <b>${totalAddedStudents}</b> سجل حضور جديد، وتم تحديث الغياب تلقائياً.`, icon: 'success', background: '#1e1e2d', color: '#fff' });
+                Swal.fire({ title: 'تم السحب والتحديث بنجاح! ⚡', html: `تم تحديث <b>${datesArr.length}</b> أيام حضور (${datesArr.join(' ، ')})<br>وإضافة <b>${totalAddedStudents}</b> سجل حضور جديد، وتم تحديث الغياب والربط الداخلي تلقائياً.`, icon: 'success', background: '#1e1e2d', color: '#fff' });
             } catch (err) {
                 console.error('Sync Error:', err);
                 hideLoader();
@@ -1001,7 +1160,7 @@
             const t = teachersMap[teacherId];
             showLoader(`جاري تحميل سجل ${t.name}...`);
             try {
-                await loadTeacherSessions(teacherId, true);
+                await Promise.all([loadTeacherSessions(teacherId, true), loadLinkedSessionsForTeacher(teacherId, true)]);
                 document.getElementById('dashboard-view').style.display = 'none';
                 document.getElementById('assistants-view').style.display = 'none';
                 document.getElementById('teacher-view').style.display = 'block';
@@ -1022,6 +1181,7 @@
                 document.getElementById('btn-print-matrix').style.display = hasPermission('canExport') ? 'inline-block' : 'none';
 
                 updateSyncSectionUI();
+                renderInternalLinkUI();
                 renderSessionsList();
                 hideLoader();
             } catch (err) { hideLoader(); Swal.fire('خطأ', 'تعذر تحميل بيانات المدرس: ' + err.message, 'error'); }
@@ -1037,10 +1197,11 @@
                     teachersMap[currentTeacherId].weeklyMode = Boolean(data.weeklyMode);
                     teachersMap[currentTeacherId].sessionsCount = Number(data.sessionsCount || 0);
                     teachersMap[currentTeacherId].syncLinks = Array.isArray(data.syncLinks) ? data.syncLinks : [];
+                    teachersMap[currentTeacherId].makeupForTeacherId = data.makeupForTeacherId ? String(data.makeupForTeacherId) : '';
                     document.getElementById('weekly-merge-toggle').checked = teachersMap[currentTeacherId].weeklyMode;
                 }
-                await loadTeacherSessions(currentTeacherId, true);
-                updateSyncSectionUI(); renderSessionsList();
+                await Promise.all([loadTeacherSessions(currentTeacherId, true), loadLinkedSessionsForTeacher(currentTeacherId, true)]);
+                updateSyncSectionUI(); renderInternalLinkUI(); renderSessionsList();
                 if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
                 hideLoader();
                 Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1800 }).fire({ icon: 'success', title: 'تم التحديث' });
@@ -1049,7 +1210,7 @@
 
         function getTeacherSessionsObj(teacherId) { return sessionsCache[teacherId] || {}; }
 
-        function getEffectiveSessions(teacherId) {
+        function getRawUnitsForTeacher(teacherId) {
             const t = teachersMap[teacherId], sessions = getTeacherSessionsObj(teacherId);
             if (!t || !sessions) return [];
             const dates = Object.keys(sessions).sort((a, b) => new Date(a) - new Date(b));
@@ -1059,34 +1220,90 @@
                 return dates.map(d => {
                     const dStr = String(d || '');
                     const students = Array.isArray(sessions[d]) ? sessions[d] : normalizeSessionStudents(sessions[d]);
-                    return { key: dStr, startDate: dStr, endDate: dStr, dates: [dStr], label: `حصة ${dStr}`, shortLabel: dStr.length >= 5 ? dStr.substring(5) : dStr, students };
+                    return { key: dStr, startDate: dStr, endDate: dStr, dates: [dStr], baseStudents: [...students], makeupDates: [], makeupOnlyStudents: [], makeupSources: [], label: `حصة ${dStr}`, shortLabel: dStr.length >= 5 ? dStr.substring(5) : dStr, students: [...students] };
                 });
             }
 
             const weeks = [];
             let currentWeek = null;
             dates.forEach(d => {
-                const dTime = new Date(d).getTime();
                 if (!currentWeek) { currentWeek = { startDate: d, endDate: d, dates: [d] }; weeks.push(currentWeek); }
                 else {
-                    const diffDays = (dTime - new Date(currentWeek.startDate).getTime()) / (1000 * 3600 * 24);
-                    if (diffDays >= 0 && diffDays <= 6) { currentWeek.dates.push(d); currentWeek.endDate = d; }
+                    const diff = diffDaysISO(currentWeek.startDate, d);
+                    if (diff >= 0 && diff <= 6) { currentWeek.dates.push(d); currentWeek.endDate = d; }
                     else { currentWeek = { startDate: d, endDate: d, dates: [d] }; weeks.push(currentWeek); }
                 }
             });
 
             return weeks.map(w => {
-                const uniqueStudents = [], seenNames = new Set();
+                const uniqueStudents = [], seenKeys = new Set();
                 w.dates.forEach(d => {
                     const dayList = Array.isArray(sessions[d]) ? sessions[d] : normalizeSessionStudents(sessions[d]);
-                    dayList.forEach(st => { if (st && st.name && !seenNames.has(st.name)) { seenNames.add(st.name); uniqueStudents.push(st); } });
+                    dayList.forEach(st => {
+                        if (st && st.name && !hasStudentInSet(st, seenKeys)) {
+                            const n = normalizeArabic(st.name); if (n) seenKeys.add('N:' + n);
+                            const c = String(st.code || '').trim(); if (c && c !== 'ضيف') seenKeys.add('C:' + c);
+                            uniqueStudents.push(st);
+                        }
+                    });
                 });
                 const startStr = String(w.startDate || ''), endStr = String(w.endDate || ''), isMulti = w.dates.length > 1;
                 return {
                     key: startStr, startDate: startStr, endDate: endStr, dates: w.dates,
+                    baseStudents: [...uniqueStudents], makeupDates: [], makeupOnlyStudents: [], makeupSources: [],
                     label: isMulti ? `أسبوع (${startStr} إلى ${endStr})` : `أسبوع (${startStr})`,
                     shortLabel: isMulti ? `${startStr.length >= 5 ? startStr.substring(5) : startStr} ~ ${endStr.length >= 5 ? endStr.substring(5) : endStr}` : (startStr.length >= 5 ? startStr.substring(5) : startStr),
-                    students: uniqueStudents
+                    students: [...uniqueStudents]
+                };
+            });
+        }
+
+        function getEffectiveSessions(teacherId) {
+            const units = getRawUnitsForTeacher(teacherId);
+            if (units.length === 0) return [];
+
+            // لو دي مجموعة أساسية ومربوط بيها مجموعات تعويض داخلية -> ندمج حضور التعويض في نفس الأسبوع
+            const linkedMakeups = getLinkedMakeupTeachers(teacherId);
+            if (linkedMakeups.length === 0) return units;
+
+            return units.map((u, idx) => {
+                let nextWeekStart = null;
+                for (let j = idx + 1; j < units.length; j++) {
+                    if (diffDaysISO(u.endDate, units[j].startDate) >= 2) { nextWeekStart = units[j].startDate; break; }
+                }
+
+                const seenKeys = buildStudentKeySet(u.baseStudents);
+                const makeupOnlyStudents = [];
+                const makeupDates = [];
+                const makeupSources = new Set();
+
+                linkedMakeups.forEach(mk => {
+                    const mkSessions = getTeacherSessionsObj(mk.id);
+                    const mkDates = Object.keys(mkSessions).sort((a, b) => new Date(a) - new Date(b));
+                    mkDates.forEach(md => {
+                        const diff = diffDaysISO(u.startDate, md);
+                        const beforeNext = !nextWeekStart || diffDaysISO(md, nextWeekStart) > 0;
+                        if (diff >= 0 && diff <= 6 && beforeNext) {
+                            makeupDates.push(md);
+                            makeupSources.add(mk.name);
+                            const mkList = Array.isArray(mkSessions[md]) ? mkSessions[md] : normalizeSessionStudents(mkSessions[md]);
+                            mkList.forEach(st => {
+                                if (st && st.name && !hasStudentInSet(st, seenKeys)) {
+                                    const n = normalizeArabic(st.name); if (n) seenKeys.add('N:' + n);
+                                    const c = String(st.code || '').trim(); if (c && c !== 'ضيف') seenKeys.add('C:' + c);
+                                    makeupOnlyStudents.push({ ...st, makeupGroup: mk.name, makeupDate: md });
+                                }
+                            });
+                        }
+                    });
+                });
+
+                return {
+                    ...u,
+                    makeupDates,
+                    makeupOnlyStudents,
+                    makeupSources: Array.from(makeupSources),
+                    students: [...u.baseStudents, ...makeupOnlyStudents]
                 };
             });
         }
@@ -1209,6 +1426,7 @@
                     const totalDays = Object.keys(tSessions).length;
                     teachersMap[currentTeacherId].sessionsCount = totalDays;
                     await updateDoc(doc(db, 'teachers', currentTeacherId), { weeklyMode: weeklyVal, sessionsCount: totalDays });
+                    await loadLinkedSessionsForTeacher(currentTeacherId, true);
                     hideLoader();
                     Swal.fire({ title: 'عاش! 👏', text: `تم حفظ ${datesArr.length} حصة ومزامنتها على السحابة بنجاح.`, icon: 'success' });
                     document.getElementById('file-session').value = '';
@@ -1245,16 +1463,21 @@
             if (t.weeklyMode) {
                 units.forEach((folder, fIndex) => {
                     const folderTitle = folder.dates.length === 1 ? `حصة يوم: ${folder.dates[0]}` : `أسبوع من (${folder.startDate}) إلى (${folder.endDate})`;
+                    const makeupCountBadge = folder.makeupOnlyStudents.length > 0 ? `<span class="makeup-badge">🔄 +${folder.makeupOnlyStudents.length} تعويض</span>` : '';
                     let subHtml = "";
                     folder.dates.forEach(d => {
                         subHtml += `<div class="session-sub-item"><div><span style="color:#00bcd4; font-weight:bold;">📅 ${d}</span><span style="font-size:13px; margin-right:10px; color:#fff;">(${(tSessions[d] || []).length} طالب)</span></div><div style="display:flex; gap:8px; align-items:center;">${canExp ? `<button class="btn-action" style="background: #28c76f; padding: 4px 12px; font-size: 12px; border-radius: 5px;" onclick="exportSingleSession('${d}')">📥 تصدير اليوم</button>` : ''}${canDel ? `<button class="btn-delete-session" onclick="deleteSession('${d}')">🗑️</button>` : ''}</div></div>`;
                     });
-                    html += `<div class="folder-container fade-in"><div class="folder-header" onclick="toggleFolder(${fIndex})"><div style="display: flex; align-items: center; gap: 10px;"><span style="font-size: 18px;">📁</span><strong style="color: #fff;">📅 ${folderTitle}</strong></div><div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><span style="font-size: 12px; background: rgba(115,103,240,0.3); color: #fff; padding: 4px 12px; border-radius: 20px;">${folder.dates.length} أيام (${folder.students.length} طالب إجمالي)</span>${canExp ? `<button class="btn-action" style="background: #7367f0; padding: 4px 10px; font-size: 12px; border-radius: 6px;" onclick="exportWeekSession('${folder.key}', event)">📥 تصدير الأسبوع</button>` : ''}<span style="color: #00bcd4; font-weight: bold; font-size: 13px;" id="folder-arrow-${fIndex}">▼ افتح الفولدر</span></div></div><div class="folder-content" id="folder-content-${fIndex}">${subHtml}</div></div>`;
+                    if (folder.makeupDates && folder.makeupDates.length > 0) {
+                        subHtml += `<div class="session-sub-item" style="border-color:rgba(255,159,67,0.4); background:rgba(255,159,67,0.08);"><div><span style="color:#ff9f43; font-weight:bold;">🔄 تعويض مرتبط (${folder.makeupSources.join('، ')}) — ${folder.makeupDates.join(' ، ')}</span><span style="font-size:13px; margin-right:10px; color:#fff;">(+${folder.makeupOnlyStudents.length} طالب عوّضوا)</span></div></div>`;
+                    }
+                    html += `<div class="folder-container fade-in"><div class="folder-header" onclick="toggleFolder(${fIndex})"><div style="display: flex; align-items: center; gap: 10px; flex-wrap:wrap;"><span style="font-size: 18px;">📁</span><strong style="color: #fff;">📅 ${folderTitle}</strong>${makeupCountBadge}</div><div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><span style="font-size: 12px; background: rgba(115,103,240,0.3); color: #fff; padding: 4px 12px; border-radius: 20px;">${folder.dates.length} أيام (${folder.students.length} طالب إجمالي)</span>${canExp ? `<button class="btn-action" style="background: #7367f0; padding: 4px 10px; font-size: 12px; border-radius: 6px;" onclick="exportWeekSession('${folder.key}', event)">📥 تصدير الأسبوع</button>` : ''}<span style="color: #00bcd4; font-weight: bold; font-size: 13px;" id="folder-arrow-${fIndex}">▼ افتح الفولدر</span></div></div><div class="folder-content" id="folder-content-${fIndex}">${subHtml}</div></div>`;
                 });
             } else {
                 units.forEach(u => {
                     const d = u.key;
-                    html += `<div class="session-item fade-in"><div><span style="color:#00bcd4; font-weight:bold;">📅 ${d}</span><span style="font-size:14px; margin-right:10px;">(${u.students.length} طالب)</span></div><div style="display:flex; gap:8px; align-items:center;">${canExp ? `<button class="btn-action" style="background: #28c76f; padding: 5px 14px; font-size: 13px; border-radius: 5px;" onclick="exportSingleSession('${d}')">📥 تصدير إكسيل</button>` : ''}${canDel ? `<button class="btn-delete-session" onclick="deleteSession('${d}')">🗑️ حذف</button>` : ''}</div></div>`;
+                    const mkBadge = u.makeupOnlyStudents.length > 0 ? `<span class="makeup-badge">🔄 +${u.makeupOnlyStudents.length} تعويض</span>` : '';
+                    html += `<div class="session-item fade-in"><div><span style="color:#00bcd4; font-weight:bold;">📅 ${d}</span><span style="font-size:14px; margin-right:10px;">(${u.baseStudents.length} طالب)</span>${mkBadge}</div><div style="display:flex; gap:8px; align-items:center;">${canExp ? `<button class="btn-action" style="background: #28c76f; padding: 5px 14px; font-size: 13px; border-radius: 5px;" onclick="exportSingleSession('${d}')">📥 تصدير إكسيل</button>` : ''}${canDel ? `<button class="btn-delete-session" onclick="deleteSession('${d}')">🗑️ حذف</button>` : ''}</div></div>`;
                 });
             }
 
@@ -1331,10 +1554,10 @@
             }
 
             const weeklyData = weeklyUnit.students;
-            const baseNames = new Set(baseData.map(s => s.name));
-            const weeklyNames = new Set(weeklyData.map(s => s.name));
-            customAbsentees = baseData.filter(s => !weeklyNames.has(s.name));
-            customNewStudents = weeklyData.filter(s => !baseNames.has(s.name));
+            const baseKeys = buildStudentKeySet(baseData);
+            const weeklyKeys = buildStudentKeySet(weeklyData);
+            customAbsentees = baseData.filter(s => !hasStudentInSet(s, weeklyKeys));
+            customNewStudents = weeklyData.filter(s => !hasStudentInSet(s, baseKeys));
             const presentCount = baseData.length - customAbsentees.length;
 
             const rBox = document.getElementById('custom-results-box'), rText = document.getElementById('custom-results-text');
@@ -1363,12 +1586,61 @@
             const t = teachersMap[currentTeacherId];
             const statsSection = document.getElementById('stats-section');
             const widgetsContainer = document.getElementById('stats-widgets');
-            window.currentLastAbsentees = []; window.currentNewStudents = []; window.currentRepeatedAbsentees = [];
+            window.currentLastAbsentees = [];
+            window.currentNewStudents = [];
+            window.currentRepeatedAbsentees = [];
+            window.currentCompensatedStudents = [];
+            window.currentRemainingMainAbsentees = [];
+            window.currentMakeupContextTitle = "";
 
             const units = getEffectiveSessions(currentTeacherId);
             if (units.length === 0) { statsSection.style.display = 'none'; return; }
 
             const lastUnit = units[units.length - 1], latestData = lastUnit.students || [], prevUnits = units.slice(0, units.length - 1);
+            window.currentLastUnitHasMakeup = lastUnit.makeupDates && lastUnit.makeupDates.length > 0;
+            const parentTeacher = (t.makeupForTeacherId && teachersMap[t.makeupForTeacherId]) ? teachersMap[t.makeupForTeacherId] : null;
+
+            // ===== في حالة إن الكارت الحالي هو "مجموعة تعويض" (زي عبدالمجيد الخميس) =====
+            let parentWeekStudentsKeys = new Set();
+            let parentAbsentThisWeek = [];
+            let parentMatchedUnit = null;
+            let parentHasDataForMakeup = false;
+            let thursdayAttendedInMainCount = 0;
+
+            if (parentTeacher) {
+                const parentRawUnits = getRawUnitsForTeacher(parentTeacher.id);
+                // نبحث عن آخر أسبوع/حصة في الأساسي قبل تاريخ التعويض (من 0 لـ 6 أيام قبل)
+                for (let i = parentRawUnits.length - 1; i >= 0; i--) {
+                    const diff = diffDaysISO(parentRawUnits[i].startDate, lastUnit.endDate);
+                    if (diff >= 0 && diff <= 6) { parentMatchedUnit = parentRawUnits[i]; break; }
+                }
+
+                if (parentMatchedUnit) {
+                    parentHasDataForMakeup = true;
+                    parentWeekStudentsKeys = buildStudentKeySet(parentMatchedUnit.baseStudents);
+                    const matchedIdx = parentRawUnits.findIndex(u => u.key === parentMatchedUnit.key);
+
+                    // كل طلاب الأساسي اللي كانوا بيحضروا قبل الأسبوع ده
+                    const parentPoolMap = new Map();
+                    for (let i = 0; i < matchedIdx; i++) {
+                        parentRawUnits[i].baseStudents.forEach(s => {
+                            const k = normalizeArabic(s.name);
+                            if (k && !parentPoolMap.has(k)) parentPoolMap.set(k, s);
+                        });
+                    }
+
+                    // غياب الأساسي في الأسبوع ده (الحد والاتنين)
+                    parentAbsentThisWeek = Array.from(parentPoolMap.values()).filter(s => !hasStudentInSet(s, parentWeekStudentsKeys));
+                    const latestMakeupKeys = buildStudentKeySet(latestData);
+
+                    // مين من غياب الحد والاتنين حضر النهارده في الخميس؟
+                    window.currentCompensatedStudents = parentAbsentThisWeek.filter(s => hasStudentInSet(s, latestMakeupKeys));
+                    // ومين لسه محضرش لا أساسي ولا تعويض؟
+                    window.currentRemainingMainAbsentees = parentAbsentThisWeek.filter(s => !hasStudentInSet(s, latestMakeupKeys));
+                    window.currentMakeupContextTitle = `غياب (${parentTeacher.name}) اللي حضروا النهارده للتعويض`;
+                }
+            }
+
             const selectEl = document.getElementById('compare-session-select');
             let selectedCompareKey = selectEl.value;
 
@@ -1404,16 +1676,38 @@
                 if (compareUnit) { hasCompare = true; compareData = compareUnit.students; compareLabelShort = `${compareUnit.shortLabel} (${compareData.length} طالب)`; }
             }
 
-            let absenteesCount = 0, newCount = 0;
+            let absenteesCount = 0, newCount = 0, compensatedCount = 0;
             if (hasCompare) {
-                const latestNames = new Set(latestData.map(l => l.name));
-                const compareNames = new Set(compareData.map(c => c.name));
-                window.currentLastAbsentees = compareData.filter(c => !latestNames.has(c.name));
+                const latestKeys = buildStudentKeySet(latestData);
+                const compareKeys = buildStudentKeySet(compareData);
+
+                let rawAbsentees = compareData.filter(c => !hasStudentInSet(c, latestKeys));
+                // لو دي مجموعة تعويض، أي طالب من الخميس حضر في الأساسي (الحد/الاتنين) يتحذف من غياب الخميس
+                if (parentTeacher && parentHasDataForMakeup) {
+                    const beforeLen = rawAbsentees.length;
+                    rawAbsentees = rawAbsentees.filter(c => !hasStudentInSet(c, parentWeekStudentsKeys));
+                    thursdayAttendedInMainCount = beforeLen - rawAbsentees.length;
+                }
+                window.currentLastAbsentees = rawAbsentees;
                 absenteesCount = window.currentLastAbsentees.length;
+
+                // لو دي مجموعة أساسية ومربوطة بتعويض
+                if (!parentTeacher && window.currentLastUnitHasMakeup) {
+                    const makeupOnlyKeys = buildStudentKeySet(lastUnit.makeupOnlyStudents);
+                    window.currentCompensatedStudents = compareData.filter(c => hasStudentInSet(c, makeupOnlyKeys));
+                    compensatedCount = window.currentCompensatedStudents.length;
+                    window.currentMakeupContextTitle = `عوّضوا في (${lastUnit.makeupSources.join('، ')}) — تم حذفهم من الغياب`;
+                }
+
+                const compensatedKeys = buildStudentKeySet(window.currentCompensatedStudents);
                 latestData.forEach(l => {
-                    if (!compareNames.has(l.name)) {
-                        const attendedBefore = prevUnits.some(pu => pu.students.some(s => s.name === l.name));
-                        window.currentNewStudents.push({ ...l, status: attendedBefore ? 'عايد من غياب' : 'أول مرة' });
+                    if (!hasStudentInSet(l, compareKeys)) {
+                        if (parentTeacher && hasStudentInSet(l, compensatedKeys)) {
+                            window.currentNewStudents.push({ ...l, status: 'تعويض من الأساسي' });
+                        } else {
+                            const attendedBefore = prevUnits.some(pu => hasStudentInSet(l, buildStudentKeySet(pu.students)));
+                            window.currentNewStudents.push({ ...l, status: attendedBefore ? 'عايد من غياب' : 'أول مرة' });
+                        }
                     }
                 });
                 newCount = window.currentNewStudents.length;
@@ -1440,19 +1734,60 @@
             });
 
             const unitWord = t.weeklyMode ? 'أسبوع' : 'شيت', unitPlural = t.weeklyMode ? 'أسابيع' : 'حصص';
+
+            // ===== بناء كروت الربط الداخلي =====
+            let linkedCardsHtml = '';
+
+            // 1) لو إحنا جوه كارت مجموعة التعويض (الخميس) ومربوط بالأساسي (الحد والاتنين)
+            if (parentTeacher && parentHasDataForMakeup) {
+                const compCount = window.currentCompensatedStudents.length;
+                const remCount = window.currentRemainingMainAbsentees.length;
+                linkedCardsHtml += `
+                    <div class="stat-card" style="border-right: 4px solid #ff9f43; background: rgba(255, 159, 67, 0.1);">
+                        <div class="stat-title" style="color:#ff9f43; font-weight:bold;">🔄 غياب (${escapeHtml(parentTeacher.name)}) اللي حضروا النهارده</div>
+                        <div class="stat-value" style="color: #ff9f43;">${compCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
+                        <div class="stat-sub" style="background: rgba(255, 159, 67, 0.18); color: #ff9f43;">اتحذفوا تلقائياً من غياب (${parentMatchedUnit.shortLabel})</div>
+                        <button class="btn-details-makeup" onclick="showCompensatedDetails()">👀 عرض اللي عوّضوا النهارده</button>
+                    </div>
+                    <div class="stat-card" style="border-right: 4px solid #9e95ff; background: rgba(115, 103, 240, 0.08);">
+                        <div class="stat-title" style="color:#b5aeff; font-weight:bold;">⏳ متبقي من غياب (${escapeHtml(parentTeacher.name)}) محضروش النهارده</div>
+                        <div class="stat-value" style="color: #b5aeff;">${remCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
+                        <div class="stat-sub" style="background: rgba(115, 103, 240, 0.18); color: #b5aeff;">غابوا الأساسي ومجوش التعويض كمان</div>
+                        <button class="btn-details-purple" onclick="showRemainingMainAbsenteesDetails()">📋 عرض غياب الأساسي المتبقي</button>
+                    </div>`;
+            }
+
+            // 2) لو إحنا جوه كارت المجموعة الأساسية (الحد والاتنين) ومربوط بيها تعويض (الخميس)
+            if (!parentTeacher && hasCompare && window.currentLastUnitHasMakeup) {
+                const beforeMakeupCount = absenteesCount + compensatedCount;
+                linkedCardsHtml += `
+                    <div class="stat-card" style="border-right: 4px solid #ff9f43; background: rgba(255, 159, 67, 0.08);">
+                        <div class="stat-title" style="color:#ff9f43; font-weight:bold;">🔄 عوّضوا في (${escapeHtml(lastUnit.makeupSources.join('، '))}) — اتحذفوا من الغياب</div>
+                        <div class="stat-value" style="color: #ff9f43;">${compensatedCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
+                        <div class="stat-sub" style="background: rgba(255, 159, 67, 0.15); color: #ff9f43;">الغياب قل من (${beforeMakeupCount}) ⬅️ إلى (${absenteesCount})</div>
+                        <button class="btn-details-makeup" onclick="showCompensatedDetails()">👀 عرض اللي عوّضوا</button>
+                    </div>`;
+            }
+
+            let absentSubText = 'كانوا حاضرين ومجوش';
+            if (!parentTeacher && window.currentLastUnitHasMakeup) absentSubText = 'محضروش لا أساسي ولا تعويض';
+            else if (parentTeacher && thursdayAttendedInMainCount > 0) absentSubText = `تم استبعاد ${thursdayAttendedInMainCount} طالب حضروا في الأساسي`;
+
             let comparisonWidgets = hasCompare ? `
                 <div class="stat-card" style="border-right: 4px solid #ea5455;">
-                    <div class="stat-title">الغياب في (${lastUnit.shortLabel} - ${latestData.length} طالب) مقارنة بـ (${compareLabelShort})</div>
+                    <div class="stat-title">${(!parentTeacher && window.currentLastUnitHasMakeup) ? 'الغياب النهائي بعد التعويض' : 'الغياب'} في (${lastUnit.shortLabel} - ${latestData.length} طالب) مقارنة بـ (${compareLabelShort})</div>
                     <div class="stat-value" style="color: #ea5455;">${absenteesCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
-                    <div class="stat-sub" style="background: rgba(234, 84, 85, 0.1); color: #ea5455;">كانوا حاضرين ومجوش</div>
+                    <div class="stat-sub" style="background: rgba(234, 84, 85, 0.1); color: #ea5455;">${absentSubText}</div>
                     <button class="btn-details" onclick="showAbsenteesDetails()">👀 عرض الغائبين</button>
                 </div>
+                ${linkedCardsHtml}
                 <div class="stat-card" style="border-right: 4px solid #00bcd4;">
                     <div class="stat-title">الجدد / العائدين مقارنة بـ (${compareLabelShort})</div>
                     <div class="stat-value" style="color: #00bcd4;">${newCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
                     <div class="stat-sub" style="background: rgba(0, 188, 212, 0.1); color: #00bcd4;">حضروا ومكانوش في المرجع المحدد</div>
                     <button class="btn-details-new" onclick="showNewStudentsDetails()">👀 بيانات الجدد</button>
                 </div>` : `
+                ${linkedCardsHtml}
                 <div class="stat-card" style="border-right: 4px solid #a5a8b6; opacity: 0.65;">
                     <div class="stat-title">المقارنة المباشرة (${lastUnit.shortLabel})</div>
                     <div class="stat-value" style="font-size:15px; margin-top:10px;">ارفع ${unitWord} كمان عشان تقدر تقارن بين الـ${unitPlural}</div>
@@ -1465,15 +1800,55 @@
                     <div class="stat-sub" style="background: rgba(255, 71, 87, 0.1); color: #ff4757;">غابوا 2 ${unitPlural} فأكثر على التوالي</div>
                     <button class="btn-details" style="background: rgba(255, 71, 87, 0.2); color: #ff4757; border-color: rgba(255, 71, 87, 0.5);" onclick="showRepeatedAbsenteesDetails()">⚠️ عرض المنقطعين للإنذار</button>
                 </div>
-                <div class="stat-card" style="border-right: 4px solid #ff9f43;">
+                <div class="stat-card" style="border-right: 4px solid #7367f0;">
                     <div class="stat-title">إجمالي الغياب التراكمي (كل الـ${unitPlural})</div>
-                    <div class="stat-value" style="color: #ff9f43;">${totalAbsences} <span style="font-size:14px; font-weight:normal;">حالة</span></div>
-                    <div class="stat-sub" style="background: rgba(255, 159, 67, 0.1); color: #ff9f43;">من إجمالي ${totalExpected} حضور مفترض للمجموعة</div>
+                    <div class="stat-value" style="color: #a79eff;">${totalAbsences} <span style="font-size:14px; font-weight:normal;">حالة</span></div>
+                    <div class="stat-sub" style="background: rgba(115, 103, 240, 0.12); color: #a79eff;">من إجمالي ${totalExpected} حضور مفترض للمجموعة</div>
                 </div>`;
             statsSection.style.display = 'block';
         }
 
         function currentTeacherName() { return teachersMap[currentTeacherId] ? teachersMap[currentTeacherId].name : ''; }
+
+        function showCompensatedDetails() {
+            if (!window.currentCompensatedStudents || window.currentCompensatedStudents.length === 0) {
+                Swal.fire('معلومة', 'مفيش طلاب من غياب المجموعة الأساسية حضروا للتعويض في الأسبوع ده.', 'info');
+                return;
+            }
+            let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportCompensatedExcel()" style="background: #ff9f43; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة المعوضين (Excel)</button></div>` : '';
+            html += '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(255, 159, 67, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">رقم الطالب</th><th style="padding:10px;">ولي الأمر</th></tr>';
+            window.currentCompensatedStudents.forEach(s => {
+                html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;" dir="ltr">${escapeHtml(s.phone || '-')}</td><td style="padding:8px;" dir="ltr">${escapeHtml(s.parentPhone || '-')}</td></tr>`;
+            });
+            html += '</table></div>';
+            Swal.fire({ title: `🔄 ${window.currentMakeupContextTitle || 'الطلاب اللي عوّضوا'}`, html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ff9f43', confirmButtonText: 'إغلاق' });
+        }
+
+        function showRemainingMainAbsenteesDetails() {
+            if (!window.currentRemainingMainAbsentees || window.currentRemainingMainAbsentees.length === 0) {
+                Swal.fire('ممتاز! 👏', 'كل غياب المجموعة الأساسية عوّضوا النهارده!', 'success');
+                return;
+            }
+            const t = teachersMap[currentTeacherId];
+            const parentName = (t && t.makeupForTeacherId && teachersMap[t.makeupForTeacherId]) ? teachersMap[t.makeupForTeacherId].name : currentTeacherName();
+
+            let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportRemainingMainAbsenteesExcel()" style="background: #7367f0; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير المتبقي من الغياب (Excel)</button></div>` : '';
+            html += '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(115, 103, 240, 0.45);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">رقم الطالب</th><th style="padding:10px;">ولي الأمر</th></tr>';
+            const makeWa = (phone, name, isParent) => {
+                if (!phone || phone === 'لا يوجد') return '-';
+                let clean = phone.toString().replace(/\s+/g, '');
+                if (clean.startsWith('0')) clean = '2' + clean;
+                const text = isParent
+                    ? `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن الحصة الأساسية وحصة التعويض لمستر (${parentName}).\nبرجاء المتابعة.`
+                    : `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${parentName}) وحصة التعويض كمان؟\nشد حيلك وماتغيبش الحصة الجاية.`;
+                return `<span dir="ltr">${escapeHtml(phone)}</span> <a href="https://wa.me/${clean}?text=${encodeURIComponent(text)}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px; font-size:16px;">💬</a>`;
+            };
+            window.currentRemainingMainAbsentees.forEach(s => {
+                html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${makeWa(s.phone, s.name, false)}</td><td style="padding:8px;">${makeWa(s.parentPhone, s.name, true)}</td></tr>`;
+            });
+            html += '</table></div>';
+            Swal.fire({ title: `⏳ المتبقي من غياب (${parentName}) بعد التعويض`, html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#7367f0', confirmButtonText: 'إغلاق' });
+        }
 
         function showRepeatedAbsenteesDetails() {
             if (!window.currentRepeatedAbsentees || window.currentRepeatedAbsentees.length === 0) { Swal.fire('عظيم جداً! 🎉', 'مفيش أي طالب غاب مرتين ورا بعض أو أكتر.', 'success'); return; }
@@ -1496,20 +1871,32 @@
 
         function showAbsenteesDetails() {
             if (!window.currentLastAbsentees || window.currentLastAbsentees.length === 0) { Swal.fire('ممتاز! 👏', 'مفيش ولا طالب غاب من الشيت/الأسبوع المحدد!', 'success'); return; }
+            const linkedMakeups = getLinkedMakeupTeachers(currentTeacherId);
+            const linkedMakeupNames = linkedMakeups.map(m => m.name).join(' أو ');
+
             let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportAbsenteesExcel()" style="background: #28c76f; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة الغياب (Excel)</button></div>` : '';
             html += '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(234, 84, 85, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">رقم الطالب</th><th style="padding:10px;">ولي الأمر</th></tr>';
             const makeWa = (phone, name, isParent) => {
                 if (!phone || phone === 'لا يوجد') return '-';
                 let clean = phone.toString().replace(/\s+/g, '');
                 if (clean.startsWith('0')) clean = '2' + clean;
-                const msg = isParent ? encodeURIComponent(`رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن حصة مستر (${currentTeacherName()}).\nبرجاء المتابعة.`) : encodeURIComponent(`رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()})؟\nشد حيلك وماتغيبش الحصة الجاية.`);
-                return `<span dir="ltr">${escapeHtml(phone)}</span> <a href="https://wa.me/${clean}?text=${msg}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px; font-size:16px;">💬</a>`;
+                let text = '';
+                if (isParent) {
+                    if (window.currentLastUnitHasMakeup) text = `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن الحصة الأساسية وحصة التعويض لمستر (${currentTeacherName()}).\nبرجاء المتابعة.`;
+                    else if (linkedMakeupNames) text = `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن حصة مستر (${currentTeacherName()}).\nبرجاء الحضور في حصة التعويض (${linkedMakeupNames}).`;
+                    else text = `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن حصة مستر (${currentTeacherName()}).\nبرجاء المتابعة.`;
+                } else {
+                    if (window.currentLastUnitHasMakeup) text = `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()}) وحصة التعويض كمان؟\nشد حيلك وماتغيبش الحصة الجاية.`;
+                    else if (linkedMakeupNames) text = `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()})؟\nمتنساش تحضر حصة التعويض (${linkedMakeupNames}).`;
+                    else text = `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()})؟\nشد حيلك وماتغيبش الحصة الجاية.`;
+                }
+                return `<span dir="ltr">${escapeHtml(phone)}</span> <a href="https://wa.me/${clean}?text=${encodeURIComponent(text)}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px; font-size:16px;">💬</a>`;
             };
             window.currentLastAbsentees.forEach(s => {
                 html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${makeWa(s.phone, s.name, false)}</td><td style="padding:8px;">${makeWa(s.parentPhone, s.name, true)}</td></tr>`;
             });
             html += '</table></div>';
-            Swal.fire({ title: '📋 بيانات الطلاب الغائبين', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ea5455', confirmButtonText: 'إغلاق' });
+            Swal.fire({ title: window.currentLastUnitHasMakeup ? '📋 الغياب النهائي (بعد التعويض)' : '📋 بيانات الطلاب الغائبين', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ea5455', confirmButtonText: 'إغلاق' });
         }
 
         function showNewStudentsDetails() {
@@ -1517,11 +1904,13 @@
             let html = '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(0, 188, 212, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">ولي الأمر</th><th style="padding:10px;">الحالة</th></tr>';
             window.currentNewStudents.forEach(s => {
                 const pPhone = s.parentPhone && s.parentPhone !== 'لا يوجد' ? `<a href="tel:${escapeHtml(s.parentPhone)}" style="color:#28c76f; text-decoration:none;" dir="ltr">${escapeHtml(s.parentPhone)}</a>` : '-';
-                const badge = s.status === 'أول مرة' ? '<span style="background: rgba(40,199,111,0.2); color:#28c76f; padding:3px 8px; border-radius:5px; font-size:12px;">🆕 أول مرة</span>' : '<span style="background: rgba(255,159,67,0.2); color:#ff9f43; padding:3px 8px; border-radius:5px; font-size:12px;">🔄 عايد من غياب</span>';
+                let badge = '<span style="background: rgba(255,159,67,0.2); color:#ff9f43; padding:3px 8px; border-radius:5px; font-size:12px;">🔄 عايد من غياب</span>';
+                if (s.status === 'أول مرة') badge = '<span style="background: rgba(40,199,111,0.2); color:#28c76f; padding:3px 8px; border-radius:5px; font-size:12px;">🆕 أول مرة</span>';
+                else if (s.status === 'تعويض من الأساسي') badge = '<span style="background: rgba(255,159,67,0.25); color:#ff9f43; border:1px solid #ff9f43; padding:3px 8px; border-radius:5px; font-size:12px; font-weight:bold;">🔄 تعويض من الأساسي</span>';
                 html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${pPhone}</td><td style="padding:8px;">${badge}</td></tr>`;
             });
             html += '</table></div>';
-            Swal.fire({ title: '🔵 بيانات الطلاب (جدد / عائدين)', html, width: '700px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#00bcd4', confirmButtonText: 'إغلاق' });
+            Swal.fire({ title: '🔵 بيانات الطلاب (جدد / عائدين / تعويض)', html, width: '700px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#00bcd4', confirmButtonText: 'إغلاق' });
         }
 
         async function deleteSession(d) {
@@ -1586,17 +1975,20 @@
                 const units = getEffectiveSessions(currentTeacherId);
                 if (units.length === 0) { hideLoader(); return; }
                 const masterMap = new Map();
-                units.forEach(u => u.students.forEach(s => {
-                    if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
-                    masterMap.get(s.name).history[u.key] = 'حاضر';
-                }));
+                units.forEach(u => {
+                    const makeupOnlyKeys = buildStudentKeySet(u.makeupOnlyStudents);
+                    u.students.forEach(s => {
+                        if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
+                        masterMap.get(s.name).history[u.key] = hasStudentInSet(s, makeupOnlyKeys) ? 'تعويض' : 'حاضر';
+                    });
+                });
 
                 const studentsArray = [], unitStats = {};
                 units.forEach(u => unitStats[u.key] = { att: 0, abs: 0 });
                 masterMap.forEach((st) => {
                     let started = false, attCount = 0, absCount = 0;
                     units.forEach(u => {
-                        if (st.history[u.key] === 'حاضر') { started = true; attCount++; unitStats[u.key].att++; }
+                        if (st.history[u.key] === 'حاضر' || st.history[u.key] === 'تعويض') { started = true; attCount++; unitStats[u.key].att++; }
                         else if (started) { st.history[u.key] = 'غائب'; absCount++; unitStats[u.key].abs++; }
                         else st.history[u.key] = '-';
                     });
@@ -1604,7 +1996,7 @@
                     const tot = attCount + absCount;
                     st.attPercentage = tot > 0 ? (attCount / tot) * 100 : 0;
                     let consecutiveAbs = 0;
-                    for (const u of [...units].reverse()) { if (st.history[u.key] === 'غائب') consecutiveAbs++; else if (st.history[u.key] === 'حاضر') break; }
+                    for (const u of [...units].reverse()) { if (st.history[u.key] === 'غائب') consecutiveAbs++; else if (st.history[u.key] === 'حاضر' || st.history[u.key] === 'تعويض') break; }
                     st.consecutiveAbs = consecutiveAbs;
                     studentsArray.push(st);
                 });
@@ -1635,6 +2027,7 @@
                     tbodyHtml += `<tr style="${rowBg}"><td>${idx + 1}</td><td>${escapeHtml(st.code)}</td><td style="text-align:right;">${escapeHtml(st.name)} ${alertIcon}</td><td><span dir="ltr">${escapeHtml(st.phone || 'لا يوجد')}</span></td><td>${pPhoneHtml}</td>`;
                     units.forEach(u => {
                         if (st.history[u.key] === 'حاضر') tbodyHtml += `<td class="att-yes">✅</td>`;
+                        else if (st.history[u.key] === 'تعويض') tbodyHtml += `<td class="att-makeup" title="حضر في مجموعة التعويض">🔄</td>`;
                         else if (st.history[u.key] === 'غائب') tbodyHtml += `<td class="att-no">❌</td>`;
                         else tbodyHtml += `<td class="att-none">-</td>`;
                     });
@@ -1672,8 +2065,16 @@
                         const history = [];
                         let totalAbs = 0, totalAtt = 0, startCounting = false;
                         units.forEach(u => {
-                            if (u.students.find(s => s.name === lastKnownData.name)) { startCounting = true; history.push({ label: u.shortLabel, status: 'حاضر' }); totalAtt++; }
-                            else if (startCounting) { history.push({ label: u.shortLabel, status: 'غائب' }); totalAbs++; }
+                            const uKeys = buildStudentKeySet(u.students);
+                            if (hasStudentInSet(lastKnownData, uKeys)) {
+                                startCounting = true;
+                                const isMkOnly = hasStudentInSet(lastKnownData, buildStudentKeySet(u.makeupOnlyStudents));
+                                history.push({ label: u.shortLabel, status: isMkOnly ? 'تعويض' : 'حاضر' });
+                                totalAtt++;
+                            } else if (startCounting) {
+                                history.push({ label: u.shortLabel, status: 'غائب' });
+                                totalAbs++;
+                            }
                         });
                         enrollments.push({ teacher: teachersMap[tid].name, history, totalAbs, totalAtt });
                     }
@@ -1682,8 +2083,11 @@
                 if (foundProfile) {
                     const enrollmentsHtml = enrollments.map(en => {
                         const histHtml = en.history.length > 0 ? `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">` + en.history.map(h => {
-                            const isAtt = h.status === 'حاضر', color = isAtt ? '#28c76f' : '#ea5455';
-                            return `<span style="background:${isAtt ? 'rgba(40,199,111,0.2)' : 'rgba(234,84,85,0.2)'}; color:${color}; padding:4px 9px; border-radius:5px; font-size:12px; border:1px solid ${color};">${h.label}: ${isAtt ? '✅' : '❌'}</span>`;
+                            const isMk = h.status === 'تعويض', isAtt = h.status === 'حاضر';
+                            const color = isMk ? '#ff9f43' : (isAtt ? '#28c76f' : '#ea5455');
+                            const bg = isMk ? 'rgba(255,159,67,0.2)' : (isAtt ? 'rgba(40,199,111,0.2)' : 'rgba(234,84,85,0.2)');
+                            const icon = isMk ? '🔄 تعويض' : (isAtt ? '✅' : '❌');
+                            return `<span style="background:${bg}; color:${color}; padding:4px 9px; border-radius:5px; font-size:12px; border:1px solid ${color};">${h.label}: ${icon}</span>`;
                         }).join('') + `</div>` : '';
                         const tot = en.totalAtt + en.totalAbs;
                         return `<div style="background: rgba(255,255,255,0.05); padding: 14px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08);"><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="font-size:16px; font-weight:bold; color:#00bcd4;">👨‍🏫 مستر ${escapeHtml(en.teacher)}</span><span style="font-size:13px;">إجمالي: ${tot}</span></div><div class="progress-bar-bg"><div class="progress-att" style="width:${tot ? (en.totalAtt / tot) * 100 : 0}%"></div><div class="progress-abs" style="width:${tot ? (en.totalAbs / tot) * 100 : 0}%"></div></div><div style="display:flex; justify-content:space-between; font-size:12px; margin-top:5px;"><span style="color:#28c76f;">حضور: ${en.totalAtt}</span><span style="color:#ea5455;">غياب: ${en.totalAbs}</span></div>${histHtml}</div>`;
@@ -1762,6 +2166,8 @@
             exportStudentsListToExcel(customNewStudents, 'الطلاب الجدد', `الجدد_بين_${baseVal}_و_${document.getElementById('compare-weekly').value}.xlsx`, 'FF00BCD4');
         }
         function exportAbsenteesExcel() { exportStudentsListToExcel(window.currentLastAbsentees, 'الطلاب الغائبين', `تقرير_الغياب_مستر_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`, 'FFEA5455'); }
+        function exportCompensatedExcel() { exportStudentsListToExcel(window.currentCompensatedStudents, 'المعوضين', `تقرير_المعوضين_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`, 'FFFF9F43'); }
+        function exportRemainingMainAbsenteesExcel() { exportStudentsListToExcel(window.currentRemainingMainAbsentees, 'غياب الأساسي المتبقي', `غياب_الاساسي_المتبقي_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`, 'FF7367F0'); }
 
         function exportRepeatedAbsenteesExcel() {
             if (!hasPermission('canExport') || !window.currentRepeatedAbsentees.length) return;
@@ -1792,17 +2198,20 @@
                 if (units.length === 0) { hideLoader(); return; }
 
                 const masterMap = new Map();
-                units.forEach(u => u.students.forEach(s => {
-                    if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
-                    masterMap.get(s.name).history[u.key] = 'حاضر';
-                }));
+                units.forEach(u => {
+                    const makeupOnlyKeys = buildStudentKeySet(u.makeupOnlyStudents);
+                    u.students.forEach(s => {
+                        if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
+                        masterMap.get(s.name).history[u.key] = hasStudentInSet(s, makeupOnlyKeys) ? 'تعويض' : 'حاضر';
+                    });
+                });
 
                 const studentsArray = [], unitStats = {};
                 units.forEach(u => unitStats[u.key] = { att: 0, abs: 0 });
                 masterMap.forEach((st) => {
                     let started = false, attCount = 0, absCount = 0;
                     units.forEach(u => {
-                        if (st.history[u.key] === 'حاضر') { started = true; attCount++; unitStats[u.key].att++; }
+                        if (st.history[u.key] === 'حاضر' || st.history[u.key] === 'تعويض') { started = true; attCount++; unitStats[u.key].att++; }
                         else if (started) { st.history[u.key] = 'غائب'; absCount++; unitStats[u.key].abs++; }
                     });
                     st.attCount = attCount; st.absCount = absCount;
@@ -1832,7 +2241,7 @@
 
                 studentsArray.forEach((st, idx) => {
                     const rowData = { serial: idx + 1, code: st.code, name: st.name, phone: st.phone || 'لا يوجد', parentPhone: st.parentPhone || 'لا يوجد', attCount: st.attCount, absCount: st.absCount, percentage: st.attPercentage.toFixed(1) + '%' };
-                    units.forEach(u => { rowData[u.key] = st.history[u.key] === 'حاضر' ? 'حاضر' : (st.history[u.key] === 'غائب' ? 'غائب' : '-'); });
+                    units.forEach(u => { rowData[u.key] = st.history[u.key] || '-'; });
                     wsSummary.addRow(rowData);
                 });
 
@@ -1845,6 +2254,7 @@
                         if (rNum === 1) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE082' } }; c.font = { color: { argb: 'FF000000' }, bold: true, name: 'Cairo', size: 12 }; }
                         else if (rNum === 2) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF302B63' } }; c.font = { color: { argb: 'FFFFFFFF' }, bold: true, name: 'Cairo', size: 12 }; }
                         else if (c.value === 'حاضر') { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8F5E9' } }; c.font = { color: { argb: 'FF2E7D32' }, bold: true, name: 'Cairo', size: 12 }; }
+                        else if (c.value === 'تعويض') { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3CD' } }; c.font = { color: { argb: 'FFE65100' }, bold: true, name: 'Cairo', size: 12 }; }
                         else if (c.value === 'غائب') { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFEBEE' } }; c.font = { color: { argb: 'FFC62828' }, bold: true, name: 'Cairo', size: 12 }; }
                     });
                 });
@@ -1880,7 +2290,13 @@
                 const exportObj = { teachers: {} };
                 for (const tid of Object.keys(teachersMap)) {
                     const t = teachersMap[tid];
-                    exportObj.teachers[t.name] = { weeklyMode: Boolean(t.weeklyMode), syncLinks: Array.isArray(t.syncLinks) ? t.syncLinks : [], sessions: await loadTeacherSessions(tid, true) };
+                    const parentName = (t.makeupForTeacherId && teachersMap[t.makeupForTeacherId]) ? teachersMap[t.makeupForTeacherId].name : '';
+                    exportObj.teachers[t.name] = {
+                        weeklyMode: Boolean(t.weeklyMode),
+                        syncLinks: Array.isArray(t.syncLinks) ? t.syncLinks : [],
+                        makeupForTeacherName: parentName,
+                        sessions: await loadTeacherSessions(tid, true)
+                    };
                 }
                 const url = URL.createObjectURL(new Blob([JSON.stringify(exportObj)], { type: 'application/json;charset=utf-8' }));
                 const link = document.createElement('a');
@@ -1908,6 +2324,7 @@
                 showLoader('جاري رفع البيانات للسحابة... لا تغلق الصفحة');
                 try {
                     let uploadedTeachers = 0, uploadedSessions = 0;
+                    const pendingLinks = [];
                     for (const tName of Object.keys(imported.teachers)) {
                         const rawT = imported.teachers[tName];
                         if (!rawT || typeof rawT !== 'object') continue;
@@ -1918,9 +2335,10 @@
                         else {
                             const newRef = doc(collection(db, 'teachers'));
                             tid = newRef.id;
-                            await setDoc(newRef, { name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, createdAt: serverTimestamp() });
-                            teachersMap[tid] = { id: tid, name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks };
+                            await setDoc(newRef, { name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '', createdAt: serverTimestamp() });
+                            teachersMap[tid] = { id: tid, name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '' };
                         }
+                        if (rawT.makeupForTeacherName) pendingLinks.push({ tid, parentName: rawT.makeupForTeacherName });
                         const rawSessions = rawT.sessions && typeof rawT.sessions === 'object' ? rawT.sessions : {};
                         for (const d of Object.keys(rawSessions)) {
                             await setDoc(doc(db, 'teachers', tid, 'sessions', d), { date: d, students: normalizeSessionStudents(rawSessions[d]), updatedAt: serverTimestamp() });
@@ -1933,6 +2351,13 @@
                         await updateDoc(doc(db, 'teachers', tid), updatePayload);
                         uploadedTeachers++;
                     }
+                    for (const pl of pendingLinks) {
+                        const parentObj = Object.values(teachersMap).find(x => normalizeArabic(x.name) === normalizeArabic(pl.parentName));
+                        if (parentObj && parentObj.id !== pl.tid) {
+                            teachersMap[pl.tid].makeupForTeacherId = parentObj.id;
+                            await updateDoc(doc(db, 'teachers', pl.tid), { makeupForTeacherId: parentObj.id });
+                        }
+                    }
                     renderTeachersGrid(); hideLoader();
                     Swal.fire('تم النقل للسحابة! 🚀', `تم رفع ${uploadedTeachers} مدرس و ${uploadedSessions} حصة بنجاح.`, 'success');
                 } catch (err) { hideLoader(); Swal.fire('خطأ أثناء الرفع', err.message, 'error'); }
@@ -1943,6 +2368,8 @@
         Object.assign(window, {
             handleLogin, handleLogout, togglePasswordVisibility,
             openSyncSettings, toggleTeacherSyncConfig, saveTeacherSyncLinks, setSyncPreset, syncAttendanceFromMainSystem,
+            saveInternalMakeupLink, showCompensatedDetails, exportCompensatedExcel,
+            showRemainingMainAbsenteesDetails, exportRemainingMainAbsenteesExcel,
             openDashboard, openAssistantsView, openTeacherView, refreshCurrentTeacher,
             addTeacher, deleteTeacher,
             createAssistant, toggleAssistantActive, openEditAssistant, deleteAssistant, copyAssistantInvite,
