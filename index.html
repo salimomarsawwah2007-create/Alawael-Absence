@@ -66,6 +66,10 @@
         .linked-pill-btn:hover { background: #ff9f43; color: #fff; }
         .makeup-badge { background: rgba(255, 159, 67, 0.22); color: #ff9f43; border: 1px solid rgba(255, 159, 67, 0.45); padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-right: 6px; }
 
+        .dropout-policy-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: rgba(158, 149, 255, 0.08); border: 1px dashed rgba(255, 159, 67, 0.45); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: #ddd; }
+        .matrix-info-banner { background: rgba(40, 199, 111, 0.12); border: 1px solid rgba(40, 199, 111, 0.4); color: #d5ffe7; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .dropped-row { background: rgba(140, 140, 160, 0.14) !important; opacity: 0.8; }
+
         .section-title { color: #9e95ff; font-size: 16px; font-weight: 800; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 
         input[type="text"], input[type="file"], input[type="password"], input[type="date"], textarea { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.35); color: #fff; font-family: 'Cairo'; outline: none; font-size: 14px; }
@@ -114,7 +118,7 @@
         .stat-title { font-size: 13px; color: #a5a8b6; margin-bottom: 5px; }
         .stat-value { font-size: 24px; font-weight: bold; margin-bottom: 5px; }
         .stat-sub { font-size: 12px; padding: 3px 8px; border-radius: 12px; display: inline-block; margin-bottom: 5px; }
-        .btn-details, .btn-details-new, .btn-details-makeup, .btn-details-purple { padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-top: 10px; transition: 0.25s; font-family: 'Cairo'; font-weight: bold; width: 100%; }
+        .btn-details, .btn-details-new, .btn-details-makeup, .btn-details-purple, .btn-details-archive { padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-top: 10px; transition: 0.25s; font-family: 'Cairo'; font-weight: bold; width: 100%; }
         .btn-details { background: rgba(234, 84, 85, 0.2); color: #ea5455; border: 1px solid rgba(234, 84, 85, 0.5); }
         .btn-details:hover { background: #ea5455; color: #fff; }
         .btn-details-new { background: rgba(0, 188, 212, 0.2); color: #00bcd4; border: 1px solid rgba(0, 188, 212, 0.5); }
@@ -123,6 +127,8 @@
         .btn-details-makeup:hover { background: #ff9f43; color: #fff; }
         .btn-details-purple { background: rgba(158, 149, 255, 0.2); color: #b5aeff; border: 1px solid rgba(158, 149, 255, 0.5); }
         .btn-details-purple:hover { background: #7367f0; color: #fff; }
+        .btn-details-archive { background: rgba(160, 165, 185, 0.2); color: #cfd3e6; border: 1px solid rgba(160, 165, 185, 0.5); }
+        .btn-details-archive:hover { background: #6c7293; color: #fff; }
 
         .custom-select { background: rgba(0, 0, 0, 0.55); color: #fff; border: 1px solid #7367f0; padding: 8px 14px; border-radius: 8px; font-family: 'Cairo'; font-weight: bold; outline: none; cursor: pointer; }
         .custom-select option { background: #1e1e2f; color: #fff; }
@@ -144,6 +150,7 @@
             #print-area { display: block !important; direction: rtl; padding: 20px; }
             .print-header { text-align: center; border-bottom: 3px solid #333; padding-bottom: 15px; margin-bottom: 20px; }
             .print-header h1 { margin: 0; font-size: 24px; color: #333; }
+            .matrix-info-banner { background: #f2f2f2 !important; color: #333 !important; border: 1px solid #999 !important; -webkit-print-color-adjust: exact; }
             .matrix-table { width: 100%; border-collapse: collapse; font-size: 12px; color: #000; direction: rtl; min-width: auto; }
             .matrix-table th, .matrix-table td { border: 1px solid #333; padding: 5px; text-align: center; }
             .matrix-table th { background-color: #f2f2f2 !important; -webkit-print-color-adjust: exact; }
@@ -378,7 +385,7 @@
             <!-- مقارنة مخصصة -->
             <div class="section-box fade-in" id="custom-compare-section" style="display: none;">
                 <div class="section-title">⚖️ مقارنة مخصصة (استخراج الغياب)</div>
-                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
                     <div style="flex: 1; min-width: 200px;">
                         <label style="color:#fff; font-size:14px; margin-bottom:5px; display:block;">الأساسي (المرجع):</label>
                         <select id="compare-base" class="custom-select" style="width: 100%;"></select>
@@ -388,6 +395,10 @@
                         <select id="compare-weekly" class="custom-select" style="width: 100%;"></select>
                     </div>
                 </div>
+                <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:13px; color:#ff9f43; cursor:pointer;">
+                    <input type="checkbox" id="compare-exclude-dropped" checked style="width:17px; height:17px; margin:0; cursor:pointer;">
+                    <span>🧹 استبعاد المنقطعين تلقائياً (أكتر من الحد المحدد) من قائمة الغياب</span>
+                </label>
                 <button class="btn-action" style="background: #28c76f; width: 100%; font-size: 16px; padding: 14px;" onclick="runCustomCompare()">🔍 مقارنة واستخراج الغياب</button>
 
                 <div class="results-box" id="custom-results-box" style="display: none; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 12px; margin-top: 15px; border: 1px solid #7367f0;">
@@ -405,6 +416,19 @@
                 <div class="section-title">
                     <span>📊 تحليل التراكمي (مقارنة ومتابعة)</span>
                     <select id="compare-session-select" class="custom-select" onchange="updateStatsWidgets()" style="display: none;"></select>
+                </div>
+                <!-- شريط إعدادات نظام المنقطعين التلقائي -->
+                <div class="dropout-policy-bar" id="dropout-policy-bar">
+                    <span id="dropout-policy-label">🧹 <b>تصفية المجموعة التلقائية:</b> أي طالب يغيب أكتر من <b>3</b> حصص متتالية يُحذف تلقائياً من المجموعة ومن أي تحديث للغياب.</span>
+                    <div id="dropout-policy-admin-ctrl" style="display:none; align-items:center; gap:8px;">
+                        <select id="auto-dropout-limit-select" class="custom-select" style="padding:5px 10px; font-size:12px; border-color:#ff9f43;" onchange="saveAutoDropoutLimit()">
+                            <option value="2">أكتر من حصتين (3 فأكثر)</option>
+                            <option value="3" selected>أكتر من 3 حصص (4 فأكثر ⭐)</option>
+                            <option value="4">أكتر من 4 حصص (5 فأكثر)</option>
+                            <option value="5">أكتر من 5 حصص (6 فأكثر)</option>
+                            <option value="0">إيقاف الاستبعاد التلقائي</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="stats-widget-container" id="stats-widgets"></div>
             </div>
@@ -425,12 +449,13 @@
                 </div>
                 <div id="sessions-list" style="margin-bottom: 15px;"></div>
                 <hr style="border: 1px solid rgba(255,255,255,0.06); margin: 18px 0;">
-                <button class="btn-matrix" id="btn-show-matrix" onclick="renderMatrix()">📊 عرض دفتر الغياب الشامل</button>
+                <button class="btn-matrix" id="btn-show-matrix" onclick="renderMatrix()">📊 عرض دفتر الغياب الشامل (الطلاب النشطين)</button>
                 <div class="matrix-actions" id="matrix-actions">
                     <input type="text" id="matrix-search" placeholder="🔍 بحث سريع في الدفتر بالاسم أو الكود..." onkeyup="filterMatrix()" style="width: 100%; margin-bottom: 8px; border-color: #00bcd4;">
                     <button class="btn-action" style="background: #ff9f43; flex: 1; font-size: 13px;" onclick="renderMatrix('most')">🔽 الأكثر حضوراً</button>
                     <button class="btn-action" style="background: #e91e63; flex: 1; font-size: 13px;" onclick="renderMatrix('least')">🔼 الأقل حضوراً</button>
                     <button class="btn-action" style="background: #7367f0; flex: 1; font-size: 13px;" onclick="renderMatrix('alpha')">🔠 ترتيب أبجدي</button>
+                    <button class="btn-action" id="btn-toggle-dropped-matrix" style="background: #6c7293; flex: 1; font-size: 13px; display:none;" onclick="toggleShowDroppedInMatrix()">📦 إظهار المستبعدين</button>
                     <button class="btn-action" id="btn-export-matrix" style="background: #00bcd4; flex: 1; font-size: 13px;" onclick="exportMatrixExcel()">📥 تصدير الدفتر (متعدد الشيتات)</button>
                     <button class="btn-action" id="btn-print-matrix" style="background: #28c76f; flex: 1; font-size: 13px;" onclick="printMatrix()">🖨️ طباعة (PDF)</button>
                 </div>
@@ -459,6 +484,7 @@
         const DOMAIN_SUFFIX = "@alawael.com";
         const SUPER_ADMIN_EMAIL = "admin@alawael.com";
         const DEFAULT_SYNC_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbzlZlUENaHoOlQqigHlt6uamjhxADkyj4XmMrLUkMr4h8c0tPEwTN8STcVO_3YazicPcA/exec";
+        const DEFAULT_AUTO_DROPOUT_LIMIT = 3; // أكتر من 3 حصص متتالية (يعني 4 فأكثر) يُحذف تلقائياً
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -479,11 +505,13 @@
         window.currentLastAbsentees = [];
         window.currentNewStudents = [];
         window.currentRepeatedAbsentees = [];
+        window.currentAutoDroppedStudents = [];
         window.currentCompensatedStudents = [];
         window.currentRemainingMainAbsentees = [];
         window.currentMakeupContextTitle = "";
         window.currentLastUnitHasMakeup = false;
         window.currentSortType = 'alpha';
+        window.showDroppedInMatrix = false;
         let customAbsentees = [];
         let customNewStudents = [];
 
@@ -537,6 +565,118 @@
 
         function getLinkedMakeupTeachers(mainTeacherId) {
             return Object.values(teachersMap).filter(t => t.makeupForTeacherId === mainTeacherId && t.id !== mainTeacherId);
+        }
+
+        function getTeacherDropoutLimit(teacherId) {
+            const t = teachersMap[teacherId];
+            if (!t || t.autoDropoutLimit === undefined || t.autoDropoutLimit === null) return DEFAULT_AUTO_DROPOUT_LIMIT;
+            return Number(t.autoDropoutLimit);
+        }
+
+        // ===================== محرك تحليل الطلاب والمنقطعين التلقائي =====================
+        function analyzeTeacherAttendance(teacherId) {
+            const units = getEffectiveSessions(teacherId);
+            const limit = getTeacherDropoutLimit(teacherId);
+            if (units.length === 0) {
+                return { units: [], limit, allStudents: [], activeStudents: [], droppedStudents: [], warningRepeatedStudents: [], droppedKeys: new Set(), returnedAfterDropoutKeys: new Set() };
+            }
+
+            const allStudents = [];
+            const byCode = new Map();
+            const byName = new Map();
+
+            units.forEach(u => {
+                const makeupOnlyKeys = buildStudentKeySet(u.makeupOnlyStudents);
+                u.students.forEach(s => {
+                    if (!s || !s.name) return;
+                    const normName = normalizeArabic(s.name);
+                    const cleanCode = (s.code && String(s.code).trim() !== '' && String(s.code).trim() !== 'ضيف') ? String(s.code).trim() : '';
+                    let rec = (cleanCode && byCode.get(cleanCode)) || (normName && byName.get(normName));
+
+                    if (!rec) {
+                        rec = {
+                            code: cleanCode || (s.code || 'ضيف'),
+                            name: s.name,
+                            phone: s.phone || 'لا يوجد',
+                            parentPhone: s.parentPhone || 'لا يوجد',
+                            history: {}
+                        };
+                        allStudents.push(rec);
+                    } else {
+                        if ((rec.code === 'ضيف' || !rec.code) && cleanCode) rec.code = cleanCode;
+                        if ((!rec.phone || rec.phone === 'لا يوجد') && s.phone && s.phone !== 'لا يوجد') rec.phone = s.phone;
+                        if ((!rec.parentPhone || rec.parentPhone === 'لا يوجد') && s.parentPhone && s.parentPhone !== 'لا يوجد') rec.parentPhone = s.parentPhone;
+                    }
+
+                    if (cleanCode) byCode.set(cleanCode, rec);
+                    if (normName) byName.set(normName, rec);
+
+                    rec.history[u.key] = hasStudentInSet(s, makeupOnlyKeys) ? 'تعويض' : 'حاضر';
+                });
+            });
+
+            const activeStudents = [];
+            const droppedStudents = [];
+            const warningRepeatedStudents = [];
+            const returnedAfterDropoutStudents = [];
+
+            allStudents.forEach(st => {
+                let started = false;
+                let attCount = 0;
+                let absCount = 0;
+                let consecutiveAbs = 0;
+                let streakBeforeLast = 0;
+                let lastAttendedDate = '';
+                let firstAttendedDate = '';
+
+                units.forEach((u, idx) => {
+                    const isLast = (idx === units.length - 1);
+                    const status = st.history[u.key];
+                    if (status === 'حاضر' || status === 'تعويض') {
+                        if (isLast) streakBeforeLast = consecutiveAbs;
+                        started = true;
+                        attCount++;
+                        consecutiveAbs = 0;
+                        if (!firstAttendedDate) firstAttendedDate = u.startDate;
+                        lastAttendedDate = u.endDate || u.startDate;
+                    } else if (started) {
+                        st.history[u.key] = 'غائب';
+                        absCount++;
+                        consecutiveAbs++;
+                    } else {
+                        st.history[u.key] = '-';
+                    }
+                });
+
+                st.attCount = attCount;
+                st.absCount = absCount;
+                const tot = attCount + absCount;
+                st.attPercentage = tot > 0 ? (attCount / tot) * 100 : 0;
+                st.consecutiveAbs = consecutiveAbs;
+                st.lastAttendedDate = lastAttendedDate;
+                st.firstAttendedDate = firstAttendedDate;
+                st.isAutoDropped = (limit > 0 && consecutiveAbs > limit);
+                st.returnedAfterDropout = (limit > 0 && !st.isAutoDropped && streakBeforeLast > limit);
+
+                if (st.isAutoDropped) {
+                    droppedStudents.push(st);
+                } else {
+                    activeStudents.push(st);
+                    if (consecutiveAbs >= 2) warningRepeatedStudents.push(st);
+                    if (st.returnedAfterDropout) returnedAfterDropoutStudents.push(st);
+                }
+            });
+
+            return {
+                units,
+                limit,
+                allStudents,
+                activeStudents,
+                droppedStudents,
+                warningRepeatedStudents,
+                droppedKeys: buildStudentKeySet(droppedStudents),
+                returnedAfterDropoutKeys: buildStudentKeySet(returnedAfterDropoutStudents)
+            };
         }
 
         function isAdmin() { return currentUserProfile && currentUserProfile.role === 'admin'; }
@@ -694,7 +834,8 @@
                 weeklyMode: Boolean(data.weeklyMode),
                 sessionsCount: Number(data.sessionsCount || 0),
                 syncLinks: Array.isArray(data.syncLinks) ? data.syncLinks : [],
-                makeupForTeacherId: data.makeupForTeacherId ? String(data.makeupForTeacherId) : ''
+                makeupForTeacherId: data.makeupForTeacherId ? String(data.makeupForTeacherId) : '',
+                autoDropoutLimit: (data.autoDropoutLimit !== undefined && data.autoDropoutLimit !== null) ? Number(data.autoDropoutLimit) : DEFAULT_AUTO_DROPOUT_LIMIT
             });
             if (isAdmin()) {
                 const snap = await getDocs(collection(db, 'teachers'));
@@ -785,8 +926,8 @@
             showLoader('جاري إضافة الأستاذ...');
             try {
                 const newRef = doc(collection(db, 'teachers'));
-                await setDoc(newRef, { name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '', createdAt: serverTimestamp() });
-                teachersMap[newRef.id] = { id: newRef.id, name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '' };
+                await setDoc(newRef, { name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '', autoDropoutLimit: DEFAULT_AUTO_DROPOUT_LIMIT, createdAt: serverTimestamp() });
+                teachersMap[newRef.id] = { id: newRef.id, name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '', autoDropoutLimit: DEFAULT_AUTO_DROPOUT_LIMIT };
                 sessionsCache[newRef.id] = {};
                 input.value = '';
                 renderTeachersGrid(); hideLoader();
@@ -953,7 +1094,7 @@
             catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
-        // ===================== السحب التلقائي والربط الداخلي =====================
+        // ===================== السحب التلقائي والربط الداخلي وإعداد المنقطعين =====================
         function setSyncPreset(daysBack) {
             const today = new Date(), from = new Date();
             from.setDate(today.getDate() - daysBack);
@@ -988,6 +1129,49 @@
             } else {
                 controlsArea.style.display = 'none';
                 notConfiguredMsg.style.display = 'block';
+            }
+        }
+
+        function updateDropoutPolicyUI() {
+            const t = teachersMap[currentTeacherId];
+            if (!t) return;
+            const limit = getTeacherDropoutLimit(currentTeacherId);
+            const unitPlural = t.weeklyMode ? 'أسابيع' : 'حصص';
+            const labelEl = document.getElementById('dropout-policy-label');
+            const ctrlEl = document.getElementById('dropout-policy-admin-ctrl');
+            const selEl = document.getElementById('auto-dropout-limit-select');
+
+            if (limit > 0) {
+                labelEl.innerHTML = `🧹 <b>تصفية المجموعة التلقائية مفعّلة:</b> أي طالب يغيب أكتر من <b style="color:#ff9f43;">${limit}</b> ${unitPlural} متتالية (${limit + 1} فأكثر) يُحذف تلقائياً من المجموعة والغياب.`;
+            } else {
+                labelEl.innerHTML = `⏸️ <b>تصفية المجموعة التلقائية متوقفة حالياً</b> (كل الطلاب يظهرون في المجموعة والغياب مهما طالت مدة انقطاعهم).`;
+            }
+
+            if (isAdmin()) {
+                ctrlEl.style.display = 'flex';
+                selEl.value = String(limit);
+            } else {
+                ctrlEl.style.display = 'none';
+            }
+        }
+
+        async function saveAutoDropoutLimit() {
+            if (!isAdmin() || !currentTeacherId) return;
+            const newLimit = Number(document.getElementById('auto-dropout-limit-select').value);
+            teachersMap[currentTeacherId].autoDropoutLimit = newLimit;
+            updateDropoutPolicyUI();
+            updateStatsWidgets();
+            updateCompareDropdowns();
+            if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
+            try {
+                await updateDoc(doc(db, 'teachers', currentTeacherId), { autoDropoutLimit: newLimit });
+                Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 }).fire({
+                    icon: 'success',
+                    title: newLimit > 0 ? `تم ضبط الاستبعاد التلقائي لأكتر من ${newLimit} حصص` : 'تم إيقاف الاستبعاد التلقائي'
+                });
+            } catch (err) {
+                console.error(err);
+                Swal.fire('تنبيه', 'لم يتم حفظ التعديل في السحابة.', 'warning');
             }
         }
 
@@ -1144,8 +1328,12 @@
                 await loadLinkedSessionsForTeacher(currentTeacherId, true);
                 renderSessionsList();
                 if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
+                const postAnalysis = analyzeTeacherAttendance(currentTeacherId);
+                const dropoutNote = (postAnalysis.limit > 0 && postAnalysis.droppedStudents.length > 0)
+                    ? `<br><span style="color:#ff9f43;">🧹 تم استبعاد <b>${postAnalysis.droppedStudents.length}</b> طالب منقطع تلقائياً (أكتر من ${postAnalysis.limit} حصص) من المجموعة والغياب.</span>`
+                    : '';
                 hideLoader();
-                Swal.fire({ title: 'تم السحب والتحديث بنجاح! ⚡', html: `تم تحديث <b>${datesArr.length}</b> أيام حضور (${datesArr.join(' ، ')})<br>وإضافة <b>${totalAddedStudents}</b> سجل حضور جديد، وتم تحديث الغياب والربط الداخلي تلقائياً.`, icon: 'success', background: '#1e1e2d', color: '#fff' });
+                Swal.fire({ title: 'تم السحب والتحديث بنجاح! ⚡', html: `تم تحديث <b>${datesArr.length}</b> أيام حضور (${datesArr.join(' ، ')})<br>وإضافة <b>${totalAddedStudents}</b> سجل حضور جديد، وتم تحديث الغياب والربط الداخلي تلقائياً.${dropoutNote}`, icon: 'success', background: '#1e1e2d', color: '#fff' });
             } catch (err) {
                 console.error('Sync Error:', err);
                 hideLoader();
@@ -1157,6 +1345,7 @@
         async function openTeacherView(teacherId) {
             if (!teachersMap[teacherId]) return;
             currentTeacherId = teacherId;
+            window.showDroppedInMatrix = false;
             const t = teachersMap[teacherId];
             showLoader(`جاري تحميل سجل ${t.name}...`);
             try {
@@ -1198,6 +1387,7 @@
                     teachersMap[currentTeacherId].sessionsCount = Number(data.sessionsCount || 0);
                     teachersMap[currentTeacherId].syncLinks = Array.isArray(data.syncLinks) ? data.syncLinks : [];
                     teachersMap[currentTeacherId].makeupForTeacherId = data.makeupForTeacherId ? String(data.makeupForTeacherId) : '';
+                    teachersMap[currentTeacherId].autoDropoutLimit = (data.autoDropoutLimit !== undefined && data.autoDropoutLimit !== null) ? Number(data.autoDropoutLimit) : DEFAULT_AUTO_DROPOUT_LIMIT;
                     document.getElementById('weekly-merge-toggle').checked = teachersMap[currentTeacherId].weeklyMode;
                 }
                 await Promise.all([loadTeacherSessions(currentTeacherId, true), loadLinkedSessionsForTeacher(currentTeacherId, true)]);
@@ -1262,7 +1452,6 @@
             const units = getRawUnitsForTeacher(teacherId);
             if (units.length === 0) return [];
 
-            // لو دي مجموعة أساسية ومربوط بيها مجموعات تعويض داخلية -> ندمج حضور التعويض في نفس الأسبوع
             const linkedMakeups = getLinkedMakeupTeachers(teacherId);
             if (linkedMakeups.length === 0) return units;
 
@@ -1427,11 +1616,16 @@
                     teachersMap[currentTeacherId].sessionsCount = totalDays;
                     await updateDoc(doc(db, 'teachers', currentTeacherId), { weeklyMode: weeklyVal, sessionsCount: totalDays });
                     await loadLinkedSessionsForTeacher(currentTeacherId, true);
-                    hideLoader();
-                    Swal.fire({ title: 'عاش! 👏', text: `تم حفظ ${datesArr.length} حصة ومزامنتها على السحابة بنجاح.`, icon: 'success' });
                     document.getElementById('file-session').value = '';
                     document.getElementById('session-date').value = '';
                     renderSessionsList();
+                    if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
+                    const postAnalysis = analyzeTeacherAttendance(currentTeacherId);
+                    const dropoutNote = (postAnalysis.limit > 0 && postAnalysis.droppedStudents.length > 0)
+                        ? `<br><span style="color:#ff9f43;">🧹 تم استبعاد <b>${postAnalysis.droppedStudents.length}</b> طالب منقطع تلقائياً من المجموعة والغياب.</span>`
+                        : '';
+                    hideLoader();
+                    Swal.fire({ title: 'عاش! 👏', html: `تم حفظ <b>${datesArr.length}</b> حصة ومزامنتها على السحابة بنجاح.${dropoutNote}`, icon: 'success', background: '#1e1e2d', color: '#fff' });
                 } catch (err) { hideLoader(); Swal.fire('خطأ في الحفظ السحابي', err.message, 'error'); }
             } else {
                 hideLoader();
@@ -1484,6 +1678,7 @@
             list.innerHTML = html;
             const selectEl = document.getElementById('compare-session-select');
             if (selectEl) selectEl.innerHTML = '';
+            updateDropoutPolicyUI();
             updateStatsWidgets();
             updateCompareDropdowns();
             renderChart();
@@ -1503,22 +1698,28 @@
             const weeklySelect = document.getElementById('compare-weekly');
             const compareSection = document.getElementById('custom-compare-section');
             baseSelect.innerHTML = ''; weeklySelect.innerHTML = '';
-            const units = getEffectiveSessions(currentTeacherId);
+            const analysis = analyzeTeacherAttendance(currentTeacherId);
+            const units = analysis.units;
             if (units.length < 2) { compareSection.style.display = 'none'; return; }
             compareSection.style.display = 'block';
 
             const prevUnits = units.slice(0, units.length - 1);
             let maxPrevUnit = prevUnits[0], maxOverallUnit = units[0];
-            const allPrevMap = new Map();
+            const allPrevActiveMap = new Map();
             units.forEach(u => { if (u.students.length >= maxOverallUnit.students.length) maxOverallUnit = u; });
             prevUnits.forEach(u => {
                 if (u.students.length >= maxPrevUnit.students.length) maxPrevUnit = u;
-                u.students.forEach(s => { if (!allPrevMap.has(s.name)) allPrevMap.set(s.name, s); });
+                u.students.forEach(s => {
+                    if (!hasStudentInSet(s, analysis.droppedKeys)) {
+                        const k = normalizeArabic(s.name);
+                        if (k && !allPrevActiveMap.has(k)) allPrevActiveMap.set(k, s);
+                    }
+                });
             });
 
             const allOpt = document.createElement('option');
             allOpt.value = '__ALL_PREV__';
-            allOpt.textContent = `🔥 ${t.weeklyMode ? 'كل الأسابيع السابقة' : 'كل الحصص السابقة'} (${allPrevMap.size} طالب)`;
+            allOpt.textContent = `🔥 ${t.weeklyMode ? 'كل الأسابيع السابقة' : 'كل الحصص السابقة'} (النشطين: ${allPrevActiveMap.size} طالب)`;
             baseSelect.appendChild(allOpt);
 
             units.forEach(u => {
@@ -1533,10 +1734,12 @@
         function runCustomCompare() {
             const baseKey = document.getElementById('compare-base').value;
             const weeklyKey = document.getElementById('compare-weekly').value;
+            const excludeDropped = document.getElementById('compare-exclude-dropped').checked;
             if (!baseKey || !weeklyKey) { Swal.fire('تنبيه', 'يجب اختيار حصتين/أسبوعين للمقارنة!', 'warning'); return; }
             if (baseKey === weeklyKey) { Swal.fire('تنبيه', 'لا يمكن مقارنة نفس الأسبوع/الحصة بنفسها!', 'warning'); return; }
 
-            const units = getEffectiveSessions(currentTeacherId);
+            const analysis = analyzeTeacherAttendance(currentTeacherId);
+            const units = analysis.units;
             const weeklyIdx = units.findIndex(u => u.key === weeklyKey);
             const weeklyUnit = units[weeklyIdx];
             if (!weeklyUnit) return;
@@ -1545,12 +1748,24 @@
             if (baseKey === '__ALL_PREV__') {
                 if (weeklyIdx <= 0) { Swal.fire('تنبيه', 'لا توجد حصص سابقة قبل الحصة المختارة في خانة الحضور!', 'warning'); return; }
                 const prevMap = new Map();
-                for (let i = 0; i < weeklyIdx; i++) units[i].students.forEach(s => { if (!prevMap.has(s.name)) prevMap.set(s.name, s); });
+                for (let i = 0; i < weeklyIdx; i++) {
+                    units[i].students.forEach(s => {
+                        const k = normalizeArabic(s.name);
+                        if (k && !prevMap.has(k)) prevMap.set(k, s);
+                    });
+                }
                 baseData = Array.from(prevMap.values());
             } else {
                 const baseUnit = units.find(u => u.key === baseKey);
                 if (!baseUnit) return;
                 baseData = baseUnit.students;
+            }
+
+            let excludedDroppedCount = 0;
+            if (excludeDropped && analysis.limit > 0) {
+                const beforeLen = baseData.length;
+                baseData = baseData.filter(s => !hasStudentInSet(s, analysis.droppedKeys));
+                excludedDroppedCount = beforeLen - baseData.length;
             }
 
             const weeklyData = weeklyUnit.students;
@@ -1566,6 +1781,7 @@
             if (customAbsentees.length > 0) msg.push(`🔴 غياب: ${customAbsentees.length} طالب (كانوا في الأساسي ومجوش الجديد)`);
             if (customNewStudents.length > 0) msg.push(`🔵 جدد: ${customNewStudents.length} طالب (حضروا الجديد ومكانوش في الأساسي)`);
             if (msg.length === 0) msg.push("🎉 الحضور مطابق تماماً!");
+            if (excludedDroppedCount > 0) msg.push(`<span style="font-size:13px; color:#ff9f43;">🧹 تم استبعاد ${excludedDroppedCount} طالب منقطع تلقائياً (أكتر من ${analysis.limit} حصص) من المقارنة</span>`);
             rText.innerHTML = msg.join('<br><br>');
 
             const canExp = hasPermission('canExport');
@@ -1589,18 +1805,23 @@
             window.currentLastAbsentees = [];
             window.currentNewStudents = [];
             window.currentRepeatedAbsentees = [];
+            window.currentAutoDroppedStudents = [];
             window.currentCompensatedStudents = [];
             window.currentRemainingMainAbsentees = [];
             window.currentMakeupContextTitle = "";
 
-            const units = getEffectiveSessions(currentTeacherId);
+            const analysis = analyzeTeacherAttendance(currentTeacherId);
+            const units = analysis.units;
             if (units.length === 0) { statsSection.style.display = 'none'; return; }
+
+            window.currentAutoDroppedStudents = analysis.droppedStudents;
+            window.currentRepeatedAbsentees = analysis.warningRepeatedStudents;
 
             const lastUnit = units[units.length - 1], latestData = lastUnit.students || [], prevUnits = units.slice(0, units.length - 1);
             window.currentLastUnitHasMakeup = lastUnit.makeupDates && lastUnit.makeupDates.length > 0;
             const parentTeacher = (t.makeupForTeacherId && teachersMap[t.makeupForTeacherId]) ? teachersMap[t.makeupForTeacherId] : null;
 
-            // ===== في حالة إن الكارت الحالي هو "مجموعة تعويض" (زي عبدالمجيد الخميس) =====
+            // ===== في حالة إن الكارت الحالي هو "مجموعة تعويض" =====
             let parentWeekStudentsKeys = new Set();
             let parentAbsentThisWeek = [];
             let parentMatchedUnit = null;
@@ -1609,7 +1830,7 @@
 
             if (parentTeacher) {
                 const parentRawUnits = getRawUnitsForTeacher(parentTeacher.id);
-                // نبحث عن آخر أسبوع/حصة في الأساسي قبل تاريخ التعويض (من 0 لـ 6 أيام قبل)
+                const parentAnalysis = analyzeTeacherAttendance(parentTeacher.id);
                 for (let i = parentRawUnits.length - 1; i >= 0; i--) {
                     const diff = diffDaysISO(parentRawUnits[i].startDate, lastUnit.endDate);
                     if (diff >= 0 && diff <= 6) { parentMatchedUnit = parentRawUnits[i]; break; }
@@ -1620,22 +1841,20 @@
                     parentWeekStudentsKeys = buildStudentKeySet(parentMatchedUnit.baseStudents);
                     const matchedIdx = parentRawUnits.findIndex(u => u.key === parentMatchedUnit.key);
 
-                    // كل طلاب الأساسي اللي كانوا بيحضروا قبل الأسبوع ده
+                    // طلاب الأساسي النشطين فقط (استبعاد المنقطعين تلقائياً من الأساسي)
                     const parentPoolMap = new Map();
                     for (let i = 0; i < matchedIdx; i++) {
                         parentRawUnits[i].baseStudents.forEach(s => {
+                            if (hasStudentInSet(s, parentAnalysis.droppedKeys)) return;
                             const k = normalizeArabic(s.name);
                             if (k && !parentPoolMap.has(k)) parentPoolMap.set(k, s);
                         });
                     }
 
-                    // غياب الأساسي في الأسبوع ده (الحد والاتنين)
                     parentAbsentThisWeek = Array.from(parentPoolMap.values()).filter(s => !hasStudentInSet(s, parentWeekStudentsKeys));
                     const latestMakeupKeys = buildStudentKeySet(latestData);
 
-                    // مين من غياب الحد والاتنين حضر النهارده في الخميس؟
                     window.currentCompensatedStudents = parentAbsentThisWeek.filter(s => hasStudentInSet(s, latestMakeupKeys));
-                    // ومين لسه محضرش لا أساسي ولا تعويض؟
                     window.currentRemainingMainAbsentees = parentAbsentThisWeek.filter(s => !hasStudentInSet(s, latestMakeupKeys));
                     window.currentMakeupContextTitle = `غياب (${parentTeacher.name}) اللي حضروا النهارده للتعويض`;
                 }
@@ -1648,7 +1867,11 @@
             const allPrevMap = new Map();
             prevUnits.forEach(u => {
                 if (!maxUnit || u.students.length >= maxUnit.students.length) maxUnit = u;
-                u.students.forEach(s => { if (!allPrevMap.has(s.name)) allPrevMap.set(s.name, s); });
+                u.students.forEach(s => {
+                    if (hasStudentInSet(s, analysis.droppedKeys)) return;
+                    const k = normalizeArabic(s.name);
+                    if (k && !allPrevMap.has(k)) allPrevMap.set(k, s);
+                });
             });
             const allPrevStudents = Array.from(allPrevMap.values());
 
@@ -1658,7 +1881,7 @@
             if (prevUnits.length > 0) {
                 const prefix = t.weeklyMode ? 'المقارنة بأسبوع' : 'المقارنة بشيت';
                 const allLabel = t.weeklyMode ? 'كل الأسابيع السابقة' : 'كل الحصص السابقة';
-                let optionsHtml = `<option value="__ALL_PREV__" ${selectedCompareKey === '__ALL_PREV__' ? 'selected' : ''}>🔥 ${allLabel} (${allPrevStudents.length} طالب)</option>`;
+                let optionsHtml = `<option value="__ALL_PREV__" ${selectedCompareKey === '__ALL_PREV__' ? 'selected' : ''}>🔥 ${allLabel} (النشطين: ${allPrevStudents.length} طالب)</option>`;
                 prevUnits.forEach(u => {
                     const isSelected = (u.key === selectedCompareKey) ? 'selected' : '';
                     const peakTag = (maxUnit && u.key === maxUnit.key) ? ' ⭐ الأكبر' : '';
@@ -1670,19 +1893,26 @@
             let compareData = [], compareLabelShort = '', hasCompare = false;
             if (selectedCompareKey === '__ALL_PREV__' && prevUnits.length > 0) {
                 hasCompare = true; compareData = allPrevStudents;
-                compareLabelShort = `${t.weeklyMode ? 'كل السابق' : 'كل الحصص السابقة'} (${allPrevStudents.length} طالب)`;
+                compareLabelShort = `${t.weeklyMode ? 'كل السابق' : 'كل الحصص السابقة'} (${allPrevStudents.length} نشط)`;
             } else if (selectedCompareKey) {
                 const compareUnit = prevUnits.find(u => u.key === selectedCompareKey);
                 if (compareUnit) { hasCompare = true; compareData = compareUnit.students; compareLabelShort = `${compareUnit.shortLabel} (${compareData.length} طالب)`; }
             }
 
-            let absenteesCount = 0, newCount = 0, compensatedCount = 0;
+            let absenteesCount = 0, newCount = 0, compensatedCount = 0, autoExcludedFromAbsCount = 0;
             if (hasCompare) {
                 const latestKeys = buildStudentKeySet(latestData);
                 const compareKeys = buildStudentKeySet(compareData);
 
                 let rawAbsentees = compareData.filter(c => !hasStudentInSet(c, latestKeys));
-                // لو دي مجموعة تعويض، أي طالب من الخميس حضر في الأساسي (الحد/الاتنين) يتحذف من غياب الخميس
+                // استبعاد المنقطعين تلقائياً (أكتر من الحد المحدد) من قائمة الغياب
+                if (analysis.limit > 0 && analysis.droppedKeys.size > 0) {
+                    const beforeDropLen = rawAbsentees.length;
+                    rawAbsentees = rawAbsentees.filter(c => !hasStudentInSet(c, analysis.droppedKeys));
+                    autoExcludedFromAbsCount = beforeDropLen - rawAbsentees.length;
+                }
+
+                // لو دي مجموعة تعويض، أي طالب حضر في الأساسي يتحذف من غياب التعويض
                 if (parentTeacher && parentHasDataForMakeup) {
                     const beforeLen = rawAbsentees.length;
                     rawAbsentees = rawAbsentees.filter(c => !hasStudentInSet(c, parentWeekStudentsKeys));
@@ -1691,7 +1921,6 @@
                 window.currentLastAbsentees = rawAbsentees;
                 absenteesCount = window.currentLastAbsentees.length;
 
-                // لو دي مجموعة أساسية ومربوطة بتعويض
                 if (!parentTeacher && window.currentLastUnitHasMakeup) {
                     const makeupOnlyKeys = buildStudentKeySet(lastUnit.makeupOnlyStudents);
                     window.currentCompensatedStudents = compareData.filter(c => hasStudentInSet(c, makeupOnlyKeys));
@@ -1704,6 +1933,8 @@
                     if (!hasStudentInSet(l, compareKeys)) {
                         if (parentTeacher && hasStudentInSet(l, compensatedKeys)) {
                             window.currentNewStudents.push({ ...l, status: 'تعويض من الأساسي' });
+                        } else if (hasStudentInSet(l, analysis.returnedAfterDropoutKeys)) {
+                            window.currentNewStudents.push({ ...l, status: 'عايد بعد انقطاع' });
                         } else {
                             const attendedBefore = prevUnits.some(pu => hasStudentInSet(l, buildStudentKeySet(pu.students)));
                             window.currentNewStudents.push({ ...l, status: attendedBefore ? 'عايد من غياب' : 'أول مرة' });
@@ -1713,32 +1944,17 @@
                 newCount = window.currentNewStudents.length;
             }
 
+            // حساب التراكمي للطلاب النشطين فقط
             let totalExpected = 0, totalAbsences = 0;
-            const masterMap = new Map();
-            units.forEach(u => u.students.forEach(s => {
-                if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
-                masterMap.get(s.name).history[u.key] = 'حاضر';
-            }));
-
-            masterMap.forEach((st) => {
-                let startedAttending = false, consecutiveAbs = 0;
-                units.forEach(u => {
-                    if (st.history[u.key] === 'حاضر') { startedAttending = true; consecutiveAbs = 0; }
-                    if (startedAttending) {
-                        totalExpected++;
-                        if (st.history[u.key] !== 'حاضر') { st.history[u.key] = 'غائب'; totalAbsences++; consecutiveAbs++; }
-                    }
-                });
-                st.consecutiveAbs = consecutiveAbs;
-                if (consecutiveAbs >= 2) window.currentRepeatedAbsentees.push(st);
+            analysis.activeStudents.forEach(st => {
+                totalExpected += (st.attCount + st.absCount);
+                totalAbsences += st.absCount;
             });
 
             const unitWord = t.weeklyMode ? 'أسبوع' : 'شيت', unitPlural = t.weeklyMode ? 'أسابيع' : 'حصص';
 
             // ===== بناء كروت الربط الداخلي =====
             let linkedCardsHtml = '';
-
-            // 1) لو إحنا جوه كارت مجموعة التعويض (الخميس) ومربوط بالأساسي (الحد والاتنين)
             if (parentTeacher && parentHasDataForMakeup) {
                 const compCount = window.currentCompensatedStudents.length;
                 const remCount = window.currentRemainingMainAbsentees.length;
@@ -1752,12 +1968,11 @@
                     <div class="stat-card" style="border-right: 4px solid #9e95ff; background: rgba(115, 103, 240, 0.08);">
                         <div class="stat-title" style="color:#b5aeff; font-weight:bold;">⏳ متبقي من غياب (${escapeHtml(parentTeacher.name)}) محضروش النهارده</div>
                         <div class="stat-value" style="color: #b5aeff;">${remCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
-                        <div class="stat-sub" style="background: rgba(115, 103, 240, 0.18); color: #b5aeff;">غابوا الأساسي ومجوش التعويض كمان</div>
+                        <div class="stat-sub" style="background: rgba(115, 103, 240, 0.18); color: #b5aeff;">غابوا الأساسي ومجوش التعويض (بعد استبعاد المنقطعين)</div>
                         <button class="btn-details-purple" onclick="showRemainingMainAbsenteesDetails()">📋 عرض غياب الأساسي المتبقي</button>
                     </div>`;
             }
 
-            // 2) لو إحنا جوه كارت المجموعة الأساسية (الحد والاتنين) ومربوط بيها تعويض (الخميس)
             if (!parentTeacher && hasCompare && window.currentLastUnitHasMakeup) {
                 const beforeMakeupCount = absenteesCount + compensatedCount;
                 linkedCardsHtml += `
@@ -1769,15 +1984,17 @@
                     </div>`;
             }
 
-            let absentSubText = 'كانوا حاضرين ومجوش';
-            if (!parentTeacher && window.currentLastUnitHasMakeup) absentSubText = 'محضروش لا أساسي ولا تعويض';
-            else if (parentTeacher && thursdayAttendedInMainCount > 0) absentSubText = `تم استبعاد ${thursdayAttendedInMainCount} طالب حضروا في الأساسي`;
+            let absentSubParts = [];
+            if (!parentTeacher && window.currentLastUnitHasMakeup) absentSubParts.push('محضروش لا أساسي ولا تعويض');
+            else absentSubParts.push('كانوا حاضرين ومجوش');
+            if (autoExcludedFromAbsCount > 0) absentSubParts.push(`تم استبعاد ${autoExcludedFromAbsCount} منقطع تلقائياً`);
+            if (parentTeacher && thursdayAttendedInMainCount > 0) absentSubParts.push(`استبعاد ${thursdayAttendedInMainCount} حضروا الأساسي`);
 
             let comparisonWidgets = hasCompare ? `
                 <div class="stat-card" style="border-right: 4px solid #ea5455;">
-                    <div class="stat-title">${(!parentTeacher && window.currentLastUnitHasMakeup) ? 'الغياب النهائي بعد التعويض' : 'الغياب'} في (${lastUnit.shortLabel} - ${latestData.length} طالب) مقارنة بـ (${compareLabelShort})</div>
+                    <div class="stat-title">${(!parentTeacher && window.currentLastUnitHasMakeup) ? 'الغياب النهائي بعد التعويض' : 'الغياب النشط'} في (${lastUnit.shortLabel} - ${latestData.length} طالب) مقارنة بـ (${compareLabelShort})</div>
                     <div class="stat-value" style="color: #ea5455;">${absenteesCount} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
-                    <div class="stat-sub" style="background: rgba(234, 84, 85, 0.1); color: #ea5455;">${absentSubText}</div>
+                    <div class="stat-sub" style="background: rgba(234, 84, 85, 0.1); color: #ea5455;">${absentSubParts.join(' • ')}</div>
                     <button class="btn-details" onclick="showAbsenteesDetails()">👀 عرض الغائبين</button>
                 </div>
                 ${linkedCardsHtml}
@@ -1793,22 +2010,118 @@
                     <div class="stat-value" style="font-size:15px; margin-top:10px;">ارفع ${unitWord} كمان عشان تقدر تقارن بين الـ${unitPlural}</div>
                 </div>`;
 
+            const repeatSubText = analysis.limit > 0
+                ? (analysis.limit >= 2 ? `غابوا من 2 إلى ${analysis.limit} ${unitPlural} متتالية (قبل الاستبعاد)` : `غابوا 2 ${unitPlural} متتالية`)
+                : `غابوا 2 ${unitPlural} فأكثر على التوالي`;
+
+            const droppedCardHtml = analysis.limit > 0 ? `
+                <div class="stat-card" style="border-right: 4px solid #8a90b0; background: rgba(138, 144, 176, 0.08);">
+                    <div class="stat-title" style="color: #cfd3e6; font-weight: bold;">🧹 مستبعدين تلقائياً (أرشيف)</div>
+                    <div class="stat-value" style="color: #cfd3e6;">${analysis.droppedStudents.length} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
+                    <div class="stat-sub" style="background: rgba(138, 144, 176, 0.18); color: #cfd3e6;">غابوا أكتر من ${analysis.limit} ${unitPlural} — اتشالوا من المجموعة والغياب</div>
+                    <button class="btn-details-archive" onclick="showAutoDroppedDetails()">📦 عرض أرشيف المستبعدين</button>
+                </div>` : '';
+
             widgetsContainer.innerHTML = `${comparisonWidgets}
                 <div class="stat-card" style="border-right: 4px solid #ff4757;">
-                    <div class="stat-title" style="color: #ff4757; font-weight: bold;">🚨 المنقطعين (غياب متكرر)</div>
+                    <div class="stat-title" style="color: #ff4757; font-weight: bold;">🚨 إنذار غياب متكرر</div>
                     <div class="stat-value" style="color: #ff4757;">${window.currentRepeatedAbsentees.length} <span style="font-size:14px; font-weight:normal;">طالب</span></div>
-                    <div class="stat-sub" style="background: rgba(255, 71, 87, 0.1); color: #ff4757;">غابوا 2 ${unitPlural} فأكثر على التوالي</div>
-                    <button class="btn-details" style="background: rgba(255, 71, 87, 0.2); color: #ff4757; border-color: rgba(255, 71, 87, 0.5);" onclick="showRepeatedAbsenteesDetails()">⚠️ عرض المنقطعين للإنذار</button>
+                    <div class="stat-sub" style="background: rgba(255, 71, 87, 0.1); color: #ff4757;">${repeatSubText}</div>
+                    <button class="btn-details" style="background: rgba(255, 71, 87, 0.2); color: #ff4757; border-color: rgba(255, 71, 87, 0.5);" onclick="showRepeatedAbsenteesDetails()">⚠️ عرض للإنذار</button>
                 </div>
+                ${droppedCardHtml}
                 <div class="stat-card" style="border-right: 4px solid #7367f0;">
-                    <div class="stat-title">إجمالي الغياب التراكمي (كل الـ${unitPlural})</div>
+                    <div class="stat-title">إجمالي الغياب التراكمي (النشطين: ${analysis.activeStudents.length} طالب)</div>
                     <div class="stat-value" style="color: #a79eff;">${totalAbsences} <span style="font-size:14px; font-weight:normal;">حالة</span></div>
-                    <div class="stat-sub" style="background: rgba(115, 103, 240, 0.12); color: #a79eff;">من إجمالي ${totalExpected} حضور مفترض للمجموعة</div>
+                    <div class="stat-sub" style="background: rgba(115, 103, 240, 0.12); color: #a79eff;">من إجمالي ${totalExpected} حضور مفترض للمجموعة النشطة</div>
                 </div>`;
             statsSection.style.display = 'block';
         }
 
         function currentTeacherName() { return teachersMap[currentTeacherId] ? teachersMap[currentTeacherId].name : ''; }
+
+        function showAutoDroppedDetails() {
+            const list = window.currentAutoDroppedStudents || [];
+            const limit = getTeacherDropoutLimit(currentTeacherId);
+            if (list.length === 0) {
+                Swal.fire('المجموعة نضيفة! 🎉', `مفيش أي طالب غاب أكتر من ${limit} حصص متتالية حتى الآن.`, 'success');
+                return;
+            }
+            const sorted = [...list].sort((a, b) => b.consecutiveAbs - a.consecutiveAbs || a.name.localeCompare(b.name, 'ar'));
+            let actionsBar = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">`;
+            if (hasPermission('canExport')) {
+                actionsBar += `<button onclick="exportAutoDroppedExcel()" style="background: #6c7293; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير أرشيف المستبعدين (Excel)</button>`;
+            }
+            if (isAdmin() || hasPermission('canDelete')) {
+                actionsBar += `<button onclick="purgeAutoDroppedFromCloud()" style="background: rgba(234,84,85,0.22); color: #ff7b7c; border: 1px solid #ea5455; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">🗑️ حذفهم نهائياً من شيتات السحابة</button>`;
+            }
+            actionsBar += `</div>`;
+
+            let html = `<div style="background:rgba(40,199,111,0.12); border:1px solid rgba(40,199,111,0.35); color:#c8f7dc; padding:9px 12px; border-radius:8px; font-size:12px; margin-bottom:12px; text-align:right; line-height:1.7;">✅ هؤلاء الطلاب <b>محذوفون تلقائياً بالفعل</b> من المجموعة النشطة والدفتر الشامل وكل قوائم الغياب.<br>🔄 لو أي طالب منهم رجع وحضر في أي حصة جديدة هيرجع للمجموعة أوتوماتيك.</div>${actionsBar}`;
+            html += '<div style="max-height: 380px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:13px; color:#fff;" border="1"><tr style="background:rgba(108, 114, 147, 0.45);"><th style="padding:9px;">الكود</th><th style="padding:9px;">الاسم</th><th style="padding:9px;">آخر حضور</th><th style="padding:9px;">غياب متتالي</th><th style="padding:9px;">ولي الأمر</th></tr>';
+            sorted.forEach(s => {
+                let waHtml = '-';
+                if (s.parentPhone && s.parentPhone !== 'لا يوجد') {
+                    let cleanPhone = s.parentPhone.toString().replace(/\s+/g, '');
+                    if (cleanPhone.startsWith('0')) cleanPhone = '2' + cleanPhone;
+                    const msg = encodeURIComponent(`رسالة من إدارة سنتر الأوائل:\nنحيطكم علماً بأنه تم استبعاد الطالب/ة (${s.name}) من مجموعة مستر (${currentTeacherName()}) لانقطاعه عن الحضور منذ تاريخ (${s.lastAttendedDate}) لمدة ${s.consecutiveAbs} حصص متتالية.`);
+                    waHtml = `<span dir="ltr">${escapeHtml(s.parentPhone)}</span> <a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px; font-size:15px;">💬</a>`;
+                }
+                html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px; color:#ff9f43;" dir="ltr">${escapeHtml(s.lastAttendedDate || '-')}</td><td style="padding:8px; color:#ea5455; font-weight:bold;">${s.consecutiveAbs}</td><td style="padding:8px;">${waHtml}</td></tr>`;
+            });
+            html += '</table></div>';
+            Swal.fire({ title: `🧹 المستبعدين تلقائياً (${sorted.length} طالب)`, html, width: '820px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#6c7293', confirmButtonText: 'إغلاق' });
+        }
+
+        async function purgeAutoDroppedFromCloud() {
+            if (!isAdmin() && !hasPermission('canDelete')) return;
+            const list = window.currentAutoDroppedStudents || [];
+            if (list.length === 0) return;
+
+            const confirm = await Swal.fire({
+                title: `حذف ${list.length} طالب منقطع نهائياً من الشيتات القديمة؟`,
+                html: `<div style="text-align:right; font-size:13px; line-height:1.8; color:#ddd;">سيتم مسح أسماء هؤلاء المنقطعين نهائياً من كل شيتات الحصص المحفوظة في السحابة لهذا المدرس.<br><span style="color:#ff9f43;">⚠️ ملحوظة:</span> هم بالفعل مستبعدون تلقائياً من المجموعة ومن الغياب بدون الحاجة للحذف النهائي، والحذف النهائي هيقلل عدد حضور الحصص القديمة في الأرشيف.</div>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ea5455',
+                confirmButtonText: '🗑️ نعم، امسحهم نهائياً',
+                cancelButtonText: 'تراجع (اكتفي بالاستبعاد التلقائي)',
+                background: '#1e1e2d',
+                color: '#fff'
+            });
+            if (!confirm.isConfirmed) return;
+
+            showLoader('جاري تنظيف الشيتات القديمة في السحابة...');
+            try {
+                const droppedKeys = buildStudentKeySet(list);
+                const tSessions = getTeacherSessionsObj(currentTeacherId);
+                const dates = Object.keys(tSessions);
+                let modifiedCount = 0;
+
+                for (const d of dates) {
+                    const orig = Array.isArray(tSessions[d]) ? tSessions[d] : [];
+                    const filtered = orig.filter(st => !hasStudentInSet(st, droppedKeys));
+                    if (filtered.length !== orig.length) {
+                        tSessions[d] = filtered;
+                        await setDoc(doc(db, 'teachers', currentTeacherId, 'sessions', d), { date: d, students: filtered, updatedAt: serverTimestamp() });
+                        modifiedCount++;
+                    }
+                }
+                renderSessionsList();
+                if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
+                hideLoader();
+                Swal.fire({
+                    title: 'تم التنظيف النهائي! 🧹',
+                    text: `تم حذف ${list.length} طالب منقطع نهائياً من ${modifiedCount} شيت في السحابة.`,
+                    icon: 'success',
+                    background: '#1e1e2d',
+                    color: '#fff'
+                });
+            } catch (err) {
+                hideLoader();
+                Swal.fire('خطأ أثناء التنظيف', err.message, 'error');
+            }
+        }
 
         function showCompensatedDetails() {
             if (!window.currentCompensatedStudents || window.currentCompensatedStudents.length === 0) {
@@ -1851,26 +2164,30 @@
         }
 
         function showRepeatedAbsenteesDetails() {
-            if (!window.currentRepeatedAbsentees || window.currentRepeatedAbsentees.length === 0) { Swal.fire('عظيم جداً! 🎉', 'مفيش أي طالب غاب مرتين ورا بعض أو أكتر.', 'success'); return; }
+            const limit = getTeacherDropoutLimit(currentTeacherId);
+            if (!window.currentRepeatedAbsentees || window.currentRepeatedAbsentees.length === 0) {
+                Swal.fire('عظيم جداً! 🎉', limit > 0 ? `مفيش أي طالب نشط عليه إنذار غياب متكرر (2 إلى ${limit} حصص).` : 'مفيش أي طالب غاب مرتين ورا بعض أو أكتر.', 'success');
+                return;
+            }
             window.currentRepeatedAbsentees.sort((a, b) => b.consecutiveAbs - a.consecutiveAbs);
-            let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportRepeatedAbsenteesExcel()" style="background: #ff4757; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة المنقطعين (Excel)</button></div>` : '';
+            let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportRepeatedAbsenteesExcel()" style="background: #ff4757; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة الإنذار (Excel)</button></div>` : '';
             html += '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(255, 71, 87, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">غياب متتالي</th><th style="padding:10px;">ولي الأمر (إنذار)</th></tr>';
             window.currentRepeatedAbsentees.forEach(s => {
                 let waHtml = '-';
                 if (s.parentPhone && s.parentPhone !== 'لا يوجد') {
                     let cleanPhone = s.parentPhone.toString().replace(/\s+/g, '');
                     if (cleanPhone.startsWith('0')) cleanPhone = '2' + cleanPhone;
-                    const msg = encodeURIComponent(`⚠️ إنذار من إدارة سنتر الأوائل:\nنود إعلامكم بانقطاع الطالب/ة (${s.name}) عن حصص مستر (${currentTeacherName()}) لمدة ${s.consecutiveAbs} حصص متتالية!\nبرجاء سرعة المتابعة.`);
+                    const msg = encodeURIComponent(`⚠️ إنذار من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${s.name}) عن حصص مستر (${currentTeacherName()}) لمدة ${s.consecutiveAbs} حصص متتالية!\nبرجاء سرعة المتابعة قبل الاستبعاد التلقائي من المجموعة.`);
                     waHtml = `<span dir="ltr">${escapeHtml(s.parentPhone)}</span> <a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px; font-size:16px;">💬</a>`;
                 }
                 html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px; color:#ff4757; font-weight:bold;">${s.consecutiveAbs}</td><td style="padding:8px;">${waHtml}</td></tr>`;
             });
             html += '</table></div>';
-            Swal.fire({ title: '🚨 الطلاب المنقطعين (خطر)', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ff4757', confirmButtonText: 'إغلاق' });
+            Swal.fire({ title: '🚨 إنذار غياب متكرر (قبل الاستبعاد)', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ff4757', confirmButtonText: 'إغلاق' });
         }
 
         function showAbsenteesDetails() {
-            if (!window.currentLastAbsentees || window.currentLastAbsentees.length === 0) { Swal.fire('ممتاز! 👏', 'مفيش ولا طالب غاب من الشيت/الأسبوع المحدد!', 'success'); return; }
+            if (!window.currentLastAbsentees || window.currentLastAbsentees.length === 0) { Swal.fire('ممتاز! 👏', 'مفيش ولا طالب نشط غاب من الشيت/الأسبوع المحدد!', 'success'); return; }
             const linkedMakeups = getLinkedMakeupTeachers(currentTeacherId);
             const linkedMakeupNames = linkedMakeups.map(m => m.name).join(' أو ');
 
@@ -1896,7 +2213,7 @@
                 html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${makeWa(s.phone, s.name, false)}</td><td style="padding:8px;">${makeWa(s.parentPhone, s.name, true)}</td></tr>`;
             });
             html += '</table></div>';
-            Swal.fire({ title: window.currentLastUnitHasMakeup ? '📋 الغياب النهائي (بعد التعويض)' : '📋 بيانات الطلاب الغائبين', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ea5455', confirmButtonText: 'إغلاق' });
+            Swal.fire({ title: window.currentLastUnitHasMakeup ? '📋 الغياب النهائي (بعد التعويض والمنقطعين)' : '📋 بيانات الطلاب الغائبين (النشطين فقط)', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ea5455', confirmButtonText: 'إغلاق' });
         }
 
         function showNewStudentsDetails() {
@@ -1906,6 +2223,7 @@
                 const pPhone = s.parentPhone && s.parentPhone !== 'لا يوجد' ? `<a href="tel:${escapeHtml(s.parentPhone)}" style="color:#28c76f; text-decoration:none;" dir="ltr">${escapeHtml(s.parentPhone)}</a>` : '-';
                 let badge = '<span style="background: rgba(255,159,67,0.2); color:#ff9f43; padding:3px 8px; border-radius:5px; font-size:12px;">🔄 عايد من غياب</span>';
                 if (s.status === 'أول مرة') badge = '<span style="background: rgba(40,199,111,0.2); color:#28c76f; padding:3px 8px; border-radius:5px; font-size:12px;">🆕 أول مرة</span>';
+                else if (s.status === 'عايد بعد انقطاع') badge = '<span style="background: rgba(158,149,255,0.25); color:#c5beff; border:1px solid #9e95ff; padding:3px 8px; border-radius:5px; font-size:12px; font-weight:bold;">♻️ عاد بعد انقطاع</span>';
                 else if (s.status === 'تعويض من الأساسي') badge = '<span style="background: rgba(255,159,67,0.25); color:#ff9f43; border:1px solid #ff9f43; padding:3px 8px; border-radius:5px; font-size:12px; font-weight:bold;">🔄 تعويض من الأساسي</span>';
                 html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${pPhone}</td><td style="padding:8px;">${badge}</td></tr>`;
             });
@@ -1957,6 +2275,11 @@
         }
 
         // ===================== الدفتر الشامل والبحث =====================
+        function toggleShowDroppedInMatrix() {
+            window.showDroppedInMatrix = !window.showDroppedInMatrix;
+            renderMatrix(window.currentSortType || 'alpha');
+        }
+
         function filterMatrix() {
             const filter = normalizeArabic(document.getElementById("matrix-search").value);
             const table = document.getElementById("matrix-table-content");
@@ -1972,39 +2295,47 @@
         function renderMatrix(sortType = 'alpha') {
             showLoader('جاري بناء الدفتر الشامل...');
             setTimeout(() => {
-                const units = getEffectiveSessions(currentTeacherId);
+                const analysis = analyzeTeacherAttendance(currentTeacherId);
+                const units = analysis.units;
                 if (units.length === 0) { hideLoader(); return; }
-                const masterMap = new Map();
-                units.forEach(u => {
-                    const makeupOnlyKeys = buildStudentKeySet(u.makeupOnlyStudents);
-                    u.students.forEach(s => {
-                        if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
-                        masterMap.get(s.name).history[u.key] = hasStudentInSet(s, makeupOnlyKeys) ? 'تعويض' : 'حاضر';
-                    });
-                });
 
-                const studentsArray = [], unitStats = {};
+                const droppedCount = analysis.droppedStudents.length;
+                const toggleBtn = document.getElementById('btn-toggle-dropped-matrix');
+                if (toggleBtn) {
+                    if (analysis.limit > 0 && droppedCount > 0) {
+                        toggleBtn.style.display = 'inline-block';
+                        toggleBtn.textContent = window.showDroppedInMatrix
+                            ? `🧹 إخفاء المستبعدين (${droppedCount})`
+                            : `📦 إظهار المستبعدين (${droppedCount})`;
+                    } else {
+                        toggleBtn.style.display = 'none';
+                        window.showDroppedInMatrix = false;
+                    }
+                }
+
+                const studentsArray = window.showDroppedInMatrix ? [...analysis.allStudents] : [...analysis.activeStudents];
+                const unitStats = {};
                 units.forEach(u => unitStats[u.key] = { att: 0, abs: 0 });
-                masterMap.forEach((st) => {
-                    let started = false, attCount = 0, absCount = 0;
+                studentsArray.forEach(st => {
                     units.forEach(u => {
-                        if (st.history[u.key] === 'حاضر' || st.history[u.key] === 'تعويض') { started = true; attCount++; unitStats[u.key].att++; }
-                        else if (started) { st.history[u.key] = 'غائب'; absCount++; unitStats[u.key].abs++; }
-                        else st.history[u.key] = '-';
+                        const status = st.history[u.key];
+                        if (status === 'حاضر' || status === 'تعويض') unitStats[u.key].att++;
+                        else if (status === 'غائب') unitStats[u.key].abs++;
                     });
-                    st.attCount = attCount; st.absCount = absCount;
-                    const tot = attCount + absCount;
-                    st.attPercentage = tot > 0 ? (attCount / tot) * 100 : 0;
-                    let consecutiveAbs = 0;
-                    for (const u of [...units].reverse()) { if (st.history[u.key] === 'غائب') consecutiveAbs++; else if (st.history[u.key] === 'حاضر' || st.history[u.key] === 'تعويض') break; }
-                    st.consecutiveAbs = consecutiveAbs;
-                    studentsArray.push(st);
                 });
 
                 if (sortType === 'most') studentsArray.sort((a, b) => b.attPercentage - a.attPercentage || b.attCount - a.attCount || a.name.localeCompare(b.name, 'ar'));
                 else if (sortType === 'least') studentsArray.sort((a, b) => a.attPercentage - b.attPercentage || a.attCount - b.attCount || a.name.localeCompare(b.name, 'ar'));
                 else studentsArray.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
                 window.currentSortType = sortType;
+
+                let bannerHtml = '';
+                if (analysis.limit > 0) {
+                    bannerHtml = `<div class="matrix-info-banner">
+                        <span>✅ المعروض حالياً: <b>${studentsArray.length}</b> طالب ${window.showDroppedInMatrix ? '(النشطين + المستبعدين)' : '(الطلاب النشطين فقط بالمجموعة)'}</span>
+                        ${droppedCount > 0 ? `<span style="color:#ff9f43;">🧹 تم استبعاد <b>${droppedCount}</b> طالب منقطع تلقائياً (أكتر من ${analysis.limit} حصص)</span>` : ''}
+                    </div>`;
+                }
 
                 let theadHtml = `<tr><th rowspan="2">م</th><th rowspan="2">الكود</th><th rowspan="2">الاسم</th><th rowspan="2">رقم الطالب</th><th rowspan="2">رقم ولي الأمر</th>`;
                 units.forEach(u => { theadHtml += `<th>${u.shortLabel}</th>`; });
@@ -2014,8 +2345,11 @@
 
                 let tbodyHtml = "";
                 studentsArray.forEach((st, idx) => {
-                    const rowBg = st.consecutiveAbs >= 2 ? 'background: rgba(234, 84, 85, 0.15);' : '';
-                    const alertIcon = st.consecutiveAbs >= 2 ? `<span title="غائب ${st.consecutiveAbs} مرات متتالية">⚠️</span>` : '';
+                    const rowClass = st.isAutoDropped ? 'class="dropped-row"' : '';
+                    const rowBg = (!st.isAutoDropped && st.consecutiveAbs >= 2) ? 'background: rgba(234, 84, 85, 0.15);' : '';
+                    const alertIcon = st.isAutoDropped
+                        ? `<span style="background:rgba(138,144,176,0.28); color:#cfd3e6; padding:1px 6px; border-radius:6px; font-size:11px; margin-right:4px;" title="غائب ${st.consecutiveAbs} حصص متتالية">🧹 مستبعد</span>`
+                        : (st.consecutiveAbs >= 2 ? `<span title="غائب ${st.consecutiveAbs} مرات متتالية">⚠️</span>` : '');
                     let pPhoneHtml = `<span dir="ltr">${escapeHtml(st.parentPhone || 'لا يوجد')}</span>`;
                     if (st.parentPhone && st.parentPhone !== 'لا يوجد') {
                         let cleanPhone = st.parentPhone.toString().replace(/\s+/g, '');
@@ -2024,7 +2358,7 @@
                         pPhoneHtml += ` <a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px;">💬</a>`;
                     }
                     const percColor = st.attPercentage >= 75 ? '#28c76f' : (st.attPercentage < 50 ? '#ea5455' : '#ff9f43');
-                    tbodyHtml += `<tr style="${rowBg}"><td>${idx + 1}</td><td>${escapeHtml(st.code)}</td><td style="text-align:right;">${escapeHtml(st.name)} ${alertIcon}</td><td><span dir="ltr">${escapeHtml(st.phone || 'لا يوجد')}</span></td><td>${pPhoneHtml}</td>`;
+                    tbodyHtml += `<tr ${rowClass} style="${rowBg}"><td>${idx + 1}</td><td>${escapeHtml(st.code)}</td><td style="text-align:right;">${escapeHtml(st.name)} ${alertIcon}</td><td><span dir="ltr">${escapeHtml(st.phone || 'لا يوجد')}</span></td><td>${pPhoneHtml}</td>`;
                     units.forEach(u => {
                         if (st.history[u.key] === 'حاضر') tbodyHtml += `<td class="att-yes">✅</td>`;
                         else if (st.history[u.key] === 'تعويض') tbodyHtml += `<td class="att-makeup" title="حضر في مجموعة التعويض">🔄</td>`;
@@ -2035,7 +2369,7 @@
                 });
 
                 const matrixDiv = document.getElementById('matrix-container');
-                matrixDiv.innerHTML = `<table class="matrix-table" id="matrix-table-content"><thead>${theadHtml}</thead><tbody>${tbodyHtml}</tbody></table>`;
+                matrixDiv.innerHTML = `${bannerHtml}<table class="matrix-table" id="matrix-table-content"><thead>${theadHtml}</thead><tbody>${tbodyHtml}</tbody></table>`;
                 matrixDiv.style.display = 'block';
                 document.getElementById('matrix-actions').style.display = 'flex';
                 hideLoader();
@@ -2054,29 +2388,31 @@
                 const enrollments = [];
 
                 for (const tid of targetTeacherIds) {
-                    const units = getEffectiveSessions(tid);
+                    const analysis = analyzeTeacherAttendance(tid);
+                    const units = analysis.units;
                     if (units.length === 0) continue;
-                    let studentFound = false, lastKnownData = null;
-                    units.forEach(u => {
-                        const st = u.students.find(s => (normCode && s.code && String(s.code).trim() === normCode) || (normOther && (normalizeArabic(s.name).includes(normOther) || (s.phone && s.phone.includes(otherVal)) || (s.parentPhone && s.parentPhone.includes(otherVal)))));
-                        if (st) { studentFound = true; lastKnownData = st; if (!foundProfile) foundProfile = { ...st }; }
-                    });
-                    if (studentFound) {
+
+                    const stRecord = analysis.allStudents.find(s =>
+                        (normCode && s.code && String(s.code).trim() === normCode) ||
+                        (normOther && (normalizeArabic(s.name).includes(normOther) || (s.phone && s.phone.includes(otherVal)) || (s.parentPhone && s.parentPhone.includes(otherVal))))
+                    );
+
+                    if (stRecord) {
+                        if (!foundProfile) foundProfile = { ...stRecord };
                         const history = [];
-                        let totalAbs = 0, totalAtt = 0, startCounting = false;
                         units.forEach(u => {
-                            const uKeys = buildStudentKeySet(u.students);
-                            if (hasStudentInSet(lastKnownData, uKeys)) {
-                                startCounting = true;
-                                const isMkOnly = hasStudentInSet(lastKnownData, buildStudentKeySet(u.makeupOnlyStudents));
-                                history.push({ label: u.shortLabel, status: isMkOnly ? 'تعويض' : 'حاضر' });
-                                totalAtt++;
-                            } else if (startCounting) {
-                                history.push({ label: u.shortLabel, status: 'غائب' });
-                                totalAbs++;
-                            }
+                            const status = stRecord.history[u.key];
+                            if (status && status !== '-') history.push({ label: u.shortLabel, status });
                         });
-                        enrollments.push({ teacher: teachersMap[tid].name, history, totalAbs, totalAtt });
+                        enrollments.push({
+                            teacher: teachersMap[tid].name,
+                            history,
+                            totalAbs: stRecord.absCount,
+                            totalAtt: stRecord.attCount,
+                            isAutoDropped: stRecord.isAutoDropped,
+                            consecutiveAbs: stRecord.consecutiveAbs,
+                            lastAttendedDate: stRecord.lastAttendedDate
+                        });
                     }
                 }
 
@@ -2090,7 +2426,10 @@
                             return `<span style="background:${bg}; color:${color}; padding:4px 9px; border-radius:5px; font-size:12px; border:1px solid ${color};">${h.label}: ${icon}</span>`;
                         }).join('') + `</div>` : '';
                         const tot = en.totalAtt + en.totalAbs;
-                        return `<div style="background: rgba(255,255,255,0.05); padding: 14px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08);"><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="font-size:16px; font-weight:bold; color:#00bcd4;">👨‍🏫 مستر ${escapeHtml(en.teacher)}</span><span style="font-size:13px;">إجمالي: ${tot}</span></div><div class="progress-bar-bg"><div class="progress-att" style="width:${tot ? (en.totalAtt / tot) * 100 : 0}%"></div><div class="progress-abs" style="width:${tot ? (en.totalAbs / tot) * 100 : 0}%"></div></div><div style="display:flex; justify-content:space-between; font-size:12px; margin-top:5px;"><span style="color:#28c76f;">حضور: ${en.totalAtt}</span><span style="color:#ea5455;">غياب: ${en.totalAbs}</span></div>${histHtml}</div>`;
+                        const droppedBadge = en.isAutoDropped
+                            ? `<span style="background:rgba(234,84,85,0.22); color:#ff7b7c; border:1px solid #ea5455; padding:2px 9px; border-radius:12px; font-size:11px; margin-right:8px;">🧹 مستبعد تلقائياً (منقطع ${en.consecutiveAbs} حصص منذ ${escapeHtml(en.lastAttendedDate || '-')})</span>`
+                            : '';
+                        return `<div style="background: rgba(255,255,255,0.05); padding: 14px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08);"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;"><div><span style="font-size:16px; font-weight:bold; color:#00bcd4;">👨‍🏫 مستر ${escapeHtml(en.teacher)}</span>${droppedBadge}</div><span style="font-size:13px;">إجمالي: ${tot}</span></div><div class="progress-bar-bg"><div class="progress-att" style="width:${tot ? (en.totalAtt / tot) * 100 : 0}%"></div><div class="progress-abs" style="width:${tot ? (en.totalAbs / tot) * 100 : 0}%"></div></div><div style="display:flex; justify-content:space-between; font-size:12px; margin-top:5px;"><span style="color:#28c76f;">حضور: ${en.totalAtt}</span><span style="color:#ea5455;">غياب: ${en.totalAbs}</span></div>${histHtml}</div>`;
                     }).join('');
                     profileDiv.innerHTML = `<div class="fade-in"><div style="display:flex; justify-content:space-between; align-items:start;"><h3 style="color:#9e95ff; margin:0 0 10px 0; font-size:20px;">🎓 ${escapeHtml(foundProfile.name)}</h3><button onclick="document.getElementById('${outputElementId}').style.display='none'" style="background:transparent; border:none; color:#ea5455; cursor:pointer; font-size:20px;">✖</button></div><div style="color:#a5a8b6; font-size:14px; line-height:1.8;"><span style="color:#fff;">الكود:</span> ${escapeHtml(foundProfile.code)} | <span style="color:#fff;">طالب:</span> <span dir="ltr">${escapeHtml(foundProfile.phone || 'لا يوجد')}</span> | <span style="color:#fff;">ولي أمر:</span> <span dir="ltr">${escapeHtml(foundProfile.parentPhone || 'لا يوجد')}</span></div><hr style="border:1px solid rgba(255,255,255,0.1); margin:12px 0;">${enrollmentsHtml}</div>`;
                 } else {
@@ -2171,10 +2510,10 @@
 
         function exportRepeatedAbsenteesExcel() {
             if (!hasPermission('canExport') || !window.currentRepeatedAbsentees.length) return;
-            showLoader('جاري تجهيز ملف المنقطعين...');
+            showLoader('جاري تجهيز ملف الإنذارات...');
             setTimeout(() => {
                 const wb = new ExcelJS.Workbook();
-                const ws = wb.addWorksheet('الطلاب المنقطعين', { views: [{ rightToLeft: true }] });
+                const ws = wb.addWorksheet('إنذار غياب متكرر', { views: [{ rightToLeft: true }] });
                 ws.columns = [{ header: 'الكود', key: 'code', width: 15 }, { header: 'الاسم', key: 'name', width: 35 }, { header: 'الغياب المتتالي', key: 'consecutiveAbs', width: 18 }, { header: 'رقم الطالب', key: 'phone', width: 22 }, { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }];
                 ws.getRow(1).font = { name: 'Cairo', bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
                 ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF4757' } };
@@ -2185,7 +2524,44 @@
                     row.getCell('consecutiveAbs').font = { name: 'Cairo', size: 12, color: { argb: 'FFCC0000' }, bold: true };
                 });
                 ws.eachRow(r => r.eachCell(c => { c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }; }));
-                downloadExcelBuffer(wb, `تقرير_المنقطعين_مستر_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`);
+                downloadExcelBuffer(wb, `تقرير_انذار_الغياب_مستر_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`);
+            }, 80);
+        }
+
+        function exportAutoDroppedExcel() {
+            if (!hasPermission('canExport') || !window.currentAutoDroppedStudents.length) return;
+            showLoader('جاري تجهيز ملف المستبعدين تلقائياً...');
+            setTimeout(() => {
+                const wb = new ExcelJS.Workbook();
+                const ws = wb.addWorksheet('المستبعدين تلقائياً', { views: [{ rightToLeft: true }] });
+                ws.columns = [
+                    { header: 'م', key: 'serial', width: 8 },
+                    { header: 'الكود', key: 'code', width: 15 },
+                    { header: 'الاسم', key: 'name', width: 35 },
+                    { header: 'آخر تاريخ حضور', key: 'lastAttendedDate', width: 18 },
+                    { header: 'عدد حصص الانقطاع', key: 'consecutiveAbs', width: 20 },
+                    { header: 'رقم الطالب', key: 'phone', width: 22 },
+                    { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }
+                ];
+                ws.getRow(1).font = { name: 'Cairo', bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
+                ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF6C7293' } };
+                ws.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+                const sorted = [...window.currentAutoDroppedStudents].sort((a, b) => b.consecutiveAbs - a.consecutiveAbs || a.name.localeCompare(b.name, 'ar'));
+                sorted.forEach((s, idx) => {
+                    const row = ws.addRow({
+                        serial: idx + 1,
+                        code: s.code,
+                        name: s.name,
+                        lastAttendedDate: s.lastAttendedDate || '-',
+                        consecutiveAbs: s.consecutiveAbs + ' حصص',
+                        phone: s.phone || 'لا يوجد',
+                        parentPhone: s.parentPhone || 'لا يوجد'
+                    });
+                    row.font = { name: 'Cairo', size: 12 }; row.alignment = { vertical: 'middle', horizontal: 'center' };
+                    row.getCell('consecutiveAbs').font = { name: 'Cairo', size: 12, color: { argb: 'FFCC0000' }, bold: true };
+                });
+                ws.eachRow(r => r.eachCell(c => { c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }; }));
+                downloadExcelBuffer(wb, `ارشيف_المستبعدين_مستر_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`);
             }, 80);
         }
 
@@ -2193,31 +2569,20 @@
             if (!hasPermission('canExport')) return;
             showLoader('جاري تجهيز الدفتر الشامل متعدد الشيتات...');
             setTimeout(() => {
-                const units = getEffectiveSessions(currentTeacherId), tSessions = getTeacherSessionsObj(currentTeacherId);
+                const analysis = analyzeTeacherAttendance(currentTeacherId);
+                const units = analysis.units, tSessions = getTeacherSessionsObj(currentTeacherId);
                 const rawDates = Object.keys(tSessions).sort((a, b) => new Date(a) - new Date(b));
                 if (units.length === 0) { hideLoader(); return; }
 
-                const masterMap = new Map();
-                units.forEach(u => {
-                    const makeupOnlyKeys = buildStudentKeySet(u.makeupOnlyStudents);
-                    u.students.forEach(s => {
-                        if (!masterMap.has(s.name)) masterMap.set(s.name, { code: s.code, name: s.name, phone: s.phone, parentPhone: s.parentPhone, history: {} });
-                        masterMap.get(s.name).history[u.key] = hasStudentInSet(s, makeupOnlyKeys) ? 'تعويض' : 'حاضر';
-                    });
-                });
-
-                const studentsArray = [], unitStats = {};
+                const studentsArray = [...analysis.activeStudents];
+                const unitStats = {};
                 units.forEach(u => unitStats[u.key] = { att: 0, abs: 0 });
-                masterMap.forEach((st) => {
-                    let started = false, attCount = 0, absCount = 0;
+                studentsArray.forEach(st => {
                     units.forEach(u => {
-                        if (st.history[u.key] === 'حاضر' || st.history[u.key] === 'تعويض') { started = true; attCount++; unitStats[u.key].att++; }
-                        else if (started) { st.history[u.key] = 'غائب'; absCount++; unitStats[u.key].abs++; }
+                        const status = st.history[u.key];
+                        if (status === 'حاضر' || status === 'تعويض') unitStats[u.key].att++;
+                        else if (status === 'غائب') unitStats[u.key].abs++;
                     });
-                    st.attCount = attCount; st.absCount = absCount;
-                    const tot = attCount + absCount;
-                    st.attPercentage = tot > 0 ? (attCount / tot) * 100 : 0;
-                    studentsArray.push(st);
                 });
 
                 if (window.currentSortType === 'most') studentsArray.sort((a, b) => b.attPercentage - a.attPercentage || b.attCount - a.attCount || a.name.localeCompare(b.name, 'ar'));
@@ -2225,7 +2590,7 @@
                 else studentsArray.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 
                 const wb = new ExcelJS.Workbook();
-                const wsSummary = wb.addWorksheet('الدفتر الشامل', { views: [{ rightToLeft: true, state: 'frozen', xSplit: 5, ySplit: 2 }] });
+                const wsSummary = wb.addWorksheet('الدفتر الشامل (النشطين)', { views: [{ rightToLeft: true, state: 'frozen', xSplit: 5, ySplit: 2 }] });
                 const cols = [{ key: 'serial', width: 8 }, { key: 'code', width: 15 }, { key: 'name', width: 35 }, { key: 'phone', width: 22 }, { key: 'parentPhone', width: 22 }];
                 units.forEach(u => cols.push({ key: u.key, width: 20 }));
                 cols.push({ key: 'attCount', width: 15 }, { key: 'absCount', width: 15 }, { key: 'percentage', width: 15 });
@@ -2258,6 +2623,37 @@
                         else if (c.value === 'غائب') { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFEBEE' } }; c.font = { color: { argb: 'FFC62828' }, bold: true, name: 'Cairo', size: 12 }; }
                     });
                 });
+
+                if (analysis.droppedStudents.length > 0) {
+                    const wsDropped = wb.addWorksheet('المستبعدين تلقائياً', { views: [{ rightToLeft: true }] });
+                    wsDropped.columns = [
+                        { header: 'م', key: 'serial', width: 8 },
+                        { header: 'الكود', key: 'code', width: 15 },
+                        { header: 'الاسم', key: 'name', width: 35 },
+                        { header: 'آخر حضور', key: 'lastAttendedDate', width: 18 },
+                        { header: 'حصص الانقطاع', key: 'consecutiveAbs', width: 18 },
+                        { header: 'رقم الطالب', key: 'phone', width: 22 },
+                        { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }
+                    ];
+                    wsDropped.getRow(1).font = { name: 'Cairo', bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
+                    wsDropped.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF6C7293' } };
+                    wsDropped.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+                    [...analysis.droppedStudents]
+                        .sort((a, b) => b.consecutiveAbs - a.consecutiveAbs || a.name.localeCompare(b.name, 'ar'))
+                        .forEach((s, idx) => {
+                            const row = wsDropped.addRow({
+                                serial: idx + 1,
+                                code: s.code,
+                                name: s.name,
+                                lastAttendedDate: s.lastAttendedDate || '-',
+                                consecutiveAbs: s.consecutiveAbs + ' حصص',
+                                phone: s.phone || 'لا يوجد',
+                                parentPhone: s.parentPhone || 'لا يوجد'
+                            });
+                            row.font = { name: 'Cairo', size: 12 }; row.alignment = { vertical: 'middle', horizontal: 'center' };
+                        });
+                    wsDropped.eachRow(r => r.eachCell(c => { c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }; }));
+                }
 
                 rawDates.forEach(d => {
                     const wsDay = wb.addWorksheet(`حضور ${d}`.replace(/[\\/*?:[\]]/g, '-').substring(0, 31), { views: [{ rightToLeft: true }] });
@@ -2295,6 +2691,7 @@
                         weeklyMode: Boolean(t.weeklyMode),
                         syncLinks: Array.isArray(t.syncLinks) ? t.syncLinks : [],
                         makeupForTeacherName: parentName,
+                        autoDropoutLimit: getTeacherDropoutLimit(tid),
                         sessions: await loadTeacherSessions(tid, true)
                     };
                 }
@@ -2329,14 +2726,15 @@
                         const rawT = imported.teachers[tName];
                         if (!rawT || typeof rawT !== 'object') continue;
                         const importedLinks = Array.isArray(rawT.syncLinks) ? rawT.syncLinks : [];
+                        const importedLimit = (rawT.autoDropoutLimit !== undefined && rawT.autoDropoutLimit !== null) ? Number(rawT.autoDropoutLimit) : DEFAULT_AUTO_DROPOUT_LIMIT;
                         let existing = Object.values(teachersMap).find(x => normalizeArabic(x.name) === normalizeArabic(tName));
                         let tid;
                         if (existing) tid = existing.id;
                         else {
                             const newRef = doc(collection(db, 'teachers'));
                             tid = newRef.id;
-                            await setDoc(newRef, { name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '', createdAt: serverTimestamp() });
-                            teachersMap[tid] = { id: tid, name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '' };
+                            await setDoc(newRef, { name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '', autoDropoutLimit: importedLimit, createdAt: serverTimestamp() });
+                            teachersMap[tid] = { id: tid, name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '', autoDropoutLimit: importedLimit };
                         }
                         if (rawT.makeupForTeacherName) pendingLinks.push({ tid, parentName: rawT.makeupForTeacherName });
                         const rawSessions = rawT.sessions && typeof rawT.sessions === 'object' ? rawT.sessions : {};
@@ -2345,8 +2743,8 @@
                             uploadedSessions++;
                         }
                         const totalCount = Object.keys(await loadTeacherSessions(tid, true)).length;
-                        teachersMap[tid].sessionsCount = totalCount; teachersMap[tid].weeklyMode = Boolean(rawT.weeklyMode);
-                        const updatePayload = { weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: totalCount };
+                        teachersMap[tid].sessionsCount = totalCount; teachersMap[tid].weeklyMode = Boolean(rawT.weeklyMode); teachersMap[tid].autoDropoutLimit = importedLimit;
+                        const updatePayload = { weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: totalCount, autoDropoutLimit: importedLimit };
                         if (importedLinks.length > 0) { updatePayload.syncLinks = importedLinks; teachersMap[tid].syncLinks = importedLinks; }
                         await updateDoc(doc(db, 'teachers', tid), updatePayload);
                         uploadedTeachers++;
@@ -2368,7 +2766,9 @@
         Object.assign(window, {
             handleLogin, handleLogout, togglePasswordVisibility,
             openSyncSettings, toggleTeacherSyncConfig, saveTeacherSyncLinks, setSyncPreset, syncAttendanceFromMainSystem,
-            saveInternalMakeupLink, showCompensatedDetails, exportCompensatedExcel,
+            saveInternalMakeupLink, saveAutoDropoutLimit,
+            showAutoDroppedDetails, purgeAutoDroppedFromCloud, exportAutoDroppedExcel,
+            showCompensatedDetails, exportCompensatedExcel,
             showRemainingMainAbsenteesDetails, exportRemainingMainAbsenteesExcel,
             openDashboard, openAssistantsView, openTeacherView, refreshCurrentTeacher,
             addTeacher, deleteTeacher,
@@ -2380,7 +2780,7 @@
             updateStatsWidgets, showAbsenteesDetails, exportAbsenteesExcel,
             showNewStudentsDetails, showRepeatedAbsenteesDetails, exportRepeatedAbsenteesExcel,
             exportSingleSession, exportWeekSession, deleteSession, deleteAllSessions,
-            toggleFolder, renderMatrix, filterMatrix, exportMatrixExcel, printMatrix
+            toggleFolder, renderMatrix, filterMatrix, toggleShowDroppedInMatrix, exportMatrixExcel, printMatrix
         });
     </script>
 </body>
