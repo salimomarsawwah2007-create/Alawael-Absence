@@ -157,6 +157,7 @@
             .att-yes { background-color: #e8f5e9 !important; color: #2e7d32 !important; -webkit-print-color-adjust: exact; }
             .att-makeup { background-color: #fff3cd !important; color: #e65100 !important; -webkit-print-color-adjust: exact; }
             .att-no { background-color: #ffebee !important; color: #c62828 !important; -webkit-print-color-adjust: exact; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
@@ -274,6 +275,7 @@
                         <label class="check-pill"><input type="checkbox" id="perm-export" checked> <span>📥 تصدير Excel وطباعة PDF</span></label>
                         <label class="check-pill"><input type="checkbox" id="perm-upload"> <span>📤 رفع شيتات حضور يدوياً</span></label>
                         <label class="check-pill"><input type="checkbox" id="perm-delete"> <span>🗑️ حذف حصص</span></label>
+                        <label class="check-pill"><input type="checkbox" id="perm-delete-student" checked> <span>🚫 حذف / فصل طلاب من المدرس</span></label>
                     </div>
                 </div>
 
@@ -291,6 +293,7 @@
             <div class="teacher-view-header">
                 <h2>👨‍🏫 كنترول: <span id="current-teacher-name"></span></h2>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn-back" id="btn-removed-students" style="background: rgba(234,84,85,0.18); border-color: rgba(234,84,85,0.45); color:#ff7b7c; display:none;" onclick="showRemovedStudentsModal()">🚫 المحذوفين (0)</button>
                     <button class="btn-back" style="background: rgba(40,199,111,0.18); border-color: rgba(40,199,111,0.45); color:#28c76f;" onclick="refreshCurrentTeacher()">🔄 تحديث</button>
                     <button class="btn-back" id="btn-back-dashboard" onclick="openDashboard()">🔙 رجوع للرئيسية</button>
                 </div>
@@ -573,6 +576,58 @@
             return Number(t.autoDropoutLimit);
         }
 
+        window._studentActionCache = {};
+        let _studentActionSeq = 0;
+        function registerStudentAction(teacherId, st) {
+            const key = 'sa_' + (++_studentActionSeq);
+            window._studentActionCache[key] = {
+                teacherId,
+                student: {
+                    code: (st && st.code) ? String(st.code).trim() : 'ضيف',
+                    name: (st && st.name) ? String(st.name).trim() : '',
+                    phone: (st && st.phone) ? String(st.phone).trim() : 'لا يوجد',
+                    parentPhone: (st && st.parentPhone) ? String(st.parentPhone).trim() : 'لا يوجد'
+                }
+            };
+            return key;
+        }
+
+        function isSameStudent(a, b) {
+            if (!a || !b) return false;
+            const cA = (a.code && String(a.code).trim() !== '' && String(a.code).trim() !== 'ضيف') ? String(a.code).trim() : '';
+            const cB = (b.code && String(b.code).trim() !== '' && String(b.code).trim() !== 'ضيف') ? String(b.code).trim() : '';
+            if (cA && cB) return cA === cB;
+            const nA = normalizeArabic(a.name);
+            const nB = normalizeArabic(b.name);
+            return Boolean(nA && nB && nA === nB);
+        }
+
+        function getTeacherRemovedStudents(teacherId) {
+            const t = teachersMap[teacherId];
+            return (t && Array.isArray(t.removedStudents)) ? t.removedStudents : [];
+        }
+
+        function isStudentRemovedFromTeacher(teacherId, st) {
+            const removed = getTeacherRemovedStudents(teacherId);
+            if (removed.length === 0 || !st) return false;
+            return removed.some(r => isSameStudent(r, st));
+        }
+
+        function canDeleteStudents() {
+            if (isAdmin()) return true;
+            if (!currentUserProfile) return false;
+            const perms = currentUserProfile.permissions || {};
+            return perms.canDeleteStudent !== false;
+        }
+
+        function updateRemovedStudentsBtn() {
+            const btn = document.getElementById('btn-removed-students');
+            if (!btn || !currentTeacherId || !teachersMap[currentTeacherId]) return;
+            const count = getTeacherRemovedStudents(currentTeacherId).length;
+            btn.textContent = `🚫 المحذوفين (${count})`;
+            btn.style.display = (canDeleteStudents() || count > 0) ? 'inline-block' : 'none';
+        }
+
         // ===================== محرك تحليل الطلاب والمنقطعين التلقائي =====================
         function analyzeTeacherAttendance(teacherId) {
             const units = getEffectiveSessions(teacherId);
@@ -716,7 +771,7 @@
 
                 if (user.email === SUPER_ADMIN_EMAIL) {
                     if (!userSnap.exists()) {
-                        currentUserProfile = { uid: user.uid, name: 'الإدارة العامة', username: 'admin', email: user.email, role: 'admin', active: true, allowedTeachers: [], permissions: { canUpload: true, canDelete: true, canExport: true, canSync: true } };
+                        currentUserProfile = { uid: user.uid, name: 'الإدارة العامة', username: 'admin', email: user.email, role: 'admin', active: true, allowedTeachers: [], permissions: { canUpload: true, canDelete: true, canDeleteStudent: true, canExport: true, canSync: true } };
                         await setDoc(userRef, { ...currentUserProfile, createdAt: serverTimestamp() });
                     } else {
                         currentUserProfile = { uid: user.uid, ...userSnap.data(), role: 'admin', active: true };
@@ -835,7 +890,8 @@
                 sessionsCount: Number(data.sessionsCount || 0),
                 syncLinks: Array.isArray(data.syncLinks) ? data.syncLinks : [],
                 makeupForTeacherId: data.makeupForTeacherId ? String(data.makeupForTeacherId) : '',
-                autoDropoutLimit: (data.autoDropoutLimit !== undefined && data.autoDropoutLimit !== null) ? Number(data.autoDropoutLimit) : DEFAULT_AUTO_DROPOUT_LIMIT
+                autoDropoutLimit: (data.autoDropoutLimit !== undefined && data.autoDropoutLimit !== null) ? Number(data.autoDropoutLimit) : DEFAULT_AUTO_DROPOUT_LIMIT,
+                removedStudents: Array.isArray(data.removedStudents) ? data.removedStudents : []
             });
             if (isAdmin()) {
                 const snap = await getDocs(collection(db, 'teachers'));
@@ -926,8 +982,8 @@
             showLoader('جاري إضافة الأستاذ...');
             try {
                 const newRef = doc(collection(db, 'teachers'));
-                await setDoc(newRef, { name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '', autoDropoutLimit: DEFAULT_AUTO_DROPOUT_LIMIT, createdAt: serverTimestamp() });
-                teachersMap[newRef.id] = { id: newRef.id, name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '', autoDropoutLimit: DEFAULT_AUTO_DROPOUT_LIMIT };
+                await setDoc(newRef, { name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '', autoDropoutLimit: DEFAULT_AUTO_DROPOUT_LIMIT, removedStudents: [], createdAt: serverTimestamp() });
+                teachersMap[newRef.id] = { id: newRef.id, name, weeklyMode: false, sessionsCount: 0, syncLinks: [], makeupForTeacherId: '', autoDropoutLimit: DEFAULT_AUTO_DROPOUT_LIMIT, removedStudents: [] };
                 sessionsCache[newRef.id] = {};
                 input.value = '';
                 renderTeachersGrid(); hideLoader();
@@ -993,7 +1049,8 @@
                     perms.canSync ? '<span class="perm-tag" style="background:rgba(40,199,111,0.2);color:#28c76f;border-color:rgba(40,199,111,0.45);">⚡ سحب تلقائي</span>' : '',
                     perms.canExport ? '<span class="perm-tag">📥 تصدير وطباعة</span>' : '',
                     perms.canUpload ? '<span class="perm-tag">📤 رفع يدوي</span>' : '',
-                    perms.canDelete ? '<span class="perm-tag">🗑️ حذف حصص</span>' : ''
+                    perms.canDelete ? '<span class="perm-tag">🗑️ حذف حصص</span>' : '',
+                    perms.canDeleteStudent !== false ? '<span class="perm-tag" style="background:rgba(234,84,85,0.2);color:#ff7b7c;border-color:rgba(234,84,85,0.45);">🚫 حذف طلاب</span>' : ''
                 ].join('') || '<span class="perm-tag">👀 متابعة فقط</span>';
                 const statusBadge = a.active ? '<span class="status-badge status-ok">نشط</span>' : '<span class="status-badge status-off">موقوف</span>';
                 return `<div class="assistant-card"><div style="flex:1; min-width:240px;"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;"><strong style="color:#fff; font-size:16px;">${escapeHtml(a.name)}</strong><span style="color:#a5a8b6; font-size:13px;" dir="ltr">(${escapeHtml(a.username)})</span>${statusBadge}</div><div style="margin-bottom:4px;">${tTags}</div><div>${pTags}</div></div><div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn-action" style="background:#7367f0; padding:6px 11px; font-size:12px;" onclick="openEditAssistant('${a.uid}')">✏️ تعديل</button><button class="btn-action" style="background:${a.active ? '#ff9f43' : '#28c76f'}; padding:6px 11px; font-size:12px;" onclick="toggleAssistantActive('${a.uid}', ${!a.active})">${a.active ? '⏸️ إيقاف' : '▶️ تفعيل'}</button><button class="btn-action" style="background:#25D366; padding:6px 11px; font-size:12px;" onclick="copyAssistantInvite('${escapeHtml(a.username)}', '${escapeHtml(a.name)}')">📋 نسخ للواتساب</button><button class="btn-delete-session" onclick="deleteAssistant('${a.uid}', '${escapeHtml(a.name)}')">🗑️</button></div></div>`;
@@ -1006,7 +1063,7 @@
             const username = document.getElementById('asst-username').value.trim().toLowerCase();
             const password = document.getElementById('asst-password').value;
             const checkedTeachers = Array.from(document.querySelectorAll('#asst-teachers-checkboxes input:checked')).map(cb => cb.value);
-            const permissions = { canSync: document.getElementById('perm-sync').checked, canExport: document.getElementById('perm-export').checked, canUpload: document.getElementById('perm-upload').checked, canDelete: document.getElementById('perm-delete').checked };
+            const permissions = { canSync: document.getElementById('perm-sync').checked, canExport: document.getElementById('perm-export').checked, canUpload: document.getElementById('perm-upload').checked, canDelete: document.getElementById('perm-delete').checked, canDeleteStudent: document.getElementById('perm-delete-student').checked };
 
             if (!name || !username || !password) { Swal.fire('بيانات ناقصة', 'اكتب الاسم واسم المستخدم وكلمة المرور.', 'warning'); return; }
             if (!/^[a-z0-9._-]+$/.test(username)) { Swal.fire('اسم مستخدم غير صالح', 'استخدم حروف إنجليزية وأرقام فقط بدون مسافات.', 'warning'); return; }
@@ -1068,14 +1125,14 @@
 
             const { value: formValues } = await Swal.fire({
                 title: `تعديل حساب: ${asst.name}`, background: '#1e1e2d', color: '#fff', width: '600px',
-                html: `<div style="text-align:right;"><label style="font-size:13px; color:#aaa;">الاسم:</label><input id="swal-edit-name" class="swal2-input" style="width:100%; margin:6px 0 14px 0; background:#141422; color:#fff;" value="${escapeHtml(asst.name)}"><label style="font-size:13px; color:#00bcd4; font-weight:bold;">المدرسين المسموح بهم:</label><div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:180px; overflow-y:auto; margin:8px 0 14px 0;">${teachersHtml}</div><label style="font-size:13px; color:#ff9f43; font-weight:bold;">الصلاحيات:</label><div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-sync" ${perms.canSync ? 'checked' : ''}> ⚡ سحب الحضور تلقائياً من السيستم الرئيسي</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-export" ${perms.canExport ? 'checked' : ''}> 📥 تصدير Excel وطباعة PDF</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-upload" ${perms.canUpload ? 'checked' : ''}> 📤 رفع شيتات حضور يدوياً</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-delete" ${perms.canDelete ? 'checked' : ''}> 🗑️ حذف حصص</label></div></div>`,
+                html: `<div style="text-align:right;"><label style="font-size:13px; color:#aaa;">الاسم:</label><input id="swal-edit-name" class="swal2-input" style="width:100%; margin:6px 0 14px 0; background:#141422; color:#fff;" value="${escapeHtml(asst.name)}"><label style="font-size:13px; color:#00bcd4; font-weight:bold;">المدرسين المسموح بهم:</label><div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:180px; overflow-y:auto; margin:8px 0 14px 0;">${teachersHtml}</div><label style="font-size:13px; color:#ff9f43; font-weight:bold;">الصلاحيات:</label><div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-sync" ${perms.canSync ? 'checked' : ''}> ⚡ سحب الحضور تلقائياً من السيستم الرئيسي</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-export" ${perms.canExport ? 'checked' : ''}> 📥 تصدير Excel وطباعة PDF</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-upload" ${perms.canUpload ? 'checked' : ''}> 📤 رفع شيتات حضور يدوياً</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-delete" ${perms.canDelete ? 'checked' : ''}> 🗑️ حذف حصص</label><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="swal-perm-delete-student" ${perms.canDeleteStudent !== false ? 'checked' : ''}> 🚫 حذف / فصل طلاب من المدرس</label></div></div>`,
                 showCancelButton: true, confirmButtonText: '💾 حفظ التعديلات', cancelButtonText: 'إلغاء',
                 preConfirm: () => {
                     const name = document.getElementById('swal-edit-name').value.trim();
                     const allowedTeachers = Array.from(document.querySelectorAll('.edit-t-cb:checked')).map(c => c.value);
                     if (!name) { Swal.showValidationMessage('اكتب الاسم'); return false; }
                     if (allowedTeachers.length === 0) { Swal.showValidationMessage('اختر مدرس واحد على الأقل'); return false; }
-                    return { name, allowedTeachers, permissions: { canSync: document.getElementById('swal-perm-sync').checked, canExport: document.getElementById('swal-perm-export').checked, canUpload: document.getElementById('swal-perm-upload').checked, canDelete: document.getElementById('swal-perm-delete').checked } };
+                    return { name, allowedTeachers, permissions: { canSync: document.getElementById('swal-perm-sync').checked, canExport: document.getElementById('swal-perm-export').checked, canUpload: document.getElementById('swal-perm-upload').checked, canDelete: document.getElementById('swal-perm-delete').checked, canDeleteStudent: document.getElementById('swal-perm-delete-student').checked } };
                 }
             });
             if (formValues) {
@@ -1294,7 +1351,7 @@
                 if (!sessionsCache[currentTeacherId]) sessionsCache[currentTeacherId] = {};
                 const tSessions = sessionsCache[currentTeacherId];
                 const modifiedDates = new Set();
-                let totalAddedStudents = 0;
+                let totalAddedStudents = 0, skippedRemovedCount = 0;
 
                 for (const f of result.files) {
                     const wb = XLSX.read(base64ToUint8Array(f.base64), { type: 'array' });
@@ -1305,12 +1362,12 @@
                     if (datesFound.length > 0) {
                         datesFound.forEach(d => {
                             if (!tSessions[d]) tSessions[d] = [];
-                            bulkResult.data[d].forEach(st => { if (!tSessions[d].some(s => s.name === st.name)) { tSessions[d].push(st); totalAddedStudents++; } });
+                            bulkResult.data[d].forEach(st => { if (isStudentRemovedFromTeacher(currentTeacherId, st)) { skippedRemovedCount++; return; } if (!tSessions[d].some(s => isSameStudent(s, st))) { tSessions[d].push(st); totalAddedStudents++; } });
                             modifiedDates.add(d);
                         });
                     } else if (bulkResult.data['unknown_date'] && bulkResult.data['unknown_date'].length > 0 && dateFrom === dateTo) {
                         if (!tSessions[dateFrom]) tSessions[dateFrom] = [];
-                        bulkResult.data['unknown_date'].forEach(st => { if (!tSessions[dateFrom].some(s => s.name === st.name)) { tSessions[dateFrom].push(st); totalAddedStudents++; } });
+                        bulkResult.data['unknown_date'].forEach(st => { if (isStudentRemovedFromTeacher(currentTeacherId, st)) { skippedRemovedCount++; return; } if (!tSessions[dateFrom].some(s => isSameStudent(s, st))) { tSessions[dateFrom].push(st); totalAddedStudents++; } });
                         modifiedDates.add(dateFrom);
                     }
                 }
@@ -1333,7 +1390,8 @@
                     ? `<br><span style="color:#ff9f43;">🧹 تم استبعاد <b>${postAnalysis.droppedStudents.length}</b> طالب منقطع تلقائياً (أكتر من ${postAnalysis.limit} حصص) من المجموعة والغياب.</span>`
                     : '';
                 hideLoader();
-                Swal.fire({ title: 'تم السحب والتحديث بنجاح! ⚡', html: `تم تحديث <b>${datesArr.length}</b> أيام حضور (${datesArr.join(' ، ')})<br>وإضافة <b>${totalAddedStudents}</b> سجل حضور جديد، وتم تحديث الغياب والربط الداخلي تلقائياً.${dropoutNote}`, icon: 'success', background: '#1e1e2d', color: '#fff' });
+                const removedSkipNote = skippedRemovedCount > 0 ? `<br><span style="color:#ff7b7c;">🚫 تم تجاهل <b>${skippedRemovedCount}</b> سجل لطلاب محذوفين من هذا المدرس.</span>` : '';
+                Swal.fire({ title: 'تم السحب والتحديث بنجاح! ⚡', html: `تم تحديث <b>${datesArr.length}</b> أيام حضور (${datesArr.join(' ، ')})<br>وإضافة <b>${totalAddedStudents}</b> سجل حضور جديد، وتم تحديث الغياب والربط الداخلي تلقائياً.${dropoutNote}${removedSkipNote}`, icon: 'success', background: '#1e1e2d', color: '#fff' });
             } catch (err) {
                 console.error('Sync Error:', err);
                 hideLoader();
@@ -1364,11 +1422,14 @@
 
                 const canBack = isAdmin() || Object.keys(teachersMap).length > 1;
                 document.getElementById('btn-back-dashboard').style.display = canBack ? 'inline-block' : 'none';
-                document.getElementById('teacher-scoped-search').style.display = canBack ? 'none' : 'block';
+                document.getElementById('teacher-scoped-search').style.display = 'block';
+                document.getElementById('t-search-code').value = '';
+                document.getElementById('t-search-other').value = '';
                 document.getElementById('upload-section-box').style.display = hasPermission('canUpload') ? 'block' : 'none';
                 document.getElementById('btn-export-matrix').style.display = hasPermission('canExport') ? 'inline-block' : 'none';
                 document.getElementById('btn-print-matrix').style.display = hasPermission('canExport') ? 'inline-block' : 'none';
 
+                updateRemovedStudentsBtn();
                 updateSyncSectionUI();
                 renderInternalLinkUI();
                 renderSessionsList();
@@ -1388,10 +1449,11 @@
                     teachersMap[currentTeacherId].syncLinks = Array.isArray(data.syncLinks) ? data.syncLinks : [];
                     teachersMap[currentTeacherId].makeupForTeacherId = data.makeupForTeacherId ? String(data.makeupForTeacherId) : '';
                     teachersMap[currentTeacherId].autoDropoutLimit = (data.autoDropoutLimit !== undefined && data.autoDropoutLimit !== null) ? Number(data.autoDropoutLimit) : DEFAULT_AUTO_DROPOUT_LIMIT;
+                    teachersMap[currentTeacherId].removedStudents = Array.isArray(data.removedStudents) ? data.removedStudents : [];
                     document.getElementById('weekly-merge-toggle').checked = teachersMap[currentTeacherId].weeklyMode;
                 }
                 await Promise.all([loadTeacherSessions(currentTeacherId, true), loadLinkedSessionsForTeacher(currentTeacherId, true)]);
-                updateSyncSectionUI(); renderInternalLinkUI(); renderSessionsList();
+                updateRemovedStudentsBtn(); updateSyncSectionUI(); renderInternalLinkUI(); renderSessionsList();
                 if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
                 hideLoader();
                 Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1800 }).fire({ icon: 'success', title: 'تم التحديث' });
@@ -1409,7 +1471,8 @@
             if (!t.weeklyMode) {
                 return dates.map(d => {
                     const dStr = String(d || '');
-                    const students = Array.isArray(sessions[d]) ? sessions[d] : normalizeSessionStudents(sessions[d]);
+                    const rawStudents = Array.isArray(sessions[d]) ? sessions[d] : normalizeSessionStudents(sessions[d]);
+                    const students = rawStudents.filter(st => !isStudentRemovedFromTeacher(teacherId, st));
                     return { key: dStr, startDate: dStr, endDate: dStr, dates: [dStr], baseStudents: [...students], makeupDates: [], makeupOnlyStudents: [], makeupSources: [], label: `حصة ${dStr}`, shortLabel: dStr.length >= 5 ? dStr.substring(5) : dStr, students: [...students] };
                 });
             }
@@ -1430,7 +1493,7 @@
                 w.dates.forEach(d => {
                     const dayList = Array.isArray(sessions[d]) ? sessions[d] : normalizeSessionStudents(sessions[d]);
                     dayList.forEach(st => {
-                        if (st && st.name && !hasStudentInSet(st, seenKeys)) {
+                        if (st && st.name && !isStudentRemovedFromTeacher(teacherId, st) && !hasStudentInSet(st, seenKeys)) {
                             const n = normalizeArabic(st.name); if (n) seenKeys.add('N:' + n);
                             const c = String(st.code || '').trim(); if (c && c !== 'ضيف') seenKeys.add('C:' + c);
                             uniqueStudents.push(st);
@@ -1477,7 +1540,7 @@
                             makeupSources.add(mk.name);
                             const mkList = Array.isArray(mkSessions[md]) ? mkSessions[md] : normalizeSessionStudents(mkSessions[md]);
                             mkList.forEach(st => {
-                                if (st && st.name && !hasStudentInSet(st, seenKeys)) {
+                                if (st && st.name && !isStudentRemovedFromTeacher(teacherId, st) && !hasStudentInSet(st, seenKeys)) {
                                     const n = normalizeArabic(st.name); if (n) seenKeys.add('N:' + n);
                                     const c = String(st.code || '').trim(); if (c && c !== 'ضيف') seenKeys.add('C:' + c);
                                     makeupOnlyStudents.push({ ...st, makeupGroup: mk.name, makeupDate: md });
@@ -1586,13 +1649,13 @@
                     if (datesFound.length > 0) {
                         datesFound.forEach(d => {
                             if (!tSessions[d]) tSessions[d] = [];
-                            bulkResult.data[d].forEach(st => { if (!tSessions[d].some(s => s.name === st.name)) tSessions[d].push(st); });
+                            bulkResult.data[d].forEach(st => { if (!isStudentRemovedFromTeacher(currentTeacherId, st) && !tSessions[d].some(s => isSameStudent(s, st))) tSessions[d].push(st); });
                             modifiedDates.add(d);
                         });
                         const manualDate = document.getElementById('session-date').value;
                         if (bulkResult.data["unknown_date"] && bulkResult.data["unknown_date"].length > 0 && manualDate) {
                             if (!tSessions[manualDate]) tSessions[manualDate] = [];
-                            bulkResult.data["unknown_date"].forEach(st => { if (!tSessions[manualDate].some(s => s.name === st.name)) tSessions[manualDate].push(st); });
+                            bulkResult.data["unknown_date"].forEach(st => { if (!isStudentRemovedFromTeacher(currentTeacherId, st) && !tSessions[manualDate].some(s => isSameStudent(s, st))) tSessions[manualDate].push(st); });
                             modifiedDates.add(manualDate);
                         }
                     } else {
@@ -1601,7 +1664,7 @@
                         const allSts = bulkResult.data["unknown_date"] || [];
                         if (allSts.length > 0) {
                             if (!tSessions[sDate]) tSessions[sDate] = [];
-                            allSts.forEach(st => { if (!tSessions[sDate].some(s => s.name === st.name)) tSessions[sDate].push(st); });
+                            allSts.forEach(st => { if (!isStudentRemovedFromTeacher(currentTeacherId, st) && !tSessions[sDate].some(s => isSameStudent(s, st))) tSessions[sDate].push(st); });
                             modifiedDates.add(sDate);
                         }
                     }
@@ -1665,7 +1728,7 @@
                     if (folder.makeupDates && folder.makeupDates.length > 0) {
                         subHtml += `<div class="session-sub-item" style="border-color:rgba(255,159,67,0.4); background:rgba(255,159,67,0.08);"><div><span style="color:#ff9f43; font-weight:bold;">🔄 تعويض مرتبط (${folder.makeupSources.join('، ')}) — ${folder.makeupDates.join(' ، ')}</span><span style="font-size:13px; margin-right:10px; color:#fff;">(+${folder.makeupOnlyStudents.length} طالب عوّضوا)</span></div></div>`;
                     }
-                    html += `<div class="folder-container fade-in"><div class="folder-header" onclick="toggleFolder(${fIndex})"><div style="display: flex; align-items: center; gap: 10px; flex-wrap:wrap;"><span style="font-size: 18px;">📁</span><strong style="color: #fff;">📅 ${folderTitle}</strong>${makeupCountBadge}</div><div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><span style="font-size: 12px; background: rgba(115,103,240,0.3); color: #fff; padding: 4px 12px; border-radius: 20px;">${folder.dates.length} أيام (${folder.students.length} طالب إجمالي)</span>${canExp ? `<button class="btn-action" style="background: #7367f0; padding: 4px 10px; font-size: 12px; border-radius: 6px;" onclick="exportWeekSession('${folder.key}', event)">📥 تصدير الأسبوع</button>` : ''}<span style="color: #00bcd4; font-weight: bold; font-size: 13px;" id="folder-arrow-${fIndex}">▼ افتح الفولدر</span></div></div><div class="folder-content" id="folder-content-${fIndex}">${subHtml}</div></div>`;
+                    html += `<div class="folder-container fade-in"><div class="folder-header" onclick="toggleFolder(${fIndex})"><div style="display: flex; align-items: center; gap: 10px; flex-wrap:wrap;"><span style="font-size: 18px;">📁</span><strong style="color: #fff;">📅 ${folderTitle}</strong>${makeupCountBadge}</div><div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><span style="font-size: 12px; background: rgba(115,103,240,0.3); color: #fff; padding: 4px 12px; border-radius: 20px;">${folder.dates.length} أيام (${folder.students.length} طالب إجمالي)</span>${canExp ? `<button class="btn-action" style="background: #7367f0; padding: 4px 10px; font-size: 12px; border-radius: 6px;" onclick="exportWeekSession('${folder.key}', event)">📥 تصدير الأسبوع</button>` : ''}${canDel ? `<button class="btn-delete-session" style="padding: 4px 10px; font-size: 12px; border-radius: 6px;" onclick="deleteWeekSession('${folder.key}', event)">🗑️ حذف الأسبوع</button>` : ''}<span style="color: #00bcd4; font-weight: bold; font-size: 13px;" id="folder-arrow-${fIndex}">▼ افتح الفولدر</span></div></div><div class="folder-content" id="folder-content-${fIndex}">${subHtml}</div></div>`;
                 });
             } else {
                 units.forEach(u => {
@@ -2171,7 +2234,8 @@
             }
             window.currentRepeatedAbsentees.sort((a, b) => b.consecutiveAbs - a.consecutiveAbs);
             let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportRepeatedAbsenteesExcel()" style="background: #ff4757; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة الإنذار (Excel)</button></div>` : '';
-            html += '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(255, 71, 87, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">غياب متتالي</th><th style="padding:10px;">ولي الأمر (إنذار)</th></tr>';
+            const canDelSt = canDeleteStudents();
+            html += `<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(255, 71, 87, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">غياب متتالي</th><th style="padding:10px;">ولي الأمر (إنذار)</th>${canDelSt ? '<th style="padding:10px;">حذف</th>' : ''}</tr>`;
             window.currentRepeatedAbsentees.forEach(s => {
                 let waHtml = '-';
                 if (s.parentPhone && s.parentPhone !== 'لا يوجد') {
@@ -2180,7 +2244,8 @@
                     const msg = encodeURIComponent(`⚠️ إنذار من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${s.name}) عن حصص مستر (${currentTeacherName()}) لمدة ${s.consecutiveAbs} حصص متتالية!\nبرجاء سرعة المتابعة قبل الاستبعاد التلقائي من المجموعة.`);
                     waHtml = `<span dir="ltr">${escapeHtml(s.parentPhone)}</span> <a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px; font-size:16px;">💬</a>`;
                 }
-                html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px; color:#ff4757; font-weight:bold;">${s.consecutiveAbs}</td><td style="padding:8px;">${waHtml}</td></tr>`;
+                const delCell = canDelSt ? `<td style="padding:6px;"><button class="btn-delete-session" style="padding:4px 8px; font-size:12px;" title="حذف الطالب من هذا المدرس فقط" onclick="promptRemoveStudentByKey('${registerStudentAction(currentTeacherId, s)}', event)">🚫</button></td>` : '';
+                html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px; color:#ff4757; font-weight:bold;">${s.consecutiveAbs}</td><td style="padding:8px;">${waHtml}</td>${delCell}</tr>`;
             });
             html += '</table></div>';
             Swal.fire({ title: '🚨 إنذار غياب متكرر (قبل الاستبعاد)', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ff4757', confirmButtonText: 'إغلاق' });
@@ -2192,7 +2257,8 @@
             const linkedMakeupNames = linkedMakeups.map(m => m.name).join(' أو ');
 
             let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportAbsenteesExcel()" style="background: #28c76f; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة الغياب (Excel)</button></div>` : '';
-            html += '<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(234, 84, 85, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">رقم الطالب</th><th style="padding:10px;">ولي الأمر</th></tr>';
+            const canDelSt = canDeleteStudents();
+            html += `<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(234, 84, 85, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">رقم الطالب</th><th style="padding:10px;">ولي الأمر</th>${canDelSt ? '<th style="padding:10px;">حذف</th>' : ''}</tr>`;
             const makeWa = (phone, name, isParent) => {
                 if (!phone || phone === 'لا يوجد') return '-';
                 let clean = phone.toString().replace(/\s+/g, '');
@@ -2210,7 +2276,8 @@
                 return `<span dir="ltr">${escapeHtml(phone)}</span> <a href="https://wa.me/${clean}?text=${encodeURIComponent(text)}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px; font-size:16px;">💬</a>`;
             };
             window.currentLastAbsentees.forEach(s => {
-                html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${makeWa(s.phone, s.name, false)}</td><td style="padding:8px;">${makeWa(s.parentPhone, s.name, true)}</td></tr>`;
+                const delCell = canDelSt ? `<td style="padding:6px;"><button class="btn-delete-session" style="padding:4px 8px; font-size:12px;" title="حذف الطالب من هذا المدرس فقط" onclick="promptRemoveStudentByKey('${registerStudentAction(currentTeacherId, s)}', event)">🚫</button></td>` : '';
+                html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${makeWa(s.phone, s.name, false)}</td><td style="padding:8px;">${makeWa(s.parentPhone, s.name, true)}</td>${delCell}</tr>`;
             });
             html += '</table></div>';
             Swal.fire({ title: window.currentLastUnitHasMakeup ? '📋 الغياب النهائي (بعد التعويض والمنقطعين)' : '📋 بيانات الطلاب الغائبين (النشطين فقط)', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ea5455', confirmButtonText: 'إغلاق' });
@@ -2250,6 +2317,48 @@
             } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
         }
 
+        async function deleteWeekSession(weekKey, event) {
+            if (event) event.stopPropagation();
+            if (!hasPermission('canDelete')) return;
+            const weekUnit = getEffectiveSessions(currentTeacherId).find(u => u.key === weekKey);
+            if (!weekUnit || !weekUnit.dates || weekUnit.dates.length === 0) return;
+            const datesToDelete = [...weekUnit.dates];
+            const titleText = datesToDelete.length === 1
+                ? `حذف يوم ${datesToDelete[0]}؟`
+                : `حذف الأسبوع بالكامل (${datesToDelete.length} أيام)؟`;
+            const res = await Swal.fire({
+                title: titleText,
+                html: `سيتم حذف الأيام التالية دفعة واحدة:<br><b style="color:#ff9f43; direction:ltr; display:inline-block; margin-top:8px;">${datesToDelete.join(' ، ')}</b>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ea5455',
+                confirmButtonText: 'نعم، احذف الأسبوع',
+                cancelButtonText: 'إلغاء',
+                background: '#1e1e2d',
+                color: '#fff'
+            });
+            if (!res.isConfirmed) return;
+            showLoader('جاري حذف أيام الأسبوع بالكامل...');
+            try {
+                const batch = writeBatch(db);
+                datesToDelete.forEach(d => {
+                    batch.delete(doc(db, 'teachers', currentTeacherId, 'sessions', d));
+                });
+                await batch.commit();
+                datesToDelete.forEach(d => {
+                    delete sessionsCache[currentTeacherId][d];
+                });
+                const newCount = Object.keys(sessionsCache[currentTeacherId]).length;
+                teachersMap[currentTeacherId].sessionsCount = newCount;
+                if (hasPermission('canUpload') || hasPermission('canSync')) await updateDoc(doc(db, 'teachers', currentTeacherId), { sessionsCount: newCount }).catch(() => {});
+                renderSessionsList();
+                document.getElementById('matrix-container').style.display = 'none';
+                document.getElementById('matrix-actions').style.display = 'none';
+                hideLoader();
+                Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 }).fire({ icon: 'success', title: `تم حذف الأسبوع (${datesToDelete.length} أيام) بنجاح` });
+            } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
+        }
+
         async function deleteAllSessions() {
             if (!hasPermission('canDelete')) return;
             const dates = Object.keys(getTeacherSessionsObj(currentTeacherId));
@@ -2272,6 +2381,180 @@
                 hideLoader();
                 Swal.fire('تم الحذف', '', 'success');
             } catch (err) { hideLoader(); Swal.fire('خطأ', err.message, 'error'); }
+        }
+
+        // ===================== حذف / فصل طالب من مدرس معين فقط =====================
+        function promptRemoveStudentByKey(actionKey, event) {
+            if (event) event.stopPropagation();
+            const item = window._studentActionCache[actionKey];
+            if (!item || !item.teacherId || !item.student) return;
+            removeStudentFromTeacher(item.teacherId, item.student);
+        }
+
+        async function removeStudentFromTeacher(teacherId, studentObj) {
+            if (!canDeleteStudents()) {
+                Swal.fire('غير مسموح', 'ليس لديك صلاحية حذف الطلاب.', 'warning');
+                return;
+            }
+            const t = teachersMap[teacherId];
+            if (!t || !studentObj || !studentObj.name) return;
+
+            const res = await Swal.fire({
+                title: `🚫 حذف الطالب من (${t.name})؟`,
+                background: '#1e1e2d',
+                color: '#fff',
+                width: '540px',
+                html: `<div style="text-align:right; font-size:14px; line-height:1.9; color:#ddd;">
+                    <div style="background:rgba(234,84,85,0.12); border:1px solid rgba(234,84,85,0.4); padding:10px 12px; border-radius:8px; margin-bottom:12px;">
+                        <b>الطالب:</b> ${escapeHtml(studentObj.name)}<br>
+                        <b>الكود:</b> ${escapeHtml(studentObj.code || 'ضيف')}<br>
+                        <b>المدرس:</b> <span style="color:#ff9f43;">${escapeHtml(t.name)}</span>
+                    </div>
+                    <div style="color:#28c76f; font-size:13px; margin-bottom:10px;">✅ <b>ملحوظة مهمة:</b> هيتم مسح الطالب من سجل <b>${escapeHtml(t.name)}</b> فقط (ومنع عودته مع السحب التلقائي)، <b>ولن يتأثر سجله عند باقي المدرسين نهائياً</b>.</div>
+                    <label style="display:block; font-size:13px; color:#bbb; margin-bottom:4px;">سبب الحذف / الفصل (اختياري):</label>
+                    <input id="swal-remove-reason" class="swal2-input" style="width:100%; margin:0; background:#141422; color:#fff; font-size:13px;" placeholder="مثال: مشكلة مع المستر / فصل / تحويل">
+                </div>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ea5455',
+                confirmButtonText: '🚫 نعم، احذف الطالب من هذا المدرس',
+                cancelButtonText: 'إلغاء',
+                preConfirm: () => document.getElementById('swal-remove-reason')?.value.trim() || ''
+            });
+            if (!res.isConfirmed) return;
+
+            const reason = res.value || 'بدون سبب محدد';
+            showLoader(`جاري مسح الطالب من سجل ${t.name}...`);
+            try {
+                await loadTeacherSessions(teacherId, false);
+                const tSessions = sessionsCache[teacherId] || {};
+                const dates = Object.keys(tSessions);
+
+                // 1) مسح الطالب من كل شيتات الحصص الخاصة بهذا المدرس فقط
+                let batch = writeBatch(db), opCount = 0, modifiedSessionsCount = 0;
+                const updatedSessionsLocal = {};
+                for (const d of dates) {
+                    const orig = Array.isArray(tSessions[d]) ? tSessions[d] : [];
+                    const filtered = orig.filter(st => !isSameStudent(st, studentObj));
+                    if (filtered.length !== orig.length) {
+                        updatedSessionsLocal[d] = filtered;
+                        batch.set(doc(db, 'teachers', teacherId, 'sessions', d), { date: d, students: filtered, updatedAt: serverTimestamp() });
+                        opCount++;
+                        modifiedSessionsCount++;
+                        if (opCount >= 400) { await batch.commit(); batch = writeBatch(db); opCount = 0; }
+                    }
+                }
+                if (opCount > 0) await batch.commit();
+                Object.keys(updatedSessionsLocal).forEach(d => { tSessions[d] = updatedSessionsLocal[d]; });
+
+                // 2) إضافة الطالب لقائمة المحذوفين/المفصولين الخاصة بهذا المدرس فقط (لمنع عودته عند السحب التلقائي)
+                const existingRemoved = getTeacherRemovedStudents(teacherId);
+                const newEntry = {
+                    code: studentObj.code || 'ضيف',
+                    name: studentObj.name,
+                    phone: studentObj.phone || 'لا يوجد',
+                    parentPhone: studentObj.parentPhone || 'لا يوجد',
+                    reason,
+                    removedBy: (currentUserProfile && (currentUserProfile.name || currentUserProfile.username)) || 'مستخدم',
+                    removedAt: new Date().toISOString().split('T')[0]
+                };
+                const updatedRemoved = existingRemoved.filter(r => !isSameStudent(r, studentObj));
+                updatedRemoved.unshift(newEntry);
+
+                let banListSaved = true;
+                try {
+                    await updateDoc(doc(db, 'teachers', teacherId), { removedStudents: updatedRemoved });
+                    teachersMap[teacherId].removedStudents = updatedRemoved;
+                } catch (e) {
+                    banListSaved = false;
+                    console.warn('Could not persist removedStudents on teacher doc:', e);
+                    teachersMap[teacherId].removedStudents = updatedRemoved;
+                }
+
+                // 3) تحديث الواجهات المفتوحة
+                if (currentTeacherId === teacherId && document.getElementById('teacher-view').style.display === 'block') {
+                    updateRemovedStudentsBtn();
+                    renderSessionsList();
+                    if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
+                    if (document.getElementById('scoped-student-profile').style.display === 'block') scopedTeacherStudentSearch();
+                }
+                if (document.getElementById('dashboard-view').style.display === 'block' && document.getElementById('advanced-student-profile').style.display === 'block') {
+                    advancedStudentSearch();
+                }
+
+                hideLoader();
+                const extraWarn = banListSaved ? '' : '<br><small style="color:#ff9f43;">⚠️ تم مسح سجلاته من الحصص، لكن تأكد من صلاحية التعديل في Firestore Rules لحفظ قائمة الحظر الدائم.</small>';
+                Swal.fire({
+                    title: 'تم حذف الطالب بنجاح! 🚫',
+                    html: `تم مسح <b>${escapeHtml(studentObj.name)}</b> من سجل <b>${escapeHtml(t.name)}</b> فقط (${modifiedSessionsCount} حصة) دون التأثير على باقي المدرسين.${extraWarn}`,
+                    icon: 'success',
+                    background: '#1e1e2d',
+                    color: '#fff'
+                });
+            } catch (err) {
+                hideLoader();
+                Swal.fire('تعذر حذف الطالب', err.message, 'error');
+            }
+        }
+
+        function showRemovedStudentsModal() {
+            if (!currentTeacherId || !teachersMap[currentTeacherId]) return;
+            const list = getTeacherRemovedStudents(currentTeacherId);
+            const canManage = canDeleteStudents();
+            if (list.length === 0) {
+                Swal.fire({
+                    title: `🚫 المحذوفين من (${currentTeacherName()})`,
+                    text: 'لا يوجد طلاب محذوفين / مفصولين من هذا المدرس حالياً. يمكنك حذف أي طالب من البحث السريع أو الدفتر الشامل أو قائمة الغياب.',
+                    icon: 'info',
+                    background: '#1e1e2d',
+                    color: '#fff'
+                });
+                return;
+            }
+
+            let html = `<div style="background:rgba(255,159,67,0.12); border:1px solid rgba(255,159,67,0.4); color:#ffd8a8; padding:9px 12px; border-radius:8px; font-size:12px; margin-bottom:12px; text-align:right; line-height:1.7;">🚫 هؤلاء الطلاب محذوفون من <b>${escapeHtml(currentTeacherName())}</b> فقط ولن تتم إضافتهم عند السحب التلقائي.<br>♻️ يمكنك فك الحظر عن أي طالب ليُسمح بعودته في الحصص القادمة.</div>`;
+            html += `<div style="max-height: 390px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:13px; color:#fff;" border="1"><tr style="background:rgba(234, 84, 85, 0.35);"><th style="padding:8px;">الكود</th><th style="padding:8px;">الاسم</th><th style="padding:8px;">السبب</th><th style="padding:8px;">بواسطة / التاريخ</th>${canManage ? '<th style="padding:8px;">إجراء</th>' : ''}</tr>`;
+            list.forEach((s, idx) => {
+                const restoreCell = canManage ? `<td style="padding:6px;"><button class="btn-action" style="background:#28c76f; padding:4px 10px; font-size:11px;" onclick="restoreRemovedStudent(${idx})">♻️ فك الحظر</button></td>` : '';
+                html += `<tr><td style="padding:7px;">${escapeHtml(s.code || 'ضيف')}</td><td style="padding:7px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:7px; color:#ff9f43;">${escapeHtml(s.reason || '-')}</td><td style="padding:7px; font-size:11px; color:#bbb;">${escapeHtml(s.removedBy || '-')}<br><span dir="ltr">${escapeHtml(s.removedAt || '')}</span></td>${restoreCell}</tr>`;
+            });
+            html += '</table></div>';
+            Swal.fire({ title: `🚫 الطلاب المحذوفين من (${currentTeacherName()}) (${list.length})`, html, width: '820px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ea5455', confirmButtonText: 'إغلاق' });
+        }
+
+        async function restoreRemovedStudent(idx) {
+            if (!canDeleteStudents() || !currentTeacherId || !teachersMap[currentTeacherId]) return;
+            const list = getTeacherRemovedStudents(currentTeacherId);
+            const target = list[idx];
+            if (!target) return;
+
+            const res = await Swal.fire({
+                title: `فك الحظر عن (${target.name})؟`,
+                text: `سيُسمح بظهور الطالب مجدداً في سجل ${currentTeacherName()} عند سحب الحضور القادم أو رفع شيتات جديدة.`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28c76f',
+                confirmButtonText: '♻️ نعم، فك الحظر',
+                cancelButtonText: 'إلغاء',
+                background: '#1e1e2d',
+                color: '#fff'
+            });
+            if (!res.isConfirmed) return;
+
+            showLoader('جاري فك الحظر...');
+            try {
+                const updated = list.filter((_, i) => i !== idx);
+                await updateDoc(doc(db, 'teachers', currentTeacherId), { removedStudents: updated });
+                teachersMap[currentTeacherId].removedStudents = updated;
+                updateRemovedStudentsBtn();
+                renderSessionsList();
+                if (document.getElementById('matrix-container').style.display === 'block') renderMatrix(window.currentSortType || 'alpha');
+                hideLoader();
+                Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 }).fire({ icon: 'success', title: `تم فك الحظر عن ${target.name}` });
+            } catch (err) {
+                hideLoader();
+                Swal.fire('خطأ', err.message, 'error');
+            }
         }
 
         // ===================== الدفتر الشامل والبحث =====================
@@ -2339,7 +2622,8 @@
 
                 let theadHtml = `<tr><th rowspan="2">م</th><th rowspan="2">الكود</th><th rowspan="2">الاسم</th><th rowspan="2">رقم الطالب</th><th rowspan="2">رقم ولي الأمر</th>`;
                 units.forEach(u => { theadHtml += `<th>${u.shortLabel}</th>`; });
-                theadHtml += `<th rowspan="2">حضور</th><th rowspan="2">غياب</th><th rowspan="2">النسبة</th></tr><tr>`;
+                const canDelSt = canDeleteStudents();
+                theadHtml += `<th rowspan="2">حضور</th><th rowspan="2">غياب</th><th rowspan="2">النسبة</th>${canDelSt ? '<th rowspan="2" class="no-print">حذف</th>' : ''}</tr><tr>`;
                 units.forEach(u => { theadHtml += `<th style="font-size: 11px; background: rgba(0,0,0,0.3);"><span style="color:#28c76f">ح: ${unitStats[u.key].att}</span><br><span style="color:#ea5455">غ: ${unitStats[u.key].abs}</span></th>`; });
                 theadHtml += `</tr>`;
 
@@ -2365,7 +2649,8 @@
                         else if (st.history[u.key] === 'غائب') tbodyHtml += `<td class="att-no">❌</td>`;
                         else tbodyHtml += `<td class="att-none">-</td>`;
                     });
-                    tbodyHtml += `<td style="color:#28c76f; font-weight:bold;">${st.attCount}</td><td style="color:#ea5455; font-weight:bold;">${st.absCount}</td><td style="color:${percColor}; font-weight:bold;" dir="ltr">${st.attPercentage.toFixed(1)}%</td></tr>`;
+                    const delMatrixCell = canDelSt ? `<td class="no-print"><button class="btn-delete-session" style="padding:3px 8px; font-size:12px;" title="حذف الطالب من هذا المدرس فقط" onclick="promptRemoveStudentByKey('${registerStudentAction(currentTeacherId, st)}', event)">🚫</button></td>` : '';
+                    tbodyHtml += `<td style="color:#28c76f; font-weight:bold;">${st.attCount}</td><td style="color:#ea5455; font-weight:bold;">${st.absCount}</td><td style="color:${percColor}; font-weight:bold;" dir="ltr">${st.attPercentage.toFixed(1)}%</td>${delMatrixCell}</tr>`;
                 });
 
                 const matrixDiv = document.getElementById('matrix-container');
@@ -2405,6 +2690,8 @@
                             if (status && status !== '-') history.push({ label: u.shortLabel, status });
                         });
                         enrollments.push({
+                            teacherId: tid,
+                            studentObj: stRecord,
                             teacher: teachersMap[tid].name,
                             history,
                             totalAbs: stRecord.absCount,
@@ -2429,7 +2716,8 @@
                         const droppedBadge = en.isAutoDropped
                             ? `<span style="background:rgba(234,84,85,0.22); color:#ff7b7c; border:1px solid #ea5455; padding:2px 9px; border-radius:12px; font-size:11px; margin-right:8px;">🧹 مستبعد تلقائياً (منقطع ${en.consecutiveAbs} حصص منذ ${escapeHtml(en.lastAttendedDate || '-')})</span>`
                             : '';
-                        return `<div style="background: rgba(255,255,255,0.05); padding: 14px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08);"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;"><div><span style="font-size:16px; font-weight:bold; color:#00bcd4;">👨‍🏫 مستر ${escapeHtml(en.teacher)}</span>${droppedBadge}</div><span style="font-size:13px;">إجمالي: ${tot}</span></div><div class="progress-bar-bg"><div class="progress-att" style="width:${tot ? (en.totalAtt / tot) * 100 : 0}%"></div><div class="progress-abs" style="width:${tot ? (en.totalAbs / tot) * 100 : 0}%"></div></div><div style="display:flex; justify-content:space-between; font-size:12px; margin-top:5px;"><span style="color:#28c76f;">حضور: ${en.totalAtt}</span><span style="color:#ea5455;">غياب: ${en.totalAbs}</span></div>${histHtml}</div>`;
+                        const delBtnHtml = canDeleteStudents() ? `<button class="btn-delete-session" style="padding:4px 10px; font-size:12px;" onclick="promptRemoveStudentByKey('${registerStudentAction(en.teacherId, en.studentObj)}', event)">🚫 حذف من هذا المدرس</button>` : '';
+                        return `<div style="background: rgba(255,255,255,0.05); padding: 14px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08);"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;"><div><span style="font-size:16px; font-weight:bold; color:#00bcd4;">👨‍🏫 مستر ${escapeHtml(en.teacher)}</span>${droppedBadge}</div><div style="display:flex; align-items:center; gap:8px;"><span style="font-size:13px;">إجمالي: ${tot}</span>${delBtnHtml}</div></div><div class="progress-bar-bg"><div class="progress-att" style="width:${tot ? (en.totalAtt / tot) * 100 : 0}%"></div><div class="progress-abs" style="width:${tot ? (en.totalAbs / tot) * 100 : 0}%"></div></div><div style="display:flex; justify-content:space-between; font-size:12px; margin-top:5px;"><span style="color:#28c76f;">حضور: ${en.totalAtt}</span><span style="color:#ea5455;">غياب: ${en.totalAbs}</span></div>${histHtml}</div>`;
                     }).join('');
                     profileDiv.innerHTML = `<div class="fade-in"><div style="display:flex; justify-content:space-between; align-items:start;"><h3 style="color:#9e95ff; margin:0 0 10px 0; font-size:20px;">🎓 ${escapeHtml(foundProfile.name)}</h3><button onclick="document.getElementById('${outputElementId}').style.display='none'" style="background:transparent; border:none; color:#ea5455; cursor:pointer; font-size:20px;">✖</button></div><div style="color:#a5a8b6; font-size:14px; line-height:1.8;"><span style="color:#fff;">الكود:</span> ${escapeHtml(foundProfile.code)} | <span style="color:#fff;">طالب:</span> <span dir="ltr">${escapeHtml(foundProfile.phone || 'لا يوجد')}</span> | <span style="color:#fff;">ولي أمر:</span> <span dir="ltr">${escapeHtml(foundProfile.parentPhone || 'لا يوجد')}</span></div><hr style="border:1px solid rgba(255,255,255,0.1); margin:12px 0;">${enrollmentsHtml}</div>`;
                 } else {
@@ -2692,6 +2980,7 @@
                         syncLinks: Array.isArray(t.syncLinks) ? t.syncLinks : [],
                         makeupForTeacherName: parentName,
                         autoDropoutLimit: getTeacherDropoutLimit(tid),
+                        removedStudents: getTeacherRemovedStudents(tid),
                         sessions: await loadTeacherSessions(tid, true)
                     };
                 }
@@ -2727,14 +3016,15 @@
                         if (!rawT || typeof rawT !== 'object') continue;
                         const importedLinks = Array.isArray(rawT.syncLinks) ? rawT.syncLinks : [];
                         const importedLimit = (rawT.autoDropoutLimit !== undefined && rawT.autoDropoutLimit !== null) ? Number(rawT.autoDropoutLimit) : DEFAULT_AUTO_DROPOUT_LIMIT;
+                        const importedRemoved = Array.isArray(rawT.removedStudents) ? rawT.removedStudents : [];
                         let existing = Object.values(teachersMap).find(x => normalizeArabic(x.name) === normalizeArabic(tName));
                         let tid;
                         if (existing) tid = existing.id;
                         else {
                             const newRef = doc(collection(db, 'teachers'));
                             tid = newRef.id;
-                            await setDoc(newRef, { name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '', autoDropoutLimit: importedLimit, createdAt: serverTimestamp() });
-                            teachersMap[tid] = { id: tid, name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '', autoDropoutLimit: importedLimit };
+                            await setDoc(newRef, { name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '', autoDropoutLimit: importedLimit, removedStudents: importedRemoved, createdAt: serverTimestamp() });
+                            teachersMap[tid] = { id: tid, name: tName, weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: 0, syncLinks: importedLinks, makeupForTeacherId: '', autoDropoutLimit: importedLimit, removedStudents: importedRemoved };
                         }
                         if (rawT.makeupForTeacherName) pendingLinks.push({ tid, parentName: rawT.makeupForTeacherName });
                         const rawSessions = rawT.sessions && typeof rawT.sessions === 'object' ? rawT.sessions : {};
@@ -2744,7 +3034,8 @@
                         }
                         const totalCount = Object.keys(await loadTeacherSessions(tid, true)).length;
                         teachersMap[tid].sessionsCount = totalCount; teachersMap[tid].weeklyMode = Boolean(rawT.weeklyMode); teachersMap[tid].autoDropoutLimit = importedLimit;
-                        const updatePayload = { weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: totalCount, autoDropoutLimit: importedLimit };
+                        const updatePayload = { weeklyMode: Boolean(rawT.weeklyMode), sessionsCount: totalCount, autoDropoutLimit: importedLimit, removedStudents: importedRemoved };
+                        teachersMap[tid].removedStudents = importedRemoved;
                         if (importedLinks.length > 0) { updatePayload.syncLinks = importedLinks; teachersMap[tid].syncLinks = importedLinks; }
                         await updateDoc(doc(db, 'teachers', tid), updatePayload);
                         uploadedTeachers++;
@@ -2779,7 +3070,8 @@
             runCustomCompare, exportCustomAbsentees, exportCustomNew,
             updateStatsWidgets, showAbsenteesDetails, exportAbsenteesExcel,
             showNewStudentsDetails, showRepeatedAbsenteesDetails, exportRepeatedAbsenteesExcel,
-            exportSingleSession, exportWeekSession, deleteSession, deleteAllSessions,
+            exportSingleSession, exportWeekSession, deleteSession, deleteWeekSession, deleteAllSessions,
+            promptRemoveStudentByKey, removeStudentFromTeacher, showRemovedStudentsModal, restoreRemovedStudent,
             toggleFolder, renderMatrix, filterMatrix, toggleShowDroppedInMatrix, exportMatrixExcel, printMatrix
         });
     </script>
