@@ -398,16 +398,20 @@
                 <div class="section-title">⚖️ مقارنة مخصصة (استخراج الغياب)</div>
                 <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
                     <div style="flex: 1; min-width: 200px;">
-                        <label style="color:#fff; font-size:14px; margin-bottom:5px; display:block;">الأساسي (المرجع):</label>
+                        <label style="color:#fff; font-size:14px; margin-bottom:5px; display:block;">بداية من شيت / أسبوع (المرجع):</label>
                         <select id="compare-base" class="custom-select" style="width: 100%;"></select>
                     </div>
                     <div style="flex: 1; min-width: 200px;">
-                        <label style="color:#fff; font-size:14px; margin-bottom:5px; display:block;">الحضور (الجديد):</label>
+                        <label style="color:#fff; font-size:14px; margin-bottom:5px; display:block;">الحضور المستهدف (الجديد):</label>
                         <select id="compare-weekly" class="custom-select" style="width: 100%;"></select>
                     </div>
                 </div>
+                <label style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:13px; color:#28c76f; cursor:pointer;">
+                    <input type="checkbox" id="compare-cumulative-toggle" checked style="width:17px; height:17px; margin:0; cursor:pointer; accent-color:#28c76f;">
+                    <span>📈 مقارنة تراكمية بداية من الشيت المختار (يجمع كل من حضر من هذا الشيت وحتى قبل الشيت الجديد ويتجاهل ما قبله)</span>
+                </label>
                 <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:13px; color:#ff9f43; cursor:pointer;">
-                    <input type="checkbox" id="compare-exclude-dropped" checked style="width:17px; height:17px; margin:0; cursor:pointer;">
+                    <input type="checkbox" id="compare-exclude-dropped" checked style="width:17px; height:17px; margin:0; cursor:pointer; accent-color:#ff9f43;">
                     <span>🧹 استبعاد المنقطعين تلقائياً (أكتر من الحد المحدد) من قائمة الغياب</span>
                 </label>
                 <button class="btn-action" style="background: #28c76f; width: 100%; font-size: 16px; padding: 14px;" onclick="runCustomCompare()">🔍 مقارنة واستخراج الغياب</button>
@@ -416,6 +420,7 @@
                     <div style="width: 220px; height: 220px; margin: 0 auto 15px auto;"><canvas id="customCompareChart"></canvas></div>
                     <h4 id="custom-results-text" style="margin: 0 0 15px 0; font-size: 17px; text-align: center; color: #fff;"></h4>
                     <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn-action" id="btn-view-custom-absent" style="background: #ff9f43; flex: 1; display: none;" onclick="showCustomAbsenteesDetails()">👀 عرض الغائبين</button>
                         <button class="btn-action" id="btn-export-custom-absent" style="background: #ea5455; flex: 1; display: none;" onclick="exportCustomAbsentees()">📥 تصدير الغياب (Excel)</button>
                         <button class="btn-action" id="btn-export-custom-new" style="background: #00bcd4; flex: 1; display: none;" onclick="exportCustomNew()">📥 تصدير الجدد (Excel)</button>
                     </div>
@@ -426,7 +431,13 @@
             <div class="section-box fade-in" id="stats-section" style="display: none;">
                 <div class="section-title">
                     <span>📊 تحليل التراكمي (مقارنة ومتابعة)</span>
-                    <select id="compare-session-select" class="custom-select" onchange="updateStatsWidgets()" style="display: none;"></select>
+                    <div id="stats-compare-controls" style="display:none; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#28c76f; cursor:pointer; background:rgba(40,199,111,0.12); border:1px solid rgba(40,199,111,0.35); padding:5px 10px; border-radius:8px; user-select:none;">
+                            <input type="checkbox" id="stats-cumulative-from-toggle" checked onchange="updateStatsWidgets()" style="width:15px; height:15px; margin:0; cursor:pointer; accent-color:#28c76f;">
+                            <span>📈 تراكمي بداية من الشيت المختار</span>
+                        </label>
+                        <select id="compare-session-select" class="custom-select" onchange="updateStatsWidgets()" style="display: none;"></select>
+                    </div>
                 </div>
                 <!-- شريط إعدادات نظام المنقطعين التلقائي -->
                 <div class="dropout-policy-bar" id="dropout-policy-bar">
@@ -1903,6 +1914,58 @@
             arrow.textContent = isOpen ? '▼ افتح الفولدر' : '▲ قفل الفولدر';
         }
 
+        // تجميع الطلاب تراكمياً في نطاق الحصص [startIdx .. endExclusiveIdx - 1] مع حساب آخر حضور والغياب المتتالي حتى endExclusiveIdx
+        function buildCumulativePool(units, startIdx, endExclusiveIdx, excludeKeysSet = null) {
+            const list = [];
+            const byCode = new Map();
+            const byName = new Map();
+            const safeStart = Math.max(0, startIdx);
+            const safeEnd = Math.min(units.length, endExclusiveIdx);
+
+            for (let i = safeStart; i < safeEnd; i++) {
+                const u = units[i];
+                (u.students || []).forEach(s => {
+                    if (!s || !s.name) return;
+                    if (excludeKeysSet && hasStudentInSet(s, excludeKeysSet)) return;
+                    const normName = normalizeArabic(s.name);
+                    const cleanCode = (s.code && String(s.code).trim() !== '' && String(s.code).trim() !== 'ضيف') ? String(s.code).trim() : '';
+                    let rec = (cleanCode && byCode.get(cleanCode)) || (normName && byName.get(normName));
+
+                    if (!rec) {
+                        rec = {
+                            code: cleanCode || (s.code || 'ضيف'),
+                            name: s.name,
+                            phone: s.phone || 'لا يوجد',
+                            parentPhone: s.parentPhone || 'لا يوجد',
+                            lastAttendedUnitIdx: i,
+                            lastAttendedLabel: u.shortLabel,
+                            lastAttendedDate: u.endDate || u.startDate,
+                            attendedCountInRange: 1
+                        };
+                        list.push(rec);
+                    } else {
+                        if ((rec.code === 'ضيف' || !rec.code) && cleanCode) rec.code = cleanCode;
+                        if ((!rec.phone || rec.phone === 'لا يوجد') && s.phone && s.phone !== 'لا يوجد') rec.phone = s.phone;
+                        if ((!rec.parentPhone || rec.parentPhone === 'لا يوجد') && s.parentPhone && s.parentPhone !== 'لا يوجد') rec.parentPhone = s.parentPhone;
+                        if (rec.lastAttendedUnitIdx !== i) {
+                            rec.lastAttendedUnitIdx = i;
+                            rec.lastAttendedLabel = u.shortLabel;
+                            rec.lastAttendedDate = u.endDate || u.startDate;
+                            rec.attendedCountInRange++;
+                        }
+                    }
+
+                    if (cleanCode) byCode.set(cleanCode, rec);
+                    if (normName) byName.set(normName, rec);
+                });
+            }
+
+            list.forEach(rec => {
+                rec.consecutiveAbsInRange = Math.max(1, endExclusiveIdx - rec.lastAttendedUnitIdx);
+            });
+            return list;
+        }
+
         function updateCompareDropdowns() {
             const t = teachersMap[currentTeacherId];
             const baseSelect = document.getElementById('compare-base');
@@ -1916,21 +1979,13 @@
 
             const prevUnits = units.slice(0, units.length - 1);
             let maxPrevUnit = prevUnits[0], maxOverallUnit = units[0];
-            const allPrevActiveMap = new Map();
             units.forEach(u => { if (u.students.length >= maxOverallUnit.students.length) maxOverallUnit = u; });
-            prevUnits.forEach(u => {
-                if (u.students.length >= maxPrevUnit.students.length) maxPrevUnit = u;
-                u.students.forEach(s => {
-                    if (!hasStudentInSet(s, analysis.droppedKeys)) {
-                        const k = normalizeArabic(s.name);
-                        if (k && !allPrevActiveMap.has(k)) allPrevActiveMap.set(k, s);
-                    }
-                });
-            });
+            prevUnits.forEach(u => { if (u.students.length >= maxPrevUnit.students.length) maxPrevUnit = u; });
 
+            const allPrevPool = buildCumulativePool(units, 0, units.length - 1, analysis.limit > 0 ? analysis.droppedKeys : null);
             const allOpt = document.createElement('option');
             allOpt.value = '__ALL_PREV__';
-            allOpt.textContent = `🔥 ${t.weeklyMode ? 'كل الأسابيع السابقة' : 'كل الحصص السابقة'} (النشطين: ${allPrevActiveMap.size} طالب)`;
+            allOpt.textContent = `🔥 ${t.weeklyMode ? 'من البداية (كل الأسابيع السابقة)' : 'من البداية (كل الحصص السابقة)'} (النشطين: ${allPrevPool.length} طالب)`;
             baseSelect.appendChild(allOpt);
 
             units.forEach(u => {
@@ -1946,6 +2001,7 @@
             const baseKey = document.getElementById('compare-base').value;
             const weeklyKey = document.getElementById('compare-weekly').value;
             const excludeDropped = document.getElementById('compare-exclude-dropped').checked;
+            const isCumulative = document.getElementById('compare-cumulative-toggle')?.checked ?? true;
             if (!baseKey || !weeklyKey) { Swal.fire('تنبيه', 'يجب اختيار حصتين/أسبوعين للمقارنة!', 'warning'); return; }
             if (baseKey === weeklyKey) { Swal.fire('تنبيه', 'لا يمكن مقارنة نفس الأسبوع/الحصة بنفسها!', 'warning'); return; }
 
@@ -1956,20 +2012,34 @@
             if (!weeklyUnit) return;
 
             let baseData = [];
+            let compareDesc = '';
             if (baseKey === '__ALL_PREV__') {
                 if (weeklyIdx <= 0) { Swal.fire('تنبيه', 'لا توجد حصص سابقة قبل الحصة المختارة في خانة الحضور!', 'warning'); return; }
-                const prevMap = new Map();
-                for (let i = 0; i < weeklyIdx; i++) {
-                    units[i].students.forEach(s => {
-                        const k = normalizeArabic(s.name);
-                        if (k && !prevMap.has(k)) prevMap.set(k, s);
-                    });
-                }
-                baseData = Array.from(prevMap.values());
+                baseData = buildCumulativePool(units, 0, weeklyIdx);
+                compareDesc = `تراكمي من البداية وحتى قبل (${weeklyUnit.shortLabel})`;
             } else {
-                const baseUnit = units.find(u => u.key === baseKey);
-                if (!baseUnit) return;
-                baseData = baseUnit.students;
+                const baseIdx = units.findIndex(u => u.key === baseKey);
+                if (baseIdx === -1) return;
+                if (isCumulative) {
+                    if (baseIdx >= weeklyIdx) {
+                        Swal.fire('تنبيه', 'في المقارنة التراكمية لازم شيت البداية يكون أقدم (قبل) شيت الحضور المستهدف!', 'warning');
+                        return;
+                    }
+                    baseData = buildCumulativePool(units, baseIdx, weeklyIdx);
+                    const sessionsSpan = weeklyIdx - baseIdx;
+                    compareDesc = sessionsSpan > 1
+                        ? `تراكمي بداية من (${units[baseIdx].shortLabel}) وحتى قبل (${weeklyUnit.shortLabel}) — ${sessionsSpan} حصص`
+                        : `من (${units[baseIdx].shortLabel}) إلى (${weeklyUnit.shortLabel})`;
+                } else {
+                    const baseUnit = units[baseIdx];
+                    baseData = (baseUnit.students || []).map(s => ({
+                        ...s,
+                        lastAttendedLabel: baseUnit.shortLabel,
+                        lastAttendedDate: baseUnit.endDate || baseUnit.startDate,
+                        consecutiveAbsInRange: 1
+                    }));
+                    compareDesc = `شيت (${baseUnit.shortLabel}) فقط`;
+                }
             }
 
             let excludedDroppedCount = 0;
@@ -1982,20 +2052,24 @@
             const weeklyData = weeklyUnit.students;
             const baseKeys = buildStudentKeySet(baseData);
             const weeklyKeys = buildStudentKeySet(weeklyData);
-            customAbsentees = baseData.filter(s => !hasStudentInSet(s, weeklyKeys));
+            customAbsentees = baseData
+                .filter(s => !hasStudentInSet(s, weeklyKeys))
+                .sort((a, b) => (b.consecutiveAbsInRange || 1) - (a.consecutiveAbsInRange || 1) || a.name.localeCompare(b.name, 'ar'));
             customNewStudents = weeklyData.filter(s => !hasStudentInSet(s, baseKeys));
             const presentCount = baseData.length - customAbsentees.length;
+            window.currentCustomCompareDesc = compareDesc;
 
             const rBox = document.getElementById('custom-results-box'), rText = document.getElementById('custom-results-text');
             rBox.style.display = 'block';
-            const msg = [];
-            if (customAbsentees.length > 0) msg.push(`🔴 غياب: ${customAbsentees.length} طالب (كانوا في الأساسي ومجوش الجديد)`);
-            if (customNewStudents.length > 0) msg.push(`🔵 جدد: ${customNewStudents.length} طالب (حضروا الجديد ومكانوش في الأساسي)`);
-            if (msg.length === 0) msg.push("🎉 الحضور مطابق تماماً!");
+            const msg = [`<span style="font-size:13px; color:#5ee6fa;">📌 نطاق المقارنة: ${escapeHtml(compareDesc)} (المرجع: ${baseData.length} طالب)</span>`];
+            if (customAbsentees.length > 0) msg.push(`🔴 غياب: ${customAbsentees.length} طالب (حضروا في النطاق ومجوش ${weeklyUnit.shortLabel})`);
+            if (customNewStudents.length > 0) msg.push(`🔵 جدد / عائدين: ${customNewStudents.length} طالب (حضروا ${weeklyUnit.shortLabel} ومكانوش في النطاق)`);
+            if (customAbsentees.length === 0 && customNewStudents.length === 0) msg.push("🎉 الحضور مطابق تماماً!");
             if (excludedDroppedCount > 0) msg.push(`<span style="font-size:13px; color:#ff9f43;">🧹 تم استبعاد ${excludedDroppedCount} طالب منقطع تلقائياً (أكتر من ${analysis.limit} حصص) من المقارنة</span>`);
             rText.innerHTML = msg.join('<br><br>');
 
             const canExp = hasPermission('canExport');
+            document.getElementById('btn-view-custom-absent').style.display = (customAbsentees.length > 0) ? 'block' : 'none';
             document.getElementById('btn-export-custom-absent').style.display = (canExp && customAbsentees.length > 0) ? 'block' : 'none';
             document.getElementById('btn-export-custom-new').style.display = (canExp && customNewStudents.length > 0) ? 'block' : 'none';
 
@@ -2020,6 +2094,7 @@
             window.currentCompensatedStudents = [];
             window.currentRemainingMainAbsentees = [];
             window.currentMakeupContextTitle = "";
+            window.currentStatsCompareSubtitle = "";
 
             const analysis = analyzeTeacherAttendance(currentTeacherId);
             const units = analysis.units;
@@ -2029,6 +2104,7 @@
             window.currentRepeatedAbsentees = analysis.warningRepeatedStudents;
 
             const lastUnit = units[units.length - 1], latestData = lastUnit.students || [], prevUnits = units.slice(0, units.length - 1);
+            const lastUnitIdx = units.length - 1;
             window.currentLastUnitHasMakeup = lastUnit.makeupDates && lastUnit.makeupDates.length > 0;
             const parentTeacher = (t.makeupForTeacherId && teachersMap[t.makeupForTeacherId]) ? teachersMap[t.makeupForTeacherId] : null;
 
@@ -2072,42 +2148,81 @@
             }
 
             const selectEl = document.getElementById('compare-session-select');
+            const controlsWrap = document.getElementById('stats-compare-controls');
+            const isCumulativeFrom = document.getElementById('stats-cumulative-from-toggle')?.checked ?? true;
             let selectedCompareKey = selectEl.value;
 
             let maxUnit = null;
-            const allPrevMap = new Map();
             prevUnits.forEach(u => {
                 if (!maxUnit || u.students.length >= maxUnit.students.length) maxUnit = u;
-                u.students.forEach(s => {
-                    if (hasStudentInSet(s, analysis.droppedKeys)) return;
-                    const k = normalizeArabic(s.name);
-                    if (k && !allPrevMap.has(k)) allPrevMap.set(k, s);
-                });
             });
-            const allPrevStudents = Array.from(allPrevMap.values());
+
+            const droppedSetForPool = analysis.limit > 0 ? analysis.droppedKeys : null;
+            const allPrevStudents = buildCumulativePool(units, 0, lastUnitIdx, droppedSetForPool);
 
             const isValidSelection = selectedCompareKey === '__ALL_PREV__' || prevUnits.some(u => u.key === selectedCompareKey);
             if (!selectedCompareKey || !isValidSelection) selectedCompareKey = maxUnit ? maxUnit.key : null;
 
             if (prevUnits.length > 0) {
-                const prefix = t.weeklyMode ? 'المقارنة بأسبوع' : 'المقارنة بشيت';
-                const allLabel = t.weeklyMode ? 'كل الأسابيع السابقة' : 'كل الحصص السابقة';
+                const prefix = isCumulativeFrom
+                    ? (t.weeklyMode ? 'بداية من أسبوع' : 'بداية من شيت')
+                    : (t.weeklyMode ? 'شيت أسبوع فقط' : 'شيت فقط');
+                const allLabel = t.weeklyMode ? 'من البداية (كل الأسابيع السابقة)' : 'من البداية (كل الحصص السابقة)';
                 let optionsHtml = `<option value="__ALL_PREV__" ${selectedCompareKey === '__ALL_PREV__' ? 'selected' : ''}>🔥 ${allLabel} (النشطين: ${allPrevStudents.length} طالب)</option>`;
-                prevUnits.forEach(u => {
+                prevUnits.forEach((u, idx) => {
                     const isSelected = (u.key === selectedCompareKey) ? 'selected' : '';
-                    const peakTag = (maxUnit && u.key === maxUnit.key) ? ' ⭐ الأكبر' : '';
-                    optionsHtml += `<option value="${u.key}" ${isSelected}>${prefix}: ${u.shortLabel} (${u.students.length} طالب)${peakTag}</option>`;
+                    const peakTag = (maxUnit && u.key === maxUnit.key) ? ' ⭐' : '';
+                    if (isCumulativeFrom) {
+                        const cumCount = buildCumulativePool(units, idx, lastUnitIdx, droppedSetForPool).length;
+                        const spanCount = lastUnitIdx - idx;
+                        const spanText = spanCount > 1 ? `تراكمي ${spanCount}: ${cumCount} نشط` : `${cumCount} نشط`;
+                        optionsHtml += `<option value="${u.key}" ${isSelected}>${prefix}: ${u.shortLabel} (${spanText})${peakTag}</option>`;
+                    } else {
+                        optionsHtml += `<option value="${u.key}" ${isSelected}>${prefix}: ${u.shortLabel} (${u.students.length} طالب)${peakTag}</option>`;
+                    }
                 });
-                selectEl.innerHTML = optionsHtml; selectEl.style.display = 'block';
-            } else { selectEl.style.display = 'none'; }
+                selectEl.innerHTML = optionsHtml;
+                selectEl.style.display = 'block';
+                if (controlsWrap) controlsWrap.style.display = 'flex';
+            } else {
+                selectEl.style.display = 'none';
+                if (controlsWrap) controlsWrap.style.display = 'none';
+            }
 
             let compareData = [], compareLabelShort = '', hasCompare = false;
             if (selectedCompareKey === '__ALL_PREV__' && prevUnits.length > 0) {
-                hasCompare = true; compareData = allPrevStudents;
-                compareLabelShort = `${t.weeklyMode ? 'كل السابق' : 'كل الحصص السابقة'} (${allPrevStudents.length} نشط)`;
+                hasCompare = true;
+                compareData = buildCumulativePool(units, 0, lastUnitIdx);
+                compareLabelShort = `${t.weeklyMode ? 'كل الأسابيع السابقة' : 'كل الحصص السابقة'} (${allPrevStudents.length} نشط)`;
+                window.currentStatsCompareSubtitle = `مقارنة تراكمية من البداية وحتى قبل (${lastUnit.shortLabel})`;
             } else if (selectedCompareKey) {
-                const compareUnit = prevUnits.find(u => u.key === selectedCompareKey);
-                if (compareUnit) { hasCompare = true; compareData = compareUnit.students; compareLabelShort = `${compareUnit.shortLabel} (${compareData.length} طالب)`; }
+                const compareIdx = prevUnits.findIndex(u => u.key === selectedCompareKey);
+                if (compareIdx !== -1) {
+                    const compareUnit = prevUnits[compareIdx];
+                    hasCompare = true;
+                    if (isCumulativeFrom) {
+                        compareData = buildCumulativePool(units, compareIdx, lastUnitIdx);
+                        const activeInRangeCount = droppedSetForPool
+                            ? compareData.filter(s => !hasStudentInSet(s, droppedSetForPool)).length
+                            : compareData.length;
+                        const spanCount = lastUnitIdx - compareIdx;
+                        compareLabelShort = spanCount > 1
+                            ? `بداية من ${compareUnit.shortLabel} تراكمي (${activeInRangeCount} نشط)`
+                            : `${compareUnit.shortLabel} (${activeInRangeCount} نشط)`;
+                        window.currentStatsCompareSubtitle = spanCount > 1
+                            ? `تراكمي بداية من (${compareUnit.shortLabel}) وحتى قبل (${lastUnit.shortLabel}) — بدون ما قبل ${compareUnit.shortLabel}`
+                            : `مقارنة بشيت (${compareUnit.shortLabel})`;
+                    } else {
+                        compareData = (compareUnit.students || []).map(s => ({
+                            ...s,
+                            lastAttendedLabel: compareUnit.shortLabel,
+                            lastAttendedDate: compareUnit.endDate || compareUnit.startDate,
+                            consecutiveAbsInRange: 1
+                        }));
+                        compareLabelShort = `${compareUnit.shortLabel} فقط (${compareData.length} طالب)`;
+                        window.currentStatsCompareSubtitle = `مقارنة بشيت (${compareUnit.shortLabel}) فقط`;
+                    }
+                }
             }
 
             let absenteesCount = 0, newCount = 0, compensatedCount = 0, autoExcludedFromAbsCount = 0;
@@ -2129,6 +2244,7 @@
                     rawAbsentees = rawAbsentees.filter(c => !hasStudentInSet(c, parentWeekStudentsKeys));
                     thursdayAttendedInMainCount = beforeLen - rawAbsentees.length;
                 }
+                rawAbsentees.sort((a, b) => (b.consecutiveAbsInRange || 1) - (a.consecutiveAbsInRange || 1) || a.name.localeCompare(b.name, 'ar'));
                 window.currentLastAbsentees = rawAbsentees;
                 absenteesCount = window.currentLastAbsentees.length;
 
@@ -2399,36 +2515,60 @@
             Swal.fire({ title: '🚨 إنذار غياب متكرر (قبل الاستبعاد)', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ff4757', confirmButtonText: 'إغلاق' });
         }
 
-        function showAbsenteesDetails() {
-            if (!window.currentLastAbsentees || window.currentLastAbsentees.length === 0) { Swal.fire('ممتاز! 👏', 'مفيش ولا طالب نشط غاب من الشيت/الأسبوع المحدد!', 'success'); return; }
+        function openAbsenteesTableModal(list, modalTitle, subtitleText, exportFnName) {
             const linkedMakeups = getLinkedMakeupTeachers(currentTeacherId);
             const linkedMakeupNames = linkedMakeups.map(m => m.name).join(' أو ');
+            const hasRangeInfo = list.some(s => s.lastAttendedLabel || s.consecutiveAbsInRange);
 
-            let html = hasPermission('canExport') ? `<div style="margin-bottom: 15px; text-align: left;"><button onclick="exportAbsenteesExcel()" style="background: #28c76f; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة الغياب (Excel)</button></div>` : '';
+            let topBar = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">`;
+            topBar += subtitleText ? `<span style="font-size:12px; color:#5ee6fa; background:rgba(0,188,212,0.12); border:1px solid rgba(0,188,212,0.35); padding:4px 10px; border-radius:8px;">📌 ${escapeHtml(subtitleText)}</span>` : '<span></span>';
+            if (hasPermission('canExport') && exportFnName) {
+                topBar += `<button onclick="${exportFnName}()" style="background: #28c76f; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px;">📥 تصدير قائمة الغياب (Excel)</button>`;
+            }
+            topBar += `</div>`;
+
             const canDelSt = canDeleteStudents();
-            html += `<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:14px; color:#fff;" border="1"><tr style="background:rgba(234, 84, 85, 0.4);"><th style="padding:10px;">الكود</th><th style="padding:10px;">الاسم</th><th style="padding:10px;">رقم الطالب</th><th style="padding:10px;">ولي الأمر</th>${canDelSt ? '<th style="padding:10px;">حذف</th>' : ''}</tr>`;
-            const makeWa = (phone, name, isParent) => {
+            let html = topBar + `<div style="max-height: 400px; overflow-y: auto; border-radius:10px;"><table style="width:100%; text-align:center; border-collapse: collapse; font-size:13px; color:#fff;" border="1"><tr style="background:rgba(234, 84, 85, 0.4);"><th style="padding:9px;">الكود</th><th style="padding:9px;">الاسم</th>${hasRangeInfo ? '<th style="padding:9px;">آخر حضور</th><th style="padding:9px;">غياب متتالي</th>' : ''}<th style="padding:9px;">رقم الطالب</th><th style="padding:9px;">ولي الأمر</th>${canDelSt ? '<th style="padding:9px;">حذف</th>' : ''}</tr>`;
+            const makeWa = (phone, name, isParent, consCount) => {
                 if (!phone || phone === 'لا يوجد') return '-';
                 let clean = phone.toString().replace(/\s+/g, '');
                 if (clean.startsWith('0')) clean = '2' + clean;
                 let text = '';
+                const multiNote = (consCount && consCount >= 2) ? ` (غياب ${consCount} حصص متتالية)` : '';
                 if (isParent) {
-                    if (window.currentLastUnitHasMakeup) text = `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن الحصة الأساسية وحصة التعويض لمستر (${currentTeacherName()}).\nبرجاء المتابعة.`;
-                    else if (linkedMakeupNames) text = `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن حصة مستر (${currentTeacherName()}).\nبرجاء الحضور في حصة التعويض (${linkedMakeupNames}).`;
-                    else text = `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن حصة مستر (${currentTeacherName()}).\nبرجاء المتابعة.`;
+                    if (window.currentLastUnitHasMakeup) text = `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن الحصة الأساسية وحصة التعويض لمستر (${currentTeacherName()})${multiNote}.\nبرجاء المتابعة.`;
+                    else if (linkedMakeupNames) text = `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن حصة مستر (${currentTeacherName()})${multiNote}.\nبرجاء الحضور في حصة التعويض (${linkedMakeupNames}).`;
+                    else text = `رسالة من إدارة سنتر الأوائل:\nنود إعلامكم بغياب الطالب/ة (${name}) عن حصة مستر (${currentTeacherName()})${multiNote}.\nبرجاء المتابعة.`;
                 } else {
-                    if (window.currentLastUnitHasMakeup) text = `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()}) وحصة التعويض كمان؟\nشد حيلك وماتغيبش الحصة الجاية.`;
-                    else if (linkedMakeupNames) text = `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()})؟\nمتنساش تحضر حصة التعويض (${linkedMakeupNames}).`;
-                    else text = `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()})؟\nشد حيلك وماتغيبش الحصة الجاية.`;
+                    if (window.currentLastUnitHasMakeup) text = `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()}) وحصة التعويض كمان${multiNote}؟\nشد حيلك وماتغيبش الحصة الجاية.`;
+                    else if (linkedMakeupNames) text = `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()})${multiNote}؟\nمتنساش تحضر حصة التعويض (${linkedMakeupNames}).`;
+                    else text = `رسالة من إدارة سنتر الأوائل:\nليه غايب يا (${name}) عن حصة مستر (${currentTeacherName()})${multiNote}؟\nشد حيلك وماتغيبش الحصة الجاية.`;
                 }
                 return `<span dir="ltr">${escapeHtml(phone)}</span> <a href="https://wa.me/${clean}?text=${encodeURIComponent(text)}" target="_blank" class="wa-btn" style="text-decoration:none; margin-right:6px; font-size:16px;">💬</a>`;
             };
-            window.currentLastAbsentees.forEach(s => {
+            list.forEach(s => {
+                const cons = Number(s.consecutiveAbsInRange || 1);
+                const consColor = cons >= 2 ? '#ff4757' : '#ff9f43';
+                const consBg = cons >= 2 ? 'rgba(255,71,87,0.18)' : 'rgba(255,159,67,0.12)';
+                const rangeCells = hasRangeInfo
+                    ? `<td style="padding:7px; color:#ccc;" dir="ltr">${escapeHtml(s.lastAttendedLabel || '-')}</td><td style="padding:7px;"><span style="background:${consBg}; color:${consColor}; padding:2px 8px; border-radius:6px; font-weight:bold;">${cons} ${cons === 1 ? 'حصة' : 'حصص'}</span></td>`
+                    : '';
                 const delCell = canDelSt ? `<td style="padding:6px;"><button class="btn-delete-session" style="padding:4px 8px; font-size:12px;" title="حذف الطالب من هذا المدرس فقط" onclick="promptRemoveStudentByKey('${registerStudentAction(currentTeacherId, s)}', event)">🚫</button></td>` : '';
-                html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td><td style="padding:8px;">${makeWa(s.phone, s.name, false)}</td><td style="padding:8px;">${makeWa(s.parentPhone, s.name, true)}</td>${delCell}</tr>`;
+                html += `<tr><td style="padding:8px;">${escapeHtml(s.code)}</td><td style="padding:8px; text-align:right;">${escapeHtml(s.name)}</td>${rangeCells}<td style="padding:8px;">${makeWa(s.phone, s.name, false, cons)}</td><td style="padding:8px;">${makeWa(s.parentPhone, s.name, true, cons)}</td>${delCell}</tr>`;
             });
             html += '</table></div>';
-            Swal.fire({ title: window.currentLastUnitHasMakeup ? '📋 الغياب النهائي (بعد التعويض والمنقطعين)' : '📋 بيانات الطلاب الغائبين (النشطين فقط)', html, width: '750px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ea5455', confirmButtonText: 'إغلاق' });
+            Swal.fire({ title: modalTitle, html, width: '860px', background: '#1e1e2d', color: '#fff', confirmButtonColor: '#ea5455', confirmButtonText: 'إغلاق' });
+        }
+
+        function showAbsenteesDetails() {
+            if (!window.currentLastAbsentees || window.currentLastAbsentees.length === 0) { Swal.fire('ممتاز! 👏', 'مفيش ولا طالب نشط غاب من النطاق المحدد!', 'success'); return; }
+            const title = window.currentLastUnitHasMakeup ? '📋 الغياب النهائي (بعد التعويض والمنقطعين)' : '📋 بيانات الطلاب الغائبين (النشطين فقط)';
+            openAbsenteesTableModal(window.currentLastAbsentees, title, window.currentStatsCompareSubtitle || '', 'exportAbsenteesExcel');
+        }
+
+        function showCustomAbsenteesDetails() {
+            if (!customAbsentees || customAbsentees.length === 0) { Swal.fire('ممتاز! 👏', 'مفيش غياب في المقارنة المحددة!', 'success'); return; }
+            openAbsenteesTableModal(customAbsentees, '📋 قائمة الغياب (المقارنة المخصصة)', window.currentCustomCompareDesc || '', 'exportCustomAbsentees');
         }
 
         function showNewStudentsDetails() {
@@ -2932,15 +3072,56 @@
             const rangeStr = weekUnit.dates.length > 1 ? `${weekUnit.startDate}_الى_${weekUnit.endDate}` : weekUnit.startDate;
             exportStudentsListToExcel(weekUnit.students, `أسبوع ${weekUnit.startDate}`, `حضور_مجمع_أسبوع_${currentTeacherName()}_${rangeStr}.xlsx`, 'FF7367F0');
         }
+        function exportAbsenteesListWithRangeToExcel(studentsList, sheetTitle, fileName, headerColor = 'FFEA5455') {
+            if (!hasPermission('canExport')) return;
+            if (!studentsList || studentsList.length === 0) { Swal.fire('خطأ', 'لا يوجد بيانات للتصدير', 'error'); return; }
+            const hasRangeInfo = studentsList.some(s => s.lastAttendedLabel || s.consecutiveAbsInRange);
+            if (!hasRangeInfo) { exportStudentsListToExcel(studentsList, sheetTitle, fileName, headerColor); return; }
+            showLoader('جاري تجهيز ملف الإكسيل...');
+            setTimeout(() => {
+                const wb = new ExcelJS.Workbook();
+                const ws = wb.addWorksheet(sheetTitle.replace(/[\\/*?:[\]]/g, '-').substring(0, 31), { views: [{ rightToLeft: true }] });
+                ws.columns = [
+                    { header: 'م', key: 'serial', width: 8 },
+                    { header: 'الكود', key: 'code', width: 15 },
+                    { header: 'الاسم', key: 'name', width: 35 },
+                    { header: 'آخر حضور', key: 'lastAtt', width: 16 },
+                    { header: 'غياب متتالي', key: 'consAbs', width: 16 },
+                    { header: 'رقم الطالب', key: 'phone', width: 22 },
+                    { header: 'رقم ولي الأمر', key: 'parentPhone', width: 22 }
+                ];
+                ws.getRow(1).font = { name: 'Cairo', bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
+                ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: headerColor } };
+                ws.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+                studentsList.forEach((s, index) => {
+                    const cons = Number(s.consecutiveAbsInRange || 1);
+                    const row = ws.addRow({
+                        serial: index + 1,
+                        code: s.code,
+                        name: s.name,
+                        lastAtt: s.lastAttendedDate || s.lastAttendedLabel || '-',
+                        consAbs: cons + (cons === 1 ? ' حصة' : ' حصص'),
+                        phone: s.phone || 'لا يوجد',
+                        parentPhone: s.parentPhone || 'لا يوجد'
+                    });
+                    row.font = { name: 'Cairo', size: 12 };
+                    row.alignment = { vertical: 'middle', horizontal: 'center' };
+                    if (cons >= 2) row.getCell('consAbs').font = { name: 'Cairo', size: 12, color: { argb: 'FFCC0000' }, bold: true };
+                });
+                ws.eachRow(r => r.eachCell(c => { c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }; }));
+                downloadExcelBuffer(wb, fileName);
+            }, 80);
+        }
+
         function exportCustomAbsentees() {
             const baseVal = document.getElementById('compare-base').value === '__ALL_PREV__' ? 'كل_السابق' : document.getElementById('compare-base').value;
-            exportStudentsListToExcel(customAbsentees, 'الغياب', `الغياب_بين_${baseVal}_و_${document.getElementById('compare-weekly').value}.xlsx`, 'FFEA5455');
+            exportAbsenteesListWithRangeToExcel(customAbsentees, 'الغياب', `الغياب_بداية_من_${baseVal}_حتى_${document.getElementById('compare-weekly').value}.xlsx`, 'FFEA5455');
         }
         function exportCustomNew() {
             const baseVal = document.getElementById('compare-base').value === '__ALL_PREV__' ? 'كل_السابق' : document.getElementById('compare-base').value;
-            exportStudentsListToExcel(customNewStudents, 'الطلاب الجدد', `الجدد_بين_${baseVal}_و_${document.getElementById('compare-weekly').value}.xlsx`, 'FF00BCD4');
+            exportStudentsListToExcel(customNewStudents, 'الطلاب الجدد', `الجدد_بداية_من_${baseVal}_حتى_${document.getElementById('compare-weekly').value}.xlsx`, 'FF00BCD4');
         }
-        function exportAbsenteesExcel() { exportStudentsListToExcel(window.currentLastAbsentees, 'الطلاب الغائبين', `تقرير_الغياب_مستر_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`, 'FFEA5455'); }
+        function exportAbsenteesExcel() { exportAbsenteesListWithRangeToExcel(window.currentLastAbsentees, 'الطلاب الغائبين', `تقرير_الغياب_مستر_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`, 'FFEA5455'); }
         function exportCompensatedExcel() { exportStudentsListToExcel(window.currentCompensatedStudents, 'المعوضين', `تقرير_المعوضين_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`, 'FFFF9F43'); }
         function exportRemainingMainAbsenteesExcel() { exportStudentsListToExcel(window.currentRemainingMainAbsentees, 'غياب الأساسي المتبقي', `غياب_الاساسي_المتبقي_${currentTeacherName()}_${new Date().toISOString().split('T')[0]}.xlsx`, 'FF7367F0'); }
 
@@ -3215,7 +3396,7 @@
             advancedStudentSearch, scopedTeacherStudentSearch,
             exportBackup, importBackup,
             autoFillDate, toggleWeeklyMode, saveSessionSheet,
-            runCustomCompare, exportCustomAbsentees, exportCustomNew,
+            runCustomCompare, showCustomAbsenteesDetails, exportCustomAbsentees, exportCustomNew,
             updateStatsWidgets, showAbsenteesDetails, exportAbsenteesExcel,
             showNewStudentsDetails, showRepeatedAbsenteesDetails, exportRepeatedAbsenteesExcel,
             exportSingleSession, exportWeekSession, deleteSession, deleteWeekSession, deleteAllSessions,
@@ -3225,3 +3406,4 @@
     </script>
 </body>
 </html>
+Displaying index-v5.html.
