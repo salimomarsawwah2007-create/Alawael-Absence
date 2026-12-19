@@ -174,20 +174,27 @@
         <h1 style="margin: 0 0 6px 0; color: #fff; font-size: 24px;">سنتر <span style="color:#7367f0;">الأوائل</span></h1>
         <p style="margin: 0 0 24px 0; color: #9ea2b3; font-size: 14px;">بوابة متابعة الحضور والغياب السحابية</p>
 
-        <div style="text-align: right; margin-bottom: 14px;">
-            <label style="display:block; margin-bottom:6px; font-size:13px; color:#ccc;">اسم المستخدم:</label>
-            <input type="text" id="login-username" placeholder="مثال: admin أو ahmed" autocomplete="username" onkeypress="if(event.key==='Enter') handleLogin()">
-        </div>
-
-        <div style="text-align: right; margin-bottom: 20px;">
-            <label style="display:block; margin-bottom:6px; font-size:13px; color:#ccc;">كلمة المرور:</label>
-            <div class="password-wrap">
-                <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" onkeypress="if(event.key==='Enter') handleLogin()">
-                <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('login-password', this)">👁️</button>
+        <form onsubmit="event.preventDefault(); handleLogin();">
+            <div style="text-align: right; margin-bottom: 14px;">
+                <label style="display:block; margin-bottom:6px; font-size:13px; color:#ccc;">اسم المستخدم:</label>
+                <input type="text" id="login-username" name="username" placeholder="مثال: admin أو ahmed" autocomplete="username">
             </div>
-        </div>
 
-        <button class="btn-action" style="width: 100%; padding: 13px; font-size: 16px;" onclick="handleLogin()">🔐 تسجيل الدخول</button>
+            <div style="text-align: right; margin-bottom: 14px;">
+                <label style="display:block; margin-bottom:6px; font-size:13px; color:#ccc;">كلمة المرور:</label>
+                <div class="password-wrap">
+                    <input type="password" id="login-password" name="password" placeholder="••••••••" autocomplete="current-password">
+                    <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('login-password', this)">👁️</button>
+                </div>
+            </div>
+
+            <label style="display:flex; align-items:center; gap:8px; margin-bottom:20px; cursor:pointer; font-size:13px; color:#ccc; user-select:none;">
+                <input type="checkbox" id="login-remember" checked style="width:17px; height:17px; margin:0; cursor:pointer; accent-color:#7367f0;">
+                <span>تذكرني على هذا الجهاز (حفظ الجلسة واسم المستخدم)</span>
+            </label>
+
+            <button type="submit" class="btn-action" style="width: 100%; padding: 13px; font-size: 16px;">🔐 تسجيل الدخول</button>
+        </form>
     </div>
 
     <!-- 2. الحاوية الرئيسية بعد الدخول -->
@@ -200,6 +207,7 @@
             <div class="nav-actions">
                 <button class="btn-action" id="btn-sync-settings" style="background:#28c76f; padding:7px 14px; font-size:13px; display:none;" onclick="openSyncSettings()">⚙️ إعدادات الربط</button>
                 <button class="btn-action" id="btn-manage-assistants" style="background:#00bcd4; padding:7px 14px; font-size:13px; display:none;" onclick="openAssistantsView()">👥 إدارة الأسيستانت</button>
+                <button class="btn-action" id="btn-change-password" style="background: rgba(255,159,67,0.2); color:#ff9f43; border:1px solid rgba(255,159,67,0.45); padding:7px 14px; font-size:13px;" onclick="openChangePasswordModal()">🔑 تغيير كلمة المرور</button>
                 <button class="btn-action" style="background: rgba(234,84,85,0.22); color:#ff7b7c; border:1px solid rgba(234,84,85,0.45); padding:7px 14px; font-size:13px;" onclick="handleLogout()">🚪 خروج</button>
             </div>
         </div>
@@ -472,7 +480,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -755,11 +763,21 @@
         }
 
         // ===================== المصادقة والدخول =====================
+        function restoreSavedLoginFields() {
+            const savedRemember = localStorage.getItem('alawael_remember_me') !== 'false';
+            const savedUser = localStorage.getItem('alawael_saved_username') || '';
+            const cb = document.getElementById('login-remember');
+            const userInp = document.getElementById('login-username');
+            if (cb) cb.checked = savedRemember;
+            if (userInp) userInp.value = (savedRemember && savedUser) ? savedUser : '';
+        }
+
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
                 currentUser = null; currentUserProfile = null; teachersMap = {}; sessionsCache = {};
                 document.getElementById('app-container').style.display = 'none';
                 document.getElementById('login-view').style.display = 'block';
+                restoreSavedLoginFields();
                 hideLoader();
                 return;
             }
@@ -793,11 +811,20 @@
         async function handleLogin() {
             const rawUser = document.getElementById('login-username').value.trim();
             const pass = document.getElementById('login-password').value;
+            const rememberMe = document.getElementById('login-remember')?.checked ?? true;
             if (!rawUser || !pass) { Swal.fire('تنبيه', 'من فضلك اكتب اسم المستخدم وكلمة المرور.', 'warning'); return; }
             const email = rawUser.includes('@') ? rawUser.toLowerCase() : (rawUser.toLowerCase() + DOMAIN_SUFFIX);
             showLoader('جاري التحقق من البيانات...');
             try {
+                await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
                 await signInWithEmailAndPassword(auth, email, pass);
+                if (rememberMe) {
+                    localStorage.setItem('alawael_remember_me', 'true');
+                    localStorage.setItem('alawael_saved_username', rawUser);
+                } else {
+                    localStorage.setItem('alawael_remember_me', 'false');
+                    localStorage.removeItem('alawael_saved_username');
+                }
                 document.getElementById('login-password').value = '';
             } catch (err) {
                 hideLoader();
@@ -811,6 +838,121 @@
         async function handleLogout() {
             const res = await Swal.fire({ title: 'تسجيل الخروج؟', icon: 'question', showCancelButton: true, confirmButtonText: 'نعم، خروج', cancelButtonText: 'إلغاء' });
             if (res.isConfirmed) { showLoader('جاري تسجيل الخروج...'); await signOut(auth); }
+        }
+
+        async function openChangePasswordModal() {
+            if (!currentUser) return;
+            const { value: formValues } = await Swal.fire({
+                title: '🔑 تغيير كلمة المرور',
+                background: '#1e1e2d',
+                color: '#fff',
+                width: '460px',
+                html: `
+                    <div style="text-align:right;">
+                        <label style="font-size:13px; color:#ccc; display:block; margin-bottom:5px;">كلمة المرور الحالية:</label>
+                        <div class="password-wrap" style="margin-bottom:12px;">
+                            <input type="password" id="swal-old-pass" placeholder="اكتب كلمة المرور الحالية" dir="ltr">
+                            <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('swal-old-pass', this)">👁️</button>
+                        </div>
+                        <label style="font-size:13px; color:#ccc; display:block; margin-bottom:5px;">كلمة المرور الجديدة (6 حروف/أرقام فأكثر):</label>
+                        <div class="password-wrap" style="margin-bottom:12px;">
+                            <input type="password" id="swal-new-pass" placeholder="كلمة المرور الجديدة" dir="ltr">
+                            <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('swal-new-pass', this)">👁️</button>
+                        </div>
+                        <label style="font-size:13px; color:#ccc; display:block; margin-bottom:5px;">تأكيد كلمة المرور الجديدة:</label>
+                        <div class="password-wrap">
+                            <input type="password" id="swal-confirm-pass" placeholder="أعد كتابة كلمة المرور الجديدة" dir="ltr">
+                            <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('swal-confirm-pass', this)">👁️</button>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: '💾 حفظ كلمة المرور الجديدة',
+                cancelButtonText: 'إلغاء',
+                confirmButtonColor: '#28c76f',
+                preConfirm: () => {
+                    const oldPass = document.getElementById('swal-old-pass').value;
+                    const newPass = document.getElementById('swal-new-pass').value;
+                    const confirmPass = document.getElementById('swal-confirm-pass').value;
+                    if (!oldPass || !newPass || !confirmPass) {
+                        Swal.showValidationMessage('املا جميع الخانات أولاً.');
+                        return false;
+                    }
+                    if (newPass.length < 6) {
+                        Swal.showValidationMessage('كلمة المرور الجديدة لازم تكون 6 حروف أو أرقام على الأقل.');
+                        return false;
+                    }
+                    if (newPass !== confirmPass) {
+                        Swal.showValidationMessage('تأكيد كلمة المرور غير مطابق.');
+                        return false;
+                    }
+                    if (newPass === oldPass) {
+                        Swal.showValidationMessage('كلمة المرور الجديدة مطابقة للحالية.');
+                        return false;
+                    }
+                    return { oldPass, newPass };
+                }
+            });
+
+            if (!formValues) return;
+            showLoader('جاري تحديث كلمة المرور...');
+            try {
+                const cred = EmailAuthProvider.credential(currentUser.email, formValues.oldPass);
+                await reauthenticateWithCredential(currentUser, cred);
+                await updatePassword(currentUser, formValues.newPass);
+
+                let syncedToAdmin = true;
+                if (!isAdmin()) {
+                    try {
+                        await updateDoc(doc(db, 'users', currentUser.uid), {
+                            savedPassword: formValues.newPass,
+                            passwordUpdatedAt: serverTimestamp()
+                        });
+                    } catch (fsErr) {
+                        console.warn('Could not sync savedPassword to Firestore:', fsErr);
+                        syncedToAdmin = false;
+                    }
+                }
+
+                hideLoader();
+                if (!syncedToAdmin) {
+                    Swal.fire({
+                        title: 'تم تغيير كلمة المرور ✅',
+                        html: 'تم تغيير كلمة المرور لحسابك بنجاح، لكن تعذر مزامنتها مع لوحة الإدارة (راجع قواعد Firestore Rules).',
+                        icon: 'warning',
+                        background: '#1e1e2d',
+                        color: '#fff'
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'تم تغيير كلمة المرور بنجاح! ✅',
+                        text: 'يمكنك الاستمرار في العمل، وفي المرة القادمة استخدم كلمة المرور الجديدة.',
+                        icon: 'success',
+                        background: '#1e1e2d',
+                        color: '#fff'
+                    });
+                }
+            } catch (err) {
+                hideLoader();
+                let msg = err.message;
+                if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+                    msg = 'كلمة المرور الحالية غير صحيحة.';
+                } else if (err.code === 'auth/weak-password') {
+                    msg = 'كلمة المرور ضعيفة جداً، اختر كلمة مرور أقوى.';
+                } else if (err.code === 'auth/too-many-requests') {
+                    msg = 'محاولات كثيرة خاطئة، انتظر قليلاً ثم حاول مرة أخرى.';
+                }
+                Swal.fire('تعذر تغيير كلمة المرور', msg, 'error');
+            }
+        }
+
+        function toggleAssistantPassDisplay(uid, btn) {
+            const el = document.getElementById(`asst-pass-${uid}`);
+            if (!el) return;
+            const isShown = el.dataset.shown === '1';
+            el.textContent = isShown ? '••••••••' : el.dataset.pass;
+            el.dataset.shown = isShown ? '0' : '1';
+            btn.textContent = isShown ? '👁️' : '🙈';
         }
 
         async function loadSyncSettings() {
@@ -1053,7 +1195,10 @@
                     perms.canDeleteStudent !== false ? '<span class="perm-tag" style="background:rgba(234,84,85,0.2);color:#ff7b7c;border-color:rgba(234,84,85,0.45);">🚫 حذف طلاب</span>' : ''
                 ].join('') || '<span class="perm-tag">👀 متابعة فقط</span>';
                 const statusBadge = a.active ? '<span class="status-badge status-ok">نشط</span>' : '<span class="status-badge status-off">موقوف</span>';
-                return `<div class="assistant-card"><div style="flex:1; min-width:240px;"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;"><strong style="color:#fff; font-size:16px;">${escapeHtml(a.name)}</strong><span style="color:#a5a8b6; font-size:13px;" dir="ltr">(${escapeHtml(a.username)})</span>${statusBadge}</div><div style="margin-bottom:4px;">${tTags}</div><div>${pTags}</div></div><div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn-action" style="background:#7367f0; padding:6px 11px; font-size:12px;" onclick="openEditAssistant('${a.uid}')">✏️ تعديل</button><button class="btn-action" style="background:${a.active ? '#ff9f43' : '#28c76f'}; padding:6px 11px; font-size:12px;" onclick="toggleAssistantActive('${a.uid}', ${!a.active})">${a.active ? '⏸️ إيقاف' : '▶️ تفعيل'}</button><button class="btn-action" style="background:#25D366; padding:6px 11px; font-size:12px;" onclick="copyAssistantInvite('${escapeHtml(a.username)}', '${escapeHtml(a.name)}')">📋 نسخ للواتساب</button><button class="btn-delete-session" onclick="deleteAssistant('${a.uid}', '${escapeHtml(a.name)}')">🗑️</button></div></div>`;
+                const passBox = a.savedPassword
+                    ? `<span style="display:inline-flex; align-items:center; gap:5px; background:rgba(255,159,67,0.12); border:1px solid rgba(255,159,67,0.35); color:#ff9f43; padding:2px 9px; border-radius:8px; font-size:12px;">🔑 <span id="asst-pass-${a.uid}" data-pass="${escapeHtml(a.savedPassword)}" data-shown="0" dir="ltr">••••••••</span><button type="button" onclick="toggleAssistantPassDisplay('${a.uid}', this)" style="background:none; border:none; color:#ff9f43; cursor:pointer; padding:0 2px; font-size:13px;" title="إظهار / إخفاء كلمة المرور">👁️</button></span>`
+                    : `<span style="font-size:11px; color:#888;">(كلمة المرور غير مسجلة بعد)</span>`;
+                return `<div class="assistant-card"><div style="flex:1; min-width:240px;"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;"><strong style="color:#fff; font-size:16px;">${escapeHtml(a.name)}</strong><span style="color:#a5a8b6; font-size:13px;" dir="ltr">(${escapeHtml(a.username)})</span>${statusBadge}${passBox}</div><div style="margin-bottom:4px;">${tTags}</div><div>${pTags}</div></div><div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn-action" style="background:#7367f0; padding:6px 11px; font-size:12px;" onclick="openEditAssistant('${a.uid}')">✏️ تعديل</button><button class="btn-action" style="background:${a.active ? '#ff9f43' : '#28c76f'}; padding:6px 11px; font-size:12px;" onclick="toggleAssistantActive('${a.uid}', ${!a.active})">${a.active ? '⏸️ إيقاف' : '▶️ تفعيل'}</button><button class="btn-action" style="background:#25D366; padding:6px 11px; font-size:12px;" onclick="copyAssistantInvite('${a.uid}')">📋 نسخ للواتساب</button><button class="btn-delete-session" onclick="deleteAssistant('${a.uid}', '${escapeHtml(a.name)}')">🗑️</button></div></div>`;
             }).join('');
         }
 
@@ -1076,7 +1221,7 @@
                 const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
                 const newUid = cred.user.uid;
                 await signOut(secondaryAuth);
-                await setDoc(doc(db, 'users', newUid), { name, username, email, role: 'assistant', active: true, allowedTeachers: checkedTeachers, permissions, createdAt: serverTimestamp() });
+                await setDoc(doc(db, 'users', newUid), { name, username, email, savedPassword: password, passwordUpdatedAt: serverTimestamp(), role: 'assistant', active: true, allowedTeachers: checkedTeachers, permissions, createdAt: serverTimestamp() });
                 document.getElementById('asst-name').value = '';
                 document.getElementById('asst-username').value = '';
                 document.getElementById('asst-password').value = '';
@@ -1098,10 +1243,13 @@
             }
         }
 
-        function copyAssistantInvite(username, name) {
+        function copyAssistantInvite(uid) {
+            const asst = assistantsList.find(a => a.uid === uid);
+            if (!asst) return;
             const siteUrl = window.location.href.split('?')[0];
-            navigator.clipboard.writeText(`أهلاً ${name} 👋\nرابط سيستم متابعة الحضور والغياب لسنتر الأوائل:\n🔗 ${siteUrl}\n👤 اسم المستخدم: ${username}`);
-            Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 }).fire({ icon: 'success', title: 'تم نسخ الرابط واسم المستخدم' });
+            const passLine = asst.savedPassword ? `\n🔑 كلمة المرور: ${asst.savedPassword}` : '';
+            navigator.clipboard.writeText(`أهلاً ${asst.name} 👋\nرابط سيستم متابعة الحضور والغياب لسنتر الأوائل:\n🔗 ${siteUrl}\n👤 اسم المستخدم: ${asst.username}${passLine}`);
+            Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 }).fire({ icon: 'success', title: 'تم نسخ بيانات الدخول للواتساب' });
         }
 
         async function toggleAssistantActive(uid, newStatus) {
@@ -3055,7 +3203,7 @@
         }
 
         Object.assign(window, {
-            handleLogin, handleLogout, togglePasswordVisibility,
+            handleLogin, handleLogout, togglePasswordVisibility, openChangePasswordModal, toggleAssistantPassDisplay,
             openSyncSettings, toggleTeacherSyncConfig, saveTeacherSyncLinks, setSyncPreset, syncAttendanceFromMainSystem,
             saveInternalMakeupLink, saveAutoDropoutLimit,
             showAutoDroppedDetails, purgeAutoDroppedFromCloud, exportAutoDroppedExcel,
